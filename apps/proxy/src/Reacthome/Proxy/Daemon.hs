@@ -67,7 +67,7 @@ makeDaemons proxy config = do
             lookup uid >>= \case
                 Just daemon -> pure daemon
                 Nothing -> do
-                    daemon <- makeDaemon proxy config
+                    daemon <- makeDaemon uid proxy config
                     insert uid daemon
                     pure daemon
 
@@ -90,15 +90,15 @@ makeDaemon ::
     , ?store :: GlueStore
     , ?assets :: Assets
     ) =>
-    ProxyConfig -> ClientConfig -> IO Daemon
-makeDaemon proxy config = do
+    UUID -> ProxyConfig -> ClientConfig -> IO Daemon
+makeDaemon uid proxy config = do
     downstream <- makeDownstream
     let ?downstream = downstream
 
     pubsub <- makeGluePublisher
     let ?pubsub = pubsub
 
-    let upstream = makeUpstream proxy
+    let upstream = makeUpstream uid proxy
 
     controller <- makeController
 

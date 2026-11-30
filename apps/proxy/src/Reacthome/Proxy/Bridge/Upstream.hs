@@ -1,10 +1,11 @@
 module Reacthome.Proxy.Bridge.Upstream where
 
-import Control.Monad (when)
+import Control.Monad (void, when)
 import Data.ByteString.Builder qualified as B
 import Data.ByteString.Lazy (ByteString)
 import Data.Text (pack)
 import Data.Text.Lazy.Encoding (encodeUtf8)
+import Data.UUID (UUID)
 import Glue.AST (AST (..))
 import Glue.Serialize (serializeAST)
 import PubSub.Publisher (Publisher (..))
@@ -24,8 +25,8 @@ makeUpstream ::
     , ?pubsub :: GluePublisher
     , ?discovery :: Discovery
     ) =>
-    ProxyConfig -> Upstream
-makeUpstream config = Upstream{..}
+    UUID -> ProxyConfig -> Upstream
+makeUpstream to config = Upstream{..}
   where
     publish action = do
         case decodeAction action of
@@ -42,7 +43,7 @@ makeUpstream config = Upstream{..}
                         B.toLazyByteString $
                             B.word8 1
                                 <> B.lazyByteString (enc ast)
-                ?sinks.broadcast message
+                void $ ?sinks.send to message
             Nothing -> pure ()
 
     daemon = pack config.daemon
