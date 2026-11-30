@@ -22,15 +22,15 @@ main = do
                 , timeout = 1
                 }
 
-    let announceMessage = "Hello"
+    let announceMessage = pure $ Just "Hello"
     let probeMessage = "Probe"
 
     void $
         forkIO
             ( respond \msg ->
                 if msg == probeMessage
-                    then Just announceMessage
-                    else Nothing
+                    then announceMessage
+                    else pure Nothing
             )
 
     void $

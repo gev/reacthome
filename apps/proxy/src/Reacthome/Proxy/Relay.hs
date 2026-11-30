@@ -4,12 +4,10 @@ import Control.Concurrent.Chan.Unagi (Element (tryRead), newChan, tryReadChan, w
 import Control.Monad (guard, void)
 import Data.ByteString (fromStrict, toStrict)
 import Data.UUID (fromByteString, fromString, toByteString)
-import Reacthome.Proxy.Assets (Assets)
-import Reacthome.Proxy.Bridge.Downstream (Downstream)
 import Reacthome.Proxy.Config.App (ClientConfig (..), ProxyConfig (..))
+import Reacthome.Proxy.Daemon (Daemon (..), Daemons (..))
 import Reacthome.Proxy.Error (ProxyError (InvalidPeer, InvalidProxyDaemon), logError)
 import Reacthome.Proxy.Glue.Controller (Controller (..))
-import Reacthome.Proxy.Glue.PubSub.Types (GluePublisher)
 import Reacthome.Proxy.Sink (makeRelaySink)
 import Reacthome.Proxy.Sink.RelaySinkRegistry (RelaySinkRegistry (..))
 import Reacthome.Proxy.Sink.SinkRegistry (SinkRegistry (..))
@@ -18,11 +16,8 @@ import WebSockets.Client (runWebSocketClient)
 import WebSockets.Options (defaultWebSocketOptions)
 
 runProxyRelay ::
-    ( ?controller :: Controller
-    , ?pubsub :: GluePublisher
-    , ?assets :: Assets
+    ( ?daemons :: Daemons
     , ?sinks :: SinkRegistry
-    , ?downstream :: Downstream
     ) =>
     ClientConfig -> ProxyConfig -> IO ()
 runProxyRelay config proxy =
@@ -48,7 +43,8 @@ runProxyRelay config proxy =
                                             ?sinks.relaySinks.add uid s
                                             pure s
                                 ?sinks.relaySinks.add uid sink
-                                ?controller.run uid sink $ getMessagePayload message
+                                daemon <- ?daemons.get uid
+                                daemon.controller.run uid sink $ getMessagePayload message
                             Nothing -> logError $ InvalidPeer (show header.from)
             let ?source =
                     do

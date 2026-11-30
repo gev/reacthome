@@ -19,7 +19,7 @@ import Prelude hiding (lookup)
 
 data GlueStore = GlueStore
     { lookup :: GlueLookup
-    , runWatcher :: GluePublish
+    , runWatcher :: GluePublish -> IO ()
     }
 
 makeGlueStore :: FilePath -> IO GlueStore
