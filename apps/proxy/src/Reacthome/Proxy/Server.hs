@@ -10,12 +10,10 @@ import Data.Text (Text, pack)
 import Data.Text.Encoding (decodeUtf8', encodeUtf8)
 import Data.UUID (UUID, fromText)
 import Network.HTTP.Types (Query, decodePath)
-import Reacthome.Proxy.Assets (Assets)
-import Reacthome.Proxy.Bridge.Downstream (Downstream)
 import Reacthome.Proxy.Config.App (ProxyConfig (..))
+import Reacthome.Proxy.Daemon (Daemon (..), Daemons (..))
 import Reacthome.Proxy.Error (ProxyError (..), logError)
 import Reacthome.Proxy.Glue.Controller (Controller (..))
-import Reacthome.Proxy.Glue.PubSub.Types (GluePublisher)
 import Reacthome.Proxy.Sink (makeDirectSink)
 import Reacthome.Proxy.Sink.DirectSinkRegistry (DirectSinkRegistry (add, delete))
 import Reacthome.Proxy.Sink.SinkRegistry (SinkRegistry (directSinks))
@@ -25,11 +23,8 @@ import WebSockets.PendingConnection (WebSocketPendingConnection (..))
 import WebSockets.Server (runWebSocketServer)
 
 runProxyServer ::
-    ( ?controller :: Controller
-    , ?pubsub :: GluePublisher
-    , ?assets :: Assets
+    ( ?daemons :: Daemons
     , ?sinks :: SinkRegistry
-    , ?downstream :: Downstream
     ) =>
     ProxyConfig -> IO ()
 runProxyServer config = do
@@ -42,11 +37,8 @@ runProxyServer config = do
     daemon = fromString config.daemon
 
 proxyServer ::
-    ( ?controller :: Controller
-    , ?pubsub :: GluePublisher
-    , ?assets :: Assets
+    ( ?daemons :: Daemons
     , ?sinks :: SinkRegistry
-    , ?downstream :: Downstream
     ) =>
     Text -> WebSocketPendingConnection -> IO ()
 proxyServer daemon pending = do
@@ -58,11 +50,8 @@ proxyServer daemon pending = do
             logError $ InvalidProxyDaemon (show pending.path)
 
 tryAccept ::
-    ( ?controller :: Controller
-    , ?pubsub :: GluePublisher
-    , ?assets :: Assets
+    ( ?daemons :: Daemons
     , ?sinks :: SinkRegistry
-    , ?downstream :: Downstream
     ) =>
     Query -> WebSocketPendingConnection -> IO ()
 tryAccept query pending = do
@@ -73,11 +62,8 @@ tryAccept query pending = do
         _ -> rejectWith NoPeerPresent
 
 justAccept ::
-    ( ?controller :: Controller
-    , ?pubsub :: GluePublisher
-    , ?assets :: Assets
+    ( ?daemons :: Daemons
     , ?sinks :: SinkRegistry
-    , ?downstream :: Downstream
     ) =>
     UUID -> WebSocketPendingConnection -> IO ()
 justAccept uid pending = do
@@ -88,9 +74,10 @@ justAccept uid pending = do
             res <-
                 either id id <$> race
                     do
+                        daemon <- ?daemons.get uid
                         let sink = makeDirectSink $ writeChan inChan
                         ?sinks.directSinks.add uid sink
-                        connection.runReceiveMessageLoop $ ?controller.run uid sink
+                        connection.runReceiveMessageLoop $ daemon.controller.run uid sink
                     do
                         connection.runSendMessageLoop do
                             (!element, !wait) <- tryReadChan outChan
