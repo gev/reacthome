@@ -13,7 +13,7 @@
         ))
 
     (def (video-player props)
-        (rtsp-video-player
+        (webrtc-video-player
             :url props.url
             :session-id props.url
             :width props.width
@@ -24,4 +24,3 @@
         )
     )
 )
- 
