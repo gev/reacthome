@@ -37,7 +37,7 @@ runApp config = do
         fork do ?store.runWatcher daemons.publish
 
     putStrLn "Connect to relay..."
-    fork do runProxyRelay config.relay config.proxy
+    runProxyRelay config.relay config.proxy
 
     putStrLn "Run proxy server..."
     runProxyServer config.proxy
