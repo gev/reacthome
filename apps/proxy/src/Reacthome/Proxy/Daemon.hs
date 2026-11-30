@@ -1,8 +1,8 @@
 module Reacthome.Proxy.Daemon where
 
-import Control.Concurrent (forkIO)
+import Control.Concurrent (forkIO, threadDelay)
 import Control.Concurrent.STM (atomically)
-import Control.Monad (void)
+import Control.Monad (forever, unless, void)
 import Data.Foldable (for_)
 import Data.Text (pack)
 import Data.UUID (UUID)
@@ -18,15 +18,18 @@ import Reacthome.Proxy.Glue.Controller (Controller, makeController)
 import Reacthome.Proxy.Glue.PubSub.Publisher (makeGluePublisher)
 import Reacthome.Proxy.Glue.PubSub.Types (GluePublish, GluePublisher)
 import Reacthome.Proxy.Glue.Store (GlueStore)
-import Reacthome.Proxy.Sink.SinkRegistry (SinkRegistry)
+import Reacthome.Proxy.Sink.DirectSinkRegistry (DirectSinkRegistry (..))
+import Reacthome.Proxy.Sink.RelaySinkRegistry (RelaySinkRegistry (..))
+import Reacthome.Proxy.Sink.SinkRegistry (SinkRegistry (..))
 import StmContainers.Map qualified as M
-import WebSockets.Client (runWebSocketClient)
+import WebSockets.Client (WebSocketClient (..), runWebSocketClient)
 import WebSockets.Options (defaultWebSocketOptions)
 import Prelude hiding (lookup)
 
 data Daemon = Daemon
     { controller :: Controller
     , pubsub :: GluePublisher
+    , client :: WebSocketClient
     }
 
 data Daemons = Daemons
@@ -51,6 +54,15 @@ makeDaemons proxy config = do
         insert uid daemon = atomically do
             M.insert daemon uid pool
 
+        cleanupOrphans = do
+            daemons <- atomically $ L.toList $ M.listT pool
+            for_ daemons $ \(uid, daemon) -> do
+                hasDirectSink <- ?sinks.directSinks.has uid
+                hasRelaySink <- ?sinks.relaySinks.has uid
+                unless (hasDirectSink || hasRelaySink) do
+                    atomically $ M.delete uid pool
+                    daemon.client.close
+
         get uid =
             lookup uid >>= \case
                 Just daemon -> pure daemon
@@ -65,6 +77,10 @@ makeDaemons proxy config = do
                 daemons
                 \(_, daemon) -> do
                     daemon.pubsub.publish key value
+
+    void . forkIO . forever $ do
+        threadDelay 1_000_000
+        cleanupOrphans
 
     pure Daemons{..}
 
@@ -90,7 +106,7 @@ makeDaemon proxy config = do
     let ?sink = upstream.publish
     let ?source = downstream.receive
 
-    void . forkIO . void $
+    client <-
         runWebSocketClient
             config.secure
             config.host
