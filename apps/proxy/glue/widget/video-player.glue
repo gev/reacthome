@@ -20,7 +20,7 @@
             :height props.height
             :fit props.fit
             :ice-servers ice-servers
-            :ice-transport-policy ice-transport-policy.relay
+            :ice-transport-policy ice-transport-policy.all
             :on-start (webrtc-watch :url props.url)
         )
     )
