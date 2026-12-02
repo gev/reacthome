@@ -20,34 +20,80 @@ decodeAction = convert <=< A.decode
 convert :: A.Object -> Maybe Action
 convert o =
     lookupType o >>= \case
-        "ACTION_SET" -> do
-            id' <- lookupId o
-            payload <- lookupPayload o
-            let timestamp = lookupTimestamp payload
-            pure $ Entity (id', ("id", reference id') : makeObject payload, timestamp)
-        "ring" -> do
-            id' <- lookupId o
-            pure $ Action (List [Symbol "ring", reference id'])
-        "watch" -> do
-            url <- processKeyString =<< A.lookup "url" o
-            session_id <- processKeyInteger =<< A.lookup "session_id" o
-            handle_id <- processKeyInteger =<< A.lookup "handle_id" o
-            stream_id <- processKeyInteger =<< A.lookup "stream_id" o
-            jsep <- processKeyDefault =<< A.lookup "jsep" o
-            pure $
-                Action
-                    ( List
-                        [ Symbol "watch"
-                        , Object
-                            [ ("url", url)
-                            , ("session_id", session_id)
-                            , ("handle_id", handle_id)
-                            , ("stream_id", stream_id)
-                            , ("jsep", jsep)
-                            ]
-                        ]
-                    )
+        "ACTION_SET" -> onActionSet
+        "INVITE" -> onInvite
+        "ACC" -> onBye
+        "BYE" -> onBye
+        "CANCELL" -> onBye
+        "ring" -> onRing
+        "watch" -> onWatch
         _ -> Nothing
+  where
+    onActionSet = do
+        id' <- lookupId o
+        payload <- lookupPayload o
+        let timestamp = lookupTimestamp payload
+        pure $
+            Entity
+                ( id'
+                , ("id", reference id') : makeObject payload
+                , timestamp
+                )
+
+    onInvite = do
+        uid <- processKeyInteger =<< A.lookup "id" o
+        handle_id <- processKeyInteger =<< A.lookup "handle_id" o
+        session_id <- processKeyInteger =<< A.lookup "session_id" o
+        call_id <- processKeyInteger =<< A.lookup "call_id" o
+        jsep <- processKeyDefault =<< A.lookup "jsep" o
+        pure $
+            Action
+                ( List
+                    [ Symbol "invite"
+                    , Object
+                        [ ("id", uid)
+                        , ("handle_id", handle_id)
+                        , ("session_id", session_id)
+                        , ("call_id", call_id)
+                        , ("jsep", jsep)
+                        ]
+                    ]
+                )
+    onBye = do
+        uid <- processKeyInteger =<< A.lookup "id" o
+        handle_id <- processKeyInteger =<< A.lookup "handle_id" o
+        pure $
+            Action
+                ( List
+                    [ Symbol "bye"
+                    , Object
+                        [ ("id", uid)
+                        , ("handle_id", handle_id)
+                        ]
+                    ]
+                )
+    onRing = do
+        id' <- lookupId o
+        pure $ Action (List [Symbol "ring", reference id'])
+    onWatch = do
+        url <- processKeyString =<< A.lookup "url" o
+        handle_id <- processKeyInteger =<< A.lookup "handle_id" o
+        session_id <- processKeyInteger =<< A.lookup "session_id" o
+        stream_id <- processKeyInteger =<< A.lookup "stream_id" o
+        jsep <- processKeyDefault =<< A.lookup "jsep" o
+        pure $
+            Action
+                ( List
+                    [ Symbol "watch"
+                    , Object
+                        [ ("url", url)
+                        , ("handle_id", handle_id)
+                        , ("session_id", session_id)
+                        , ("stream_id", stream_id)
+                        , ("jsep", jsep)
+                        ]
+                    ]
+                )
 
 lookupType :: A.Object -> Maybe Text
 lookupType = lookupString "type"
