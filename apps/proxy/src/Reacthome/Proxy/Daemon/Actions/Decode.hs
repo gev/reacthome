@@ -22,9 +22,9 @@ convert o =
     lookupType o >>= \case
         "ACTION_SET" -> onActionSet
         "INVITE" -> onInvite
-        "ACC" -> onBye
+        "ACK" -> onBye
         "BYE" -> onBye
-        "CANCELL" -> onBye
+        "CANCEL" -> onBye
         "ring" -> onRing
         "watch" -> onWatch
         _ -> Nothing
@@ -41,10 +41,10 @@ convert o =
                 )
 
     onInvite = do
-        uid <- processKeyInteger =<< A.lookup "id" o
+        uid <- processKeyString =<< A.lookup "id" o
         handle_id <- processKeyInteger =<< A.lookup "handle_id" o
         session_id <- processKeyInteger =<< A.lookup "session_id" o
-        call_id <- processKeyInteger =<< A.lookup "call_id" o
+        call_id <- processKeyString =<< A.lookup "call_id" o
         jsep <- processKeyDefault =<< A.lookup "jsep" o
         pure $
             Action
@@ -60,8 +60,10 @@ convert o =
                     ]
                 )
     onBye = do
-        uid <- processKeyInteger =<< A.lookup "id" o
+        uid <- processKeyString =<< A.lookup "id" o
         handle_id <- processKeyInteger =<< A.lookup "handle_id" o
+        session_id <- processKeyInteger =<< A.lookup "session_id" o
+        call_id <- processKeyString =<< A.lookup "call_id" o
         pure $
             Action
                 ( List
@@ -69,6 +71,8 @@ convert o =
                     , Object
                         [ ("id", uid)
                         , ("handle_id", handle_id)
+                        , ("session_id", session_id)
+                        , ("call_id", call_id)
                         ]
                     ]
                 )
