@@ -17,7 +17,6 @@
     )
 
     (def (watch props)
-        (print props)
         (await
             (lambda (answer)
                 (webrtc-start (
