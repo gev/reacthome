@@ -1,5 +1,7 @@
 (module api
     (export
+        invite
+        bye
         ring
         candidate
         watch
