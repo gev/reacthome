@@ -8,6 +8,14 @@
     (import lib.action)
     (import lib.navigation)
 
+    (def (invite props)
+        (print props)
+    )
+
+    (def (bye props)
+        (print props)
+    )
+
     (def (ring id)
         (push
             :target applet-navigator
