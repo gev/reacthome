@@ -44,7 +44,6 @@
                     :value props.value
                     :min 0
                     :max 100
-                    :width 168
                     :height 24
                     :focused-width 48
                     :border-radius 8
@@ -85,7 +84,7 @@
             )
         )
     )
-    
+
     (def (dimmable-light-regulator-card props)
         (def dim-light (dim props.id))
         (def state

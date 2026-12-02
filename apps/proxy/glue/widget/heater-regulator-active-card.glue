@@ -22,7 +22,7 @@
     (def throttle-200
         (throttle (duration :milliseconds 200))
     )
-    
+
     (def (heater-icon props)
         (if (== props.type "warm_floor")
             warm-floor.icon valve-heating.icon
@@ -69,7 +69,6 @@
                     :value props.setpoint
                     :min 10
                     :max 35
-                    :width 168
                     :height 24
                     :focused-width 48
                     :border-radius 8
@@ -116,7 +115,7 @@
             )
         )
     )
-    
+
     (def (dimmable-heater-regulator-card props)
         (def dim-heater (set-min-max-setpoint props.id))
         (def setpoint (/ (+ (?? props.min 5) (?? props.max 5)) 2))
