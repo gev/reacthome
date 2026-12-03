@@ -15,7 +15,7 @@
     (import screen.ring)
 
     (def (overlay screen args)
-        (overlay-route
+        (overlay-hero-route
             :tag args.id
             :screen (screen args)
             :duration 300
