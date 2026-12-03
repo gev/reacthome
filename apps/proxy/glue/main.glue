@@ -44,10 +44,6 @@
         )
     )
 
-    (def camera-route
-        (overlay-hero camera-screen)
-    )
-
     (def light-regulator-route
         (overlay-hero light-regulator-screen)
     )
@@ -76,6 +72,10 @@
         (overlay-hero heater-regulator-screen)
     )
 
+    (def camera-route
+        (overlay-hero camera-screen)
+    )
+
     (def ring-route
         (overlay-dismissible ring-screen)
     )
@@ -93,7 +93,6 @@
             :routes (
                 :index (project-route props)
                 :settings (settings-route props)
-                :camera camera-route
                 :light-regulator light-regulator-route
                 :positioned-curtain-regulator positioned-curtain-regulator-route
                 :non-positioned-curtain-regulator non-positioned-curtain-regulator-route
@@ -101,8 +100,9 @@
                 :humidity-regulator humidity-regulator-route
                 :ventilation-regulator ventilation-regulator-route
                 :heater-regulator heater-regulator-route
-                :ring ring-route
+                :camera camera-route
                 :intercom intercom-route
+                :ring ring-route
             )
         )
     )
