@@ -13,6 +13,7 @@
     (import screen.curtain-regulator)
     (import screen.heater-regulator)
     (import screen.ring)
+    (import screen.intercom)
 
     (def (overlay screen args)
         (overlay-hero-route
@@ -71,6 +72,10 @@
         (overlay ring-screen)
     )
 
+    (def intercom-route
+        (overlay intercom-screen)
+    )
+
     (def (main home)
         (def props (:home home))
         (app
@@ -89,6 +94,7 @@
                 :ventilation-regulator ventilation-regulator-route
                 :heater-regulator heater-regulator-route
                 :ring ring-route
+                :intercom intercom-route
             )
         )
     )
