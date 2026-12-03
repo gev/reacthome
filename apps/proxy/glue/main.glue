@@ -15,9 +15,17 @@
     (import screen.ring)
     (import screen.intercom)
 
-    (def (overlay screen args)
+    (def (overlay-hero screen args)
         (overlay-hero-route
             :tag args.id
+            :screen (screen args)
+            :duration 300
+            :opacity 0.5
+        )
+    )
+
+    (def (overlay-dismissible screen args)
+        (overlay-dismissible-route
             :screen (screen args)
             :duration 300
             :opacity 0.5
@@ -37,43 +45,43 @@
     )
 
     (def camera-route
-        (overlay camera-screen)
+        (overlay-hero camera-screen)
     )
 
     (def light-regulator-route
-        (overlay light-regulator-screen)
+        (overlay-hero light-regulator-screen)
     )
 
     (def positioned-curtain-regulator-route
-        (overlay positioned-curtain-regulator-screen)
+        (overlay-hero positioned-curtain-regulator-screen)
     )
 
     (def non-positioned-curtain-regulator-route
-        (overlay non-positioned-curtain-regulator-screen)
+        (overlay-hero non-positioned-curtain-regulator-screen)
     )
 
     (def temperature-regulator-route
-        (overlay temperature-regulator-screen)
+        (overlay-hero temperature-regulator-screen)
     )
 
     (def humidity-regulator-route
-        (overlay humidity-regulator-screen)
+        (overlay-hero humidity-regulator-screen)
     )
 
     (def ventilation-regulator-route
-        (overlay ventilation-regulator-screen)
+        (overlay-hero ventilation-regulator-screen)
     )
 
     (def heater-regulator-route
-        (overlay heater-regulator-screen)
+        (overlay-hero heater-regulator-screen)
     )
 
     (def ring-route
-        (overlay ring-screen)
+        (overlay-dismissible ring-screen)
     )
 
     (def intercom-route
-        (overlay intercom-screen)
+        (overlay-dismissible intercom-screen)
     )
 
     (def (main home)
