@@ -4,6 +4,7 @@
     (import lib.ice)
     (import lib.data)
     (import lib.action)
+
     (import widget.ink-well-overlay)
     (import widget.video-player)
 
@@ -19,7 +20,8 @@
         (lambda ()
             (await
                 (lambda (answer)
-                    (webrtc-ack (
+                    (print answer)
+                    (sip-ack (
                             :session_id invite.session_id
                             :handle_id invite.handle_id
                             :call_id invite.call_id
@@ -45,6 +47,7 @@
     )
 
     (def (intercom-layout invite props)
+        (print invite)
         (stack
             :children (
                 (if (exists? props.camera)
