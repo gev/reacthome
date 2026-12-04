@@ -22,7 +22,8 @@
                 :handle_id invite.handle_id
                 :call_id invite.call_id
                 :jsep answer
-            ))
+            )
+        )
     )
 
     (def (accept invite _)
