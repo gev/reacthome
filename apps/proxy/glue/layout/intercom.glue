@@ -16,38 +16,55 @@
         )
     )
 
-    (def (accept invite)
-        (lambda ()
-            (await
-                (lambda (answer)
-                    (print answer)
-                    (sip-ack (
-                            :session_id invite.session_id
-                            :handle_id invite.handle_id
-                            :call_id invite.call_id
-                            :jsep answer
-                        ))
-                )
-                (webrtc-accept
-                    :session invite.session_id
-                    :offer invite.jsep
-                    :on-candidate (lambda (candidate)
-                        (webrtc-candidate
-                            :session_id invite.session_id
-                            :handle_id invite.handle_id
-                            :candidate candidate
-                        )
-                    )
-                    :on-heartbeat (webrtc-keep-alive
+    (def (acc invite answer)
+        (sip-ack (
+                :session_id invite.session_id
+                :handle_id invite.handle_id
+                :call_id invite.call_id
+                :jsep answer
+            ))
+    )
+
+    (def (accept invite _)
+        (await
+            (acc invite)
+            (webrtc-accept
+                :session invite.session_id
+                :offer invite.jsep
+                :on-candidate (lambda (candidate)
+                    (webrtc-candidate
                         :session_id invite.session_id
+                        :handle_id invite.handle_id
+                        :candidate candidate
                     )
+                )
+                :on-heartbeat (webrtc-keep-alive
+                    :session_id invite.session_id
                 )
             )
         )
     )
 
+    (def (add-tracks invite audio)
+        (await
+            (accept invite)
+            (webrtc-add-track
+                :session invite.session_id
+                :track audio
+            )
+        )
+    )
+
+    (def (start invite)
+        (lambda ()
+            (await
+                (add-tracks invite)
+                (media-audio-track _)
+            )
+        )
+    )
+
     (def (intercom-layout invite props)
-        (print invite)
         (stack
             :children (
                 (if (exists? props.camera)
@@ -57,7 +74,7 @@
                     :session invite.session_id
                     :ice-servers ice-servers
                     :ice-transport-policy ice-transport-policy.all
-                    :on-start (accept invite)
+                    :on-start (start invite)
                 )
                 (positioned
                     :top 0 :bottom 0 :left 0 :right 0
