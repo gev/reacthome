@@ -11,16 +11,17 @@
     (import lib.navigation)
 
     (def (invite props)
-        (push
-            :target applet-navigator
-            :route 'intercom
-            :id props.id
-            :invite (
+        (def invite (
                 :session_id props.session_id
                 :handle_id props.handle_id
                 :call_id props.call_id
                 :jsep props.jsep
-            )
+            ))
+        (push
+            :target applet-navigator
+            :route 'intercom
+            :id props.id
+            :invite invite
         )
     )
 

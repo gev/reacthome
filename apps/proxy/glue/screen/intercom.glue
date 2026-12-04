@@ -5,7 +5,6 @@
     (import layout.intercom)
 
     (def (intercom-screen args)
-        (print args)
         (select (intercom-layout args.invite) args.id)
     )
 )
