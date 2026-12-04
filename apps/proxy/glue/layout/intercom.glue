@@ -16,7 +16,7 @@
         )
     )
 
-    (def (acc invite answer)
+    (def (ack invite answer)
         (sip-ack (
                 :session_id invite.session_id
                 :handle_id invite.handle_id
@@ -28,7 +28,7 @@
 
     (def (accept invite _)
         (await
-            (acc invite)
+            (ack invite)
             (webrtc-accept
                 :session invite.session_id
                 :offer invite.jsep
