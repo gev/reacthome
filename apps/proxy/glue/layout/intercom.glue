@@ -14,7 +14,8 @@
 
     )
 
-    (def (intercom-layout props)
+    (def (intercom-layout invite props)
+        (print invite)
         (stack
             :children (
                 (if (exists? props.camera)

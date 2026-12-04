@@ -36,6 +36,8 @@
         webrtc-start
         webrtc-candidate
         webrtc-keep-alive
+        sip-ack
+        sip-bye
     )
 
     (def (simple-action action it)
@@ -113,4 +115,7 @@
     (def webrtc-start (simple-action 'webrtc-start))
     (def webrtc-candidate (simple-action 'webrtc-candidate))
     (def webrtc-keep-alive (simple-callback 'webrtc-keep-alive))
+
+    (def sip-ack (simple-callback 'sip-ack))
+    (def sip-bye (simple-callback 'sip-bye))
 )
