@@ -16,7 +16,7 @@
     )
 
     (def (accept invite)
-        (\()
+        (lambda ()
             (await
                 (lambda (answer)
                     (webrtc-ack (
