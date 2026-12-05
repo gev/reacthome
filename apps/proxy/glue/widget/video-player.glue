@@ -5,7 +5,7 @@
     (import lib.action)
 
     (def (video-player props)
-        (webrtc-video-player
+        (webrtc-live-video-player
             :session props.url
             :width props.width
             :height props.height

@@ -22,8 +22,9 @@
                 (if (exists? props.camera)
                     (select camera props.camera)
                 )
-                (webrtc-audio-player
+                (webrtc-simple-audio-player
                     :session invite.session_id
+                    :play-in-background true
                     :ice-servers ice-servers
                     :ice-transport-policy ice-transport-policy.all
                     :on-start (accept-call invite)
