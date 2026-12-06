@@ -2,6 +2,8 @@
     (export ring-layout)
 
     (import lib.data)
+    (import lib.ring)
+    
     (import widget.ink-well-overlay)
     (import widget.video-player)
 
@@ -14,12 +16,7 @@
 
     )
 
-    (def (ring-layout props)
-        (def ring (media-player
-                :media (load-media :src "doorbell.wav")
-                :loop true
-            ))
-        (media-play ring)
+    (def (ring props)
         (stack
             :children (
                 (if (exists? props.camera)
@@ -33,6 +30,13 @@
                     )
                 )
             )
+        )
+    )
+
+    (def (ring-layout props)
+        (pop-scope
+            :on-pop-invoked mute-ring-on-pop
+            :child (ring props)
         )
     )
 )

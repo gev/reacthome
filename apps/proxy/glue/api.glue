@@ -7,6 +7,7 @@
         watch
     )
 
+    (import lib.ring)
     (import lib.action)
     (import lib.navigation)
 
@@ -44,6 +45,7 @@
     )
 
     (def (ring id)
+        (media-play ring)
         (push
             :target applet-navigator
             :route 'ring
