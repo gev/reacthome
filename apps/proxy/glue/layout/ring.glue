@@ -4,31 +4,14 @@
     (import lib.data)
     (import lib.ring)
     
-    (import widget.ink-well-overlay)
-    (import widget.video-player)
-
-    (def (camera props)
-        (video-player
-            :width media-query.size.width
-            :height media-query.size.height
-            :url (?? props.main_URL props.preview_URL)
-        )
-
-    )
+    (import widget.camera)
+    (import widget.bottom-title)
 
     (def (ring props)
         (stack
             :children (
-                (if (exists? props.camera)
-                    (select camera props.camera)
-                )
-                (positioned
-                    :top 0 :bottom 0 :left 0 :right 0
-                    :child (ink-well-overlay
-                        :color colors.black
-                        :title (title props)
-                    )
-                )
+                (?> (select camera) props.camera)
+                (bottom-title props)
             )
         )
     )

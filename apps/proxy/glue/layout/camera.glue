@@ -2,24 +2,15 @@
     (export camera-layout)
 
     (import lib.data)
-    (import widget.ink-well-overlay)
-    (import widget.video-player)
+
+    (import widget.camera)
+    (import widget.bottom-title)
 
     (def (camera-layout props)
         (stack
             :children (
-                (video-player
-                    :width media-query.size.width
-                    :height media-query.size.height
-                    :url (?? props.main_URL props.preview_URL)
-                )
-                (positioned
-                    :top 0 :bottom 0 :left 0 :right 0
-                    :child (ink-well-overlay
-                        :color colors.black
-                        :title (title props)
-                    )
-                )
+                (camera props)
+                (bottom-title props)
             )
         )
     )

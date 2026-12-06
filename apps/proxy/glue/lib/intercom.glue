@@ -1,7 +1,12 @@
 (module lib.intercom
-    (export accept-call)
+    (export
+        accept-call
+        hang-up
+        hang-up-and-pop
+    )
 
     (import lib.action)
+    (import lib.ring)
 
     (def (ack invite answer)
         (sip-ack (
@@ -49,6 +54,21 @@
                 (add-tracks invite)
                 (media-audio-track _)
             )
+        )
+    )
+
+    (def (hang-up invite)
+        (media-stop ring)
+        (sip-bye
+            :session_id invite.session_id
+            :handle_id invite.handle_id
+            :call_id invite.call_id
+        )
+    )
+
+    (def (hang-up-and-pop invite did-pop)
+        (if did-pop
+            (hang-up invite)
         )
     )
 )

@@ -3,55 +3,34 @@
 
     (import lib.ice)
     (import lib.data)
-    (import lib.action)
     (import lib.intercom)
 
-    (import widget.ink-well-overlay)
-    (import widget.video-player)
+    (import widget.camera)
+    (import widget.bottom-title)
 
-    (def (camera props)
-        (video-player
-            :width media-query.size.width
-            :height media-query.size.height
-            :url (?? props.main_URL props.preview_URL)
+    (def (audio invite)
+        (webrtc-simple-audio-player
+            :session invite.session_id
+            :play-in-background true
+            :ice-servers ice-servers
+            :ice-transport-policy ice-transport-policy.all
+            :on-start (accept-call invite)
         )
     )
 
     (def (intercom invite props)
         (stack
             :children (
-                (if (exists? props.camera)
-                    (select camera props.camera)
-                )
-                (webrtc-simple-audio-player
-                    :session invite.session_id
-                    :play-in-background true
-                    :ice-servers ice-servers
-                    :ice-transport-policy ice-transport-policy.all
-                    :on-start (accept-call invite)
-                )
-                (positioned
-                    :top 0 :bottom 0 :left 0 :right 0
-                    :child (ink-well-overlay
-                        :color colors.black
-                        :title (title props)
-                    )
-                )
+                (?> (select camera) props.camera)
+                (audio invite)
+                (bottom-title props)
             )
         )
     )
 
     (def (intercom-layout invite props)
         (pop-scope
-            :on-pop-invoked (lambda (did-pop)
-                (if did-pop
-                    (sip-bye
-                        :session_id invite.session_id
-                        :handle_id invite.handle_id
-                        :call_id invite.call_id
-                    )
-                )
-            )
+            :on-pop-invoked (hang-up-and-pop invite)
             :child (intercom invite props)
         )
     )

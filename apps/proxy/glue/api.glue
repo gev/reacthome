@@ -12,13 +12,14 @@
     (import lib.navigation)
 
     (def (invite props)
+        (media-play ring)
         (def invite (
                 :session_id props.session_id
                 :handle_id props.handle_id
                 :call_id props.call_id
                 :jsep props.jsep
             ))
-        (push
+        (jump-or-push
             :target applet-navigator
             :route 'intercom
             :id props.id
@@ -46,7 +47,7 @@
 
     (def (ring id)
         (media-play ring)
-        (push
+        (jump-or-push
             :target applet-navigator
             :route 'ring
             :id id
