@@ -1,0 +1,10 @@
+(module screen.intercom
+    (export intercom-screen)
+
+    (import lib.data)
+    (import layout.intercom)
+
+    (def (intercom-screen args)
+        (select (intercom-layout args.invite) args.id)
+    )
+)

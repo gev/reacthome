@@ -1,0 +1,54 @@
+(module lib.intercom
+    (export accept-call)
+
+    (import lib.action)
+
+    (def (ack invite answer)
+        (sip-ack (
+                :session_id invite.session_id
+                :handle_id invite.handle_id
+                :call_id invite.call_id
+                :jsep answer
+            )
+        )
+    )
+
+    (def (accept invite _)
+        (await
+            (ack invite)
+            (webrtc-accept
+                :session invite.session_id
+                :offer invite.jsep
+                :on-candidate (lambda (candidate)
+                    (webrtc-candidate
+                        :session_id invite.session_id
+                        :handle_id invite.handle_id
+                        :candidate candidate
+                    )
+                )
+                :on-heartbeat (webrtc-keep-alive
+                    :session_id invite.session_id
+                )
+            )
+        )
+    )
+
+    (def (add-tracks invite audio)
+        (await
+            (accept invite)
+            (webrtc-add-track
+                :session invite.session_id
+                :track audio
+            )
+        )
+    )
+
+    (def (accept-call invite)
+        (lambda ()
+            (await
+                (add-tracks invite)
+                (media-audio-track _)
+            )
+        )
+    )
+)

@@ -42,4 +42,6 @@ actions =
         , ("webrtc-stop", objectAction "stop")
         , ("webrtc-candidate", objectAction "candidate")
         , ("webrtc-keep-alive", objectAction "keepalive")
+        , ("sip-ack", objectAction "ACK")
+        , ("sip-bye", objectAction "BYE")
         ]
