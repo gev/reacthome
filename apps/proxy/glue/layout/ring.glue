@@ -15,6 +15,11 @@
     )
 
     (def (ring-layout props)
+        (def ring (media-player
+                :media (load-media :src "doorbell.wav")
+                :loop true
+            ))
+        (media-play ring)
         (stack
             :children (
                 (if (exists? props.camera)
