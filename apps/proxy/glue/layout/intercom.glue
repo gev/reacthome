@@ -3,6 +3,7 @@
 
     (import lib.ice)
     (import lib.data)
+    (import lib.action)
     (import lib.intercom)
 
     (import widget.ink-well-overlay)
@@ -16,7 +17,7 @@
         )
     )
 
-    (def (intercom-layout invite props)
+    (def (intercom invite props)
         (stack
             :children (
                 (if (exists? props.camera)
@@ -37,6 +38,21 @@
                     )
                 )
             )
+        )
+    )
+
+    (def (intercom-layout invite props)
+        (pop-scope
+            :on-pop-invoked (lambda (did-pop)
+                (if did-pop
+                    (sip-bye
+                        :session_id invite.session_id
+                        :handle_id invite.handle_id
+                        :call_id invite.call_id
+                    )
+                )
+            )
+            :child (intercom invite props)
         )
     )
 )
