@@ -21,12 +21,26 @@
             :target applet-navigator
             :route 'intercom
             :id props.id
+            :call_id props.call_id
             :invite invite
         )
     )
 
     (def (bye props)
-        (print props)
+        (if (current-route?
+                :target applet-navigator
+                :route 'intercom
+                :id props.id
+                :call_id props.call_id
+            )
+            (pop :target applet-navigator)
+            (remove-route
+                :target applet-navigator
+                :route 'intercom
+                :id props.id
+                :call_id props.call_id
+            )
+        )
     )
 
     (def (ring id)
