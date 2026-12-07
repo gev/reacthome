@@ -1,16 +1,18 @@
 (module layout.camera
     (export camera-layout)
 
-    (import lib.data)
-
+    (import widget.app-bar)
+    (import widget.app-title)
     (import widget.camera)
-    (import widget.bottom-title)
+    (import widget.screen)
+
 
     (def (camera-layout props)
-        (stack
-            :children (
-                (camera props)
-                (bottom-title props)
+        (screen
+            :background (camera props)
+            :app-bar (app-bar
+                :close? true
+                :title (app-title props)
             )
         )
     )

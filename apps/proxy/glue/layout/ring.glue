@@ -7,11 +7,36 @@
     (import widget.camera)
     (import widget.bottom-title)
 
+    (def ring-controls
+        (row
+            :main-axis-alignment main-axis-alignment.space-around
+            :children (
+                (filled-button
+                    :on-pressed mute-ring
+                    :style (button-style
+                        :background-color colors.red
+                    )
+                    :child (icon
+                        :icon (symbol 'volume_off)
+                        :color colors.white
+                        :size 72
+                    )
+                )
+            )
+        )
+    )
+
     (def (ring props)
+        
         (stack
             :children (
                 (?> (select camera) props.camera)
-                (bottom-title props)
+                (bottom-title
+                    :title (title props)
+                    :body (center
+                        :child ring-controls
+                    )
+                )
             )
         )
     )

@@ -1,0 +1,21 @@
+(module widget.app-title
+    (export app-title)
+
+    (import lib.data)
+    (import widget.floating-bar)
+
+    (def (app-title props)
+        (floating-bar
+            :child (padding
+                :padding (edge-insets-symmetric
+                    :horizontal 16
+                    :vertical 4
+                )
+                :child (text
+                    :text (title props)
+                    :style current-theme.text-theme.title-large
+                )
+            )
+        )
+    )
+)

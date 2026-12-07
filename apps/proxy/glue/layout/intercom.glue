@@ -23,7 +23,7 @@
             :children (
                 (?> (select camera) props.camera)
                 (audio invite)
-                (bottom-title props)
+                (bottom-title :title (title props))
             )
         )
     )
