@@ -68,7 +68,7 @@
 
     (def (md-screen-layout props)
         (screen
-            :app-bar (app-bar _)
+            :app-bar (app-bar :back? true)
             :background (background _)
             :body (stack
                 :children (

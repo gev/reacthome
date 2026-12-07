@@ -14,6 +14,7 @@
 
     (def (project-app-bar props)
         (app-bar
+            :back? true
             :title (padding
                 :padding (edge-insets-all 4)
                 :child (row

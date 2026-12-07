@@ -1,0 +1,15 @@
+(module widget.app-bar-close-button
+    (export app-bar-close-button)
+
+    (import lib.navigation)
+    (import widget.floating-bar)
+
+    (def (app-bar-close-button props)
+        (if (can-pop? _)
+            (floating-bar
+                :child (close-button :on-pressed back)
+            )
+            (sized-box :width 48)
+        )
+    )
+)

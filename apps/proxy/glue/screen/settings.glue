@@ -11,7 +11,7 @@
 
     (def (settings-screen props)
         (screen
-            :app-bar (app-bar _)
+            :app-bar (app-bar :back? true)
             :body (column
                 :spacing 32
                 :cross-axis-alignment cross-axis-alignment.start

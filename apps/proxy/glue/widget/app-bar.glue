@@ -3,6 +3,7 @@
 
     (import lib.navigation)
     (import widget.app-bar-back-button)
+    (import widget.app-bar-close-button)
     (import widget.floating-bar)
 
     (def (section child)
@@ -18,10 +19,11 @@
             :main-axis-alignment main-axis-alignment.space-between
             :children (flatten
                 (
-                    (app-bar-back-button _)
+                    (? props.back? (app-bar-back-button _))
                     (?> (map section) props.leading)
                     (?> section props.title)
                     (?> (map section) props.trailing)
+                    (? props.close? (app-bar-close-button _))
                 )
             )
         )
