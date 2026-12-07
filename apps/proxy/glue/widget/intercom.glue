@@ -1,0 +1,73 @@
+(module widget.intercom
+    (export
+        intercom-bar
+        intercom-button
+        accept-button
+        decline-button
+        open-button
+        mute-button
+    )
+
+    (def (intercom-button props)
+        (filled-button
+            :on-pressed props.on-pressed
+            :style (button-style
+                :background-color props.background-color
+            )
+            :child (padding
+                :padding (edge-insets-all 8)
+                :child (icon
+                    :icon props.icon
+                    :color props.color
+                    :size 48
+                )
+            )
+        )
+    )
+
+    (def (intercom-bar props)
+        (padding
+            :padding (edge-insets-only :bottom 64)
+            :child (row
+                :main-axis-alignment main-axis-alignment.space-evenly
+                :children props.children
+            )
+        )
+    )
+
+    (def (accept-button props)
+        (intercom-button
+            :on-pressed props.on-pressed
+            :background-color colors.green
+            :icon (symbol 'call)
+            :color colors.white
+        )
+    )
+
+    (def (decline-button props)
+        (intercom-button
+            :on-pressed props.on-pressed
+            :background-color colors.red
+            :icon (symbol 'call_end)
+            :color colors.white
+        )
+    )
+
+    (def (open-button props)
+        (intercom-button
+            :on-pressed props.on-pressed
+            :background-color colors.blue
+            :icon (symbol 'key)
+            :color colors.white
+        )
+    )
+
+    (def (mute-button props)
+        (intercom-button
+            :on-pressed props.on-pressed
+            :background-color colors.black
+            :icon (symbol 'volume_off)
+            :color colors.white
+        )
+    )
+)

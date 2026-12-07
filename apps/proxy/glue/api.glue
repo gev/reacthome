@@ -7,12 +7,10 @@
         watch
     )
 
-    (import lib.ring)
     (import lib.action)
     (import lib.navigation)
 
     (def (invite props)
-        (media-play ring)
         (def invite (
                 :session_id props.session_id
                 :handle_id props.handle_id
@@ -46,7 +44,6 @@
     )
 
     (def (ring id)
-        (media-play ring)
         (jump-or-push
             :target applet-navigator
             :route 'ring

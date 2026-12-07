@@ -3,6 +3,7 @@
 
     (import lib.ice)
     (import lib.data)
+    (import lib.ring)
     (import lib.intercom)
 
     (import widget.app-bar)
@@ -20,7 +21,7 @@
         )
     )
 
-    (def (intercom invite props)
+    (def (view invite props)
         (screen
             :background (?> (select camera) props.camera)
             :body (audio invite)
@@ -32,9 +33,10 @@
     )
 
     (def (intercom-layout invite props)
+        (media-play ring)
         (pop-scope
             :on-pop-invoked (hang-up-and-pop invite)
-            :child (intercom invite props)
+            :child (view invite props)
         )
     )
 )
