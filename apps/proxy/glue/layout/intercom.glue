@@ -31,7 +31,7 @@
                     (decline-call invite)
                 )
             )
-            :single? (empty? props.additional_cameras)
+            :multi? (> (length props.additional_cameras) 1)
         )
     )
 

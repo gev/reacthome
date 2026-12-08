@@ -36,7 +36,7 @@
         (padding
             :padding (edge-insets-only
                 :bottom 64
-                :right (? props.single? 0 348)
+                :right (? props.multi? 348 0)
             )
             :child (row
                 :main-axis-alignment main-axis-alignment.space-evenly
