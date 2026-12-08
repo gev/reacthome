@@ -1,12 +1,29 @@
 (module lib.intercom
     (export
+        accepted-calls
         accept-call
-        hang-up
-        hang-up-and-pop
+        decline-call
+        decline-call-and-pop
     )
 
     (import lib.action)
     (import lib.ring)
+
+    (def accepted-calls
+        (local-state empty-set)
+    )
+
+    (def (add-call call-id)
+        (modify accepted-calls
+            (add call-id)
+        )
+    )
+
+    (def (delete-call call-id)
+        (modify accepted-calls
+            (delete call-id)
+        )
+    )
 
     (def (ack invite answer)
         (sip-ack (
@@ -48,17 +65,19 @@
         )
     )
 
-    (def (accept-call invite)
-        (lambda ()
-            (await
-                (add-tracks invite)
-                (media-audio-track _)
-            )
+    (def (do-accept-call invite)
+        (add-call invite.call_id)
+        (media-stop ring)
+        (await
+            (add-tracks invite)
+            (media-audio-track _)
         )
     )
 
-    (def (hang-up invite)
+    (def (do-decline-call invite)
+        (delete-call invite.call_id)
         (media-stop ring)
+        (pop _)
         (sip-bye
             :session_id invite.session_id
             :handle_id invite.handle_id
@@ -66,9 +85,21 @@
         )
     )
 
-    (def (hang-up-and-pop invite did-pop)
+    (def (accept-call invite)
+        (lambda ()
+            (do-accept-call invite)
+        )
+    )
+
+    (def (decline-call invite)
+        (lambda ()
+            (do-decline-call invite)
+        )
+    )
+
+    (def (decline-call-and-pop invite did-pop)
         (if did-pop
-            (hang-up invite)
+            (do-decline-call invite)
         )
     )
 )

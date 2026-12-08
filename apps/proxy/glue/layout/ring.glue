@@ -5,34 +5,24 @@
     (import lib.ring)
     
     (import widget.app-bar)
-    (import widget.app-title)
     (import widget.camera)
     (import widget.intercom)
     (import widget.screen)
-
-    (def (controls props)
-        (intercom-bar
-            :children (
-                (if (== props.status media-status.playing)
-                    (mute-button
-                        :on-pressed mute-ring
-                    )
-                )
-                (decline-button
-                    :on-pressed decline-ring
-                )
-            )
-        )
-    )
 
     (def (view props)
         (screen
             :background (?> (select camera) props.camera)
             :app-bar (app-bar
                 :close? true
-                :title (app-title props)
+                :title (intercom-title props)
             )
-            :nav-bar (listen controls ring)
+            :nav-bar (intercom-bar
+                :children (
+                    (decline-button
+                        :on-pressed decline-ring
+                    )
+                )
+            )
         )
     )
 

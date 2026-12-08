@@ -8,6 +8,7 @@
     )
 
     (import lib.action)
+    (import lib.intercom)
     (import lib.navigation)
 
     (def (invite props)
@@ -27,6 +28,7 @@
     )
 
     (def (bye props)
+        (delete-call props.call_id)
         (if (current-route?
                 :target applet-navigator
                 :route 'intercom

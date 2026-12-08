@@ -6,7 +6,13 @@
         decline-button
         open-button
         mute-button
+        intercom-title
     )
+
+    (import lib.data)
+    (import lib.ring)
+
+    (import widget.floating-bar)
 
     (def (intercom-button props)
         (filled-button
@@ -68,6 +74,51 @@
             :background-color colors.black
             :icon (symbol 'volume_off)
             :color colors.white
+        )
+    )
+
+    (def (title-button props)
+        (text-button
+            :on-pressed props.on-pressed
+            :child (padding
+                :padding (edge-insets-only :left 8 :top 4 :bottom 4 :right 32)
+                :child (row
+                    :spacing 16
+                    :children(
+                        (icon
+                            :icon props.icon
+                            :color current-theme.color-scheme.on-surface-variant
+                            :size 24
+                        )
+                        (text
+                            :text props.title
+                            :style current-theme.text-theme.title-large
+                        )
+                    )
+                )
+            )
+        )
+    )
+
+    (def (select-title props ring)
+        (if (== ring.status media-status.playing)
+            (title-button
+                :title (title props)
+                :icon (symbol 'notifications_off)
+                :on-pressed mute-ring
+
+            )
+            (title-button
+                :title (title props)
+                :icon (symbol 'notifications_active)
+                :on-pressed play-ring
+            )
+        )
+    )
+
+    (def (intercom-title props)
+        (floating-bar
+            :child (listen (select-title props) ring)
         )
     )
 )

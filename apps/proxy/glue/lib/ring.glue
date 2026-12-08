@@ -1,6 +1,7 @@
 (module lib.ring
     (export
         ring
+        play-ring
         mute-ring
         mute-ring-on-pop
         decline-ring
@@ -10,6 +11,12 @@
         (media-player
             :media (load-media :src 'doorbell.wav)
             :loop true
+        )
+    )
+
+    (def play-ring
+        (\ ()
+            (media-play ring)
         )
     )
 
