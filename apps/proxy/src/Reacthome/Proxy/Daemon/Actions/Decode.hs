@@ -209,6 +209,7 @@ processKey "socket_220" = processKeyReference
 processKey "thermostat" = processKeyReference
 processKey "multiroom" = processKeyReference
 processKey "camera" = processKeyReference
+processKey "additional_cameras" = processKeyReference
 processKey "intercom" = processKeyReference
 processKey "hygrostat" = processKeyReference
 processKey "co2_stat" = processKeyReference
