@@ -1,5 +1,7 @@
 (module lib.intercom
     (export
+        add-call
+        delete-call
         accepted-calls
         accept-call
         decline-call

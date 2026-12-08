@@ -38,6 +38,7 @@
         webrtc-keep-alive
         sip-ack
         sip-bye
+        run
     )
 
     (def (simple-action action it)
@@ -118,4 +119,6 @@
 
     (def sip-ack (simple-action 'sip-ack))
     (def sip-bye (simple-action 'sip-bye))
+
+    (def run (simple-callback 'run))
 )

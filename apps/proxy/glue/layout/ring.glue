@@ -18,9 +18,7 @@
             )
             :nav-bar (intercom-bar
                 :children (
-                    (decline-button
-                        :on-pressed decline-ring
-                    )
+                    (decline-button decline-ring)
                 )
             )
         )

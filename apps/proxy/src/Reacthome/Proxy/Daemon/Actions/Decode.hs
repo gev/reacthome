@@ -221,6 +221,7 @@ processKey "image" = processKeyReference
 processKey "onCoolIntensity" = processKeyReference
 processKey "onHeatIntensity" = processKeyReference
 processKey "onVentilationIntensity" = processKeyReference
+processKey "unlock" = processKeyReference
 -- Process as default
 processKey "palette" = processKeyDefault
 processKey "source" = processKeyDefault

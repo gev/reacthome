@@ -11,6 +11,7 @@
 
     (import lib.data)
     (import lib.ring)
+    (import lib.action)
 
     (import widget.floating-bar)
 
@@ -41,36 +42,36 @@
         )
     )
 
-    (def (accept-button props)
+    (def (accept-button on-pressed)
         (intercom-button
-            :on-pressed props.on-pressed
+            :on-pressed on-pressed
             :background-color colors.green
             :icon (symbol 'call)
             :color colors.white
         )
     )
 
-    (def (decline-button props)
+    (def (decline-button on-pressed)
         (intercom-button
-            :on-pressed props.on-pressed
+            :on-pressed on-pressed
             :background-color colors.red
             :icon (symbol 'call_end)
             :color colors.white
         )
     )
 
-    (def (open-button props)
+    (def (open-button on-pressed)
         (intercom-button
-            :on-pressed props.on-pressed
+            :on-pressed (run on-pressed)
             :background-color colors.blue
             :icon (symbol 'key)
             :color colors.white
         )
     )
 
-    (def (mute-button props)
+    (def (mute-button on-pressed)
         (intercom-button
-            :on-pressed props.on-pressed
+            :on-pressed on-pressed
             :background-color colors.black
             :icon (symbol 'volume_off)
             :color colors.white

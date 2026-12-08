@@ -21,39 +21,25 @@
     )
 
     (def (incoming-call invite props)
-        (screen
-            :background (?> (select camera) props.camera)
-            :body (audio invite)
-            :app-bar (app-bar
-                :close? true
-                :title (intercom-title props)
-            )
-            :nav-bar (intercom-bar
-                :children (
-                    (accept-button
-                        :on-pressed (accept-call invite)
-                    )
-                    (decline-button
-                        :on-pressed (decline-call invite)
-                    )
+        (intercom-bar
+            :children (
+                (accept-button
+                    (accept-call invite)
+                )
+                (?> open-button props.unlock)
+                (decline-button
+                    (decline-call invite)
                 )
             )
         )
     )
 
     (def (accepted-call invite props)
-        (screen
-            :background (?> (select camera) props.camera)
-            :body (audio invite)
-            :app-bar (app-bar
-                :close? true
-                :title (intercom-title props)
-            )
-            :nav-bar (intercom-bar
-                :children (
-                    (decline-button
-                        :on-pressed (decline-call invite)
-                    )
+        (intercom-bar
+            :children (
+                (?> open-button props.unlock)
+                (decline-button
+                    (decline-call invite)
                 )
             )
         )
@@ -67,10 +53,19 @@
     )
 
     (def (intercom-layout invite props)
+        (print props)
         (media-play ring)
         (pop-scope
             :on-pop-invoked (decline-call-and-pop invite)
-            :child (listen (view invite props) accepted-calls)
+            :child (screen
+                :background (?> (select camera) props.camera)
+                :body (audio invite)
+                :app-bar (app-bar
+                    :close? true
+                    :title (intercom-title props)
+                )
+                :nav-bar (listen (view invite props) accepted-calls)
+            )
         )
     )
 )
