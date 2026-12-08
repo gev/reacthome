@@ -7,7 +7,7 @@
     (import lib.intercom)
 
     (import widget.app-bar)
-    (import widget.camera)
+    (import widget.intercom-camera)
     (import widget.intercom)
     (import widget.screen)
 
@@ -31,6 +31,7 @@
                     (decline-call invite)
                 )
             )
+            :single? (empty? props.additional_cameras)
         )
     )
 
@@ -45,27 +46,29 @@
         )
     )
 
-    (def (view invite props calls)
+    (def (bar invite props calls)
         (if (contains? invite.call_id calls)
             (accepted-call invite props)
             (incoming-call invite props)
         )
     )
 
+    (def (layout invite props)
+        (screen
+            :background (intercom-camera props)
+            :body (audio invite)
+            :app-bar (app-bar
+                :close? true
+                :title (intercom-title props)
+            )
+            :nav-bar (listen (bar invite props) accepted-calls)
+        ))
+
     (def (intercom-layout invite props)
-        (print props)
         (media-play ring)
         (pop-scope
             :on-pop-invoked (decline-call-and-pop invite)
-            :child (screen
-                :background (?> (select camera) props.camera)
-                :body (audio invite)
-                :app-bar (app-bar
-                    :close? true
-                    :title (intercom-title props)
-                )
-                :nav-bar (listen (view invite props) accepted-calls)
-            )
+            :child (layout invite props)
         )
     )
 )

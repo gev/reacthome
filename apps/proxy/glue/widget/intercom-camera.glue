@@ -1,0 +1,74 @@
+(module widget.intercom-camera
+    (export intercom-camera)
+
+    (import lib.data)
+
+    (import widget.camera)
+    (import widget.camera-preview)
+
+    (def (preview on-select camera index)
+        (select
+            (\ (props)
+                (camera-preview
+                    (concat props (
+                            :on-pressed (on-select index)
+                        ))
+                )
+            )
+            camera
+        )
+    )
+
+    (def (select-camera cameras on-select index)
+        (stack
+            :children (
+                (indexed-stack
+                    :index index
+                    :children (select-collection camera cameras)
+                )
+                (positioned
+                    :top 0 :bottom 0 :right 0
+                    :child (single-child-scroll-view
+                        :padding (edge-insets-symmetric
+                            :horizontal 8
+                            :vertical 80
+                        )
+                        :child (column
+                            :children (zip-with
+                                (preview on-select)
+                                cameras
+                                (range 0 (length cameras))
+                            )
+                        )
+                    )
+                )
+            )
+        )
+    )
+
+    (def (multi-camera props)
+        (def cameras
+            (prepend props.camera props.additional_cameras)
+        )
+        (def current-camera
+            (local-state 0)
+        )
+        (def (on-select index)
+            (\ ()
+                (write current-camera index)
+            )
+        )
+        (listen (select-camera cameras on-select) current-camera)
+    )
+
+    (def (single-camera props)
+        (?> (select camera) props.camera)
+    )
+
+    (def (intercom-camera props)
+        (if (empty? props.additional_cameras)
+            (single-camera props)
+            (multi-camera props)
+        )
+    )
+)

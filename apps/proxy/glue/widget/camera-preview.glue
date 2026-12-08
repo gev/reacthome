@@ -1,0 +1,32 @@
+(module widget.camera-preview
+    (export camera-preview)
+
+    (import lib.data)
+    (import lib.navigation)
+    (import widget.ink-well-overlay)
+    (import widget.video-player)
+
+    (def (camera-preview props)
+        (card
+            :clip-behavior clip.anti-alias
+            :child (stack
+                :children (
+                    (video-player
+                        :url (?? props.preview_URL props.main_URL)
+                        :fit box-fit.cover
+                        :width (?? props.width 320)
+                        :height (?? props.height 180)
+                    )
+                    (positioned
+                        :top 0 :bottom 0 :left 0 :right 0
+                        :child (ink-well-overlay
+                            :color colors.black
+                            :on-tap props.on-pressed
+                            :title (title props)
+                        )
+                    )
+                )
+            )
+        )
+    )
+)

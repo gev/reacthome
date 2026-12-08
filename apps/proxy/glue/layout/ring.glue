@@ -5,13 +5,13 @@
     (import lib.ring)
     
     (import widget.app-bar)
-    (import widget.camera)
+    (import widget.intercom-camera)
     (import widget.intercom)
     (import widget.screen)
 
-    (def (view props)
+    (def (layout props)
         (screen
-            :background (?> (select camera) props.camera)
+            :background (intercom-camera props)
             :app-bar (app-bar
                 :close? true
                 :title (intercom-title props)
@@ -20,6 +20,7 @@
                 :children (
                     (decline-button decline-ring)
                 )
+                :single? (empty? props.additional_cameras)
             )
         )
     )
@@ -28,7 +29,7 @@
         (media-play ring)
         (pop-scope
             :on-pop-invoked mute-ring-on-pop
-            :child (view props)
+            :child (layout props)
         )
     )
 )

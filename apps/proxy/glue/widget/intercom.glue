@@ -34,7 +34,10 @@
 
     (def (intercom-bar props)
         (padding
-            :padding (edge-insets-only :bottom 64)
+            :padding (edge-insets-only
+                :bottom 64
+                :right (? props.single? 0 348)
+            )
             :child (row
                 :main-axis-alignment main-axis-alignment.space-evenly
                 :children props.children
