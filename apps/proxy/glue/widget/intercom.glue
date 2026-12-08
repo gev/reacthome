@@ -62,7 +62,7 @@
 
     (def (open-button on-pressed)
         (intercom-button
-            :on-pressed (run on-pressed)
+            :on-pressed (run-script on-pressed)
             :background-color colors.blue
             :icon (symbol 'key)
             :color colors.white
