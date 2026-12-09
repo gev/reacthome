@@ -60,7 +60,6 @@ convert o =
                     ]
                 )
     onBye = do
-        uid <- processKeyString =<< A.lookup "id" o
         handle_id <- processKeyInteger =<< A.lookup "handle_id" o
         session_id <- processKeyInteger =<< A.lookup "session_id" o
         call_id <- processKeyString =<< A.lookup "call_id" o
@@ -69,8 +68,7 @@ convert o =
                 ( List
                     [ Symbol "bye"
                     , Object
-                        [ ("id", uid)
-                        , ("handle_id", handle_id)
+                        [ ("handle_id", handle_id)
                         , ("session_id", session_id)
                         , ("call_id", call_id)
                         ]
