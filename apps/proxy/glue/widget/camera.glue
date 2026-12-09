@@ -4,11 +4,9 @@
     (import widget.video-player)
 
     (def (camera props)
-        (expanded
-            :child (video-player
-                :url (?? props.main_URL props.preview_URL)
-                :fit box-fit.cover
-            )
+        (video-player
+            :url (?? props.main_URL props.preview_URL)
+            :fit box-fit.cover
         )
     )
 )
