@@ -9,16 +9,15 @@ import Data.Text (Text)
 import Data.Text qualified as T
 import Data.Time.Clock (UTCTime)
 import Data.Time.Clock.POSIX (utcTimeToPOSIXSeconds)
-import PubSub.Publisher (PubSubGetter, PubSubSender)
+import PubSub.Publisher (Lookup, Publish)
 import PubSub.Revision (Revision (..))
-import Reacthome.Logic.Glue.PubSub.GlueOp (GlueOp (..))
 import System.Directory (canonicalizePath, getModificationTime)
 import System.FSNotify (Event (..), EventIsDirectory (..), watchTree, withManager)
 import System.FilePath (pathSeparator, splitDirectories)
 
 data GlueStore = GlueStore
-    { get :: PubSubGetter [Text] L.ByteString Int
-    , runWatcher :: PubSubSender [Text] GlueOp Int -> IO ()
+    { get :: Lookup [Text] L.ByteString Int
+    , runWatcher :: Publish [Text] L.ByteString Int -> IO ()
     }
 
 makeGlueStore :: FilePath -> GlueStore
@@ -46,7 +45,7 @@ makeGlueStore folder = GlueStore{..}
                 let file = drop (length absolute + 1) path
                 let (key, ext) = splitAt (length file - 5) file
                 when (ext == ".glue") do
-                    payload <- Publish <$> L.readFile path
+                    payload <- L.readFile path
                     let parts = splitDirectories key
                     let version = utcTimeToMillis time
                     let value = Revision{..}
