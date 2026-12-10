@@ -47,9 +47,10 @@
     )
 
     (def (bar invite props calls)
-        (if (contains? invite.call_id calls)
-            (accepted-call invite props)
+        (def status (get invite.call_id calls))
+        (if (== status call-status.incoming)
             (incoming-call invite props)
+            (accepted-call invite props)
         )
     )
 
@@ -61,7 +62,7 @@
                 :close? true
                 :title (intercom-title props)
             )
-            :nav-bar (listen (bar invite props) accepted-calls)
+            :nav-bar (listen (bar invite props) calls)
         ))
 
     (def (intercom-layout invite props)
