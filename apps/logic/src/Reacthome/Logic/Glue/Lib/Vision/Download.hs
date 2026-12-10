@@ -26,7 +26,7 @@ downloadAssetImpl ::
 downloadAssetImpl [Symbol key] = do
     liftIO $ sendAsset [key]
     pure Void
-downloadAssetImpl [DottedSymbol key] = do
+downloadAssetImpl [DottedSymbol _ key] = do
     liftIO $ sendAsset key
     pure Void
 downloadAssetImpl _ =

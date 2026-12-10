@@ -22,7 +22,7 @@ subscribeImpl ::
 subscribeImpl [Symbol key, Integer value] = do
     liftIO $ ?pubsub.subscribe ?session [key] value
     pure Void
-subscribeImpl [DottedSymbol key, Integer value] = do
+subscribeImpl [DottedSymbol _ key, Integer value] = do
     liftIO $ ?pubsub.subscribe ?session key value
     pure Void
 subscribeImpl _ =
