@@ -23,7 +23,7 @@
 
     (def (set-call-status call-id status)
         (modify calls
-            (set call-id status)
+            (put call-id status)
         )
     )
 
