@@ -40,7 +40,7 @@
     )
 
     (def (regulator props titles index on-changed volume)
-        (def id (concat props.id (concat "/" index)))
+        (def id (concat props.id (concat "/" (number-to-string index))))
         (inactive-card
             :key id
             :tag id

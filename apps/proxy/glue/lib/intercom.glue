@@ -29,7 +29,7 @@
 
     (def (delete-call call-id)
         (modify calls
-            (delete call-id)
+            (remove call-id)
         )
     )
 

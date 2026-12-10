@@ -33,8 +33,7 @@
 
     (def (camera palette props)
         (camera-card palette
-            (concat props
-                (:width 320 :height 180)
+            (merge (:width 320 :height 180) props
             )
         )
     )

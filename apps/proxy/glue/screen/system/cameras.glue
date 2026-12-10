@@ -11,8 +11,7 @@
 
     (def (camera-card props)
         (camera-card _
-            (concat props
-                (:width 320 :height 180)
+            (merge (:width 320 :height 180) props
             )
         )
     )
