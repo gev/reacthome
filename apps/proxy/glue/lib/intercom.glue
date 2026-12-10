@@ -1,8 +1,9 @@
 (module lib.intercom
     (export
-        add-call
+        call-status
+        calls
+        set-call-status
         delete-call
-        accepted-calls
         accept-call
         decline-call
         decline-call-and-pop
@@ -11,18 +12,23 @@
     (import lib.action)
     (import lib.ring)
 
-    (def accepted-calls
-        (local-state empty-set)
+    (def call-status (
+            :incoming "incoming"
+            :accepted "accepted"
+        ))
+
+    (def calls
+        (local-state empty-map)
     )
 
-    (def (add-call call-id)
-        (modify accepted-calls
-            (add call-id)
+    (def (set-call-status call-id status)
+        (modify calls
+            (set call-id status)
         )
     )
 
     (def (delete-call call-id)
-        (modify accepted-calls
+        (modify calls
             (delete call-id)
         )
     )
@@ -68,7 +74,7 @@
     )
 
     (def (do-accept-call invite)
-        (add-call invite.call_id)
+        (set-call-status invite.call_id call-status.accepted)
         (media-stop ring)
         (await
             (add-tracks invite)
@@ -77,14 +83,15 @@
     )
 
     (def (do-decline-call invite)
-        (delete-call invite.call_id)
+        (if (contains? invite.call_id (read calls))
+            (sip-bye
+                :session_id invite.session_id
+                :handle_id invite.handle_id
+                :call_id invite.call_id
+            )
+        )
         (media-stop ring)
         (pop _)
-        (sip-bye
-            :session_id invite.session_id
-            :handle_id invite.handle_id
-            :call_id invite.call_id
-        )
     )
 
     (def (accept-call invite)

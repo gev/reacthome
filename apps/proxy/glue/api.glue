@@ -12,6 +12,7 @@
     (import lib.navigation)
 
     (def (invite props)
+        (set-call-status props.call_id call-status.incoming)
         (def invite (
                 :session_id props.session_id
                 :handle_id props.handle_id
@@ -32,14 +33,12 @@
         (if (current-route?
                 :target applet-navigator
                 :route 'intercom
-                :id props.id
                 :call_id props.call_id
             )
             (pop :target applet-navigator)
             (remove-route
                 :target applet-navigator
                 :route 'intercom
-                :id props.id
                 :call_id props.call_id
             )
         )
