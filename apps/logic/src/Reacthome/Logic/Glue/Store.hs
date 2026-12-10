@@ -46,7 +46,7 @@ makeGlueStore folder = GlueStore{..}
                 let file = drop (length absolute + 1) path
                 let (key, ext) = splitAt (length file - 5) file
                 when (ext == ".glue") do
-                    payload <- Put <$> L.readFile path
+                    payload <- Publish <$> L.readFile path
                     let parts = splitDirectories key
                     let version = utcTimeToMillis time
                     let value = Revision{..}

@@ -20,14 +20,14 @@ makeGluePublisher ::
     ) =>
     IO GluePublisher
 makeGluePublisher =
-    makePublisher ?store.get Put send
+    makePublisher ?store.get Publish send
   where
     send subscriber key value = do
         maybeSink <- ?sinks.lookup subscriber
         case maybeSink of
             Just sink ->
                 let (cmd, payload) = case value.payload of
-                        Put p -> ("(put ", p)
+                        Publish p -> ("(publish ", p)
                         Patch p -> ("(patch ", p)
                  in sink . B.toLazyByteString $
                         B.word8 1

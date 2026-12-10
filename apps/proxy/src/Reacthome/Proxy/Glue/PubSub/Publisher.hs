@@ -25,7 +25,7 @@ makeGluePublisher =
                 message =
                     B.toLazyByteString $
                         B.word8 1
-                            <> B.string8 "(put \""
+                            <> B.string8 "(publish \""
                             <> B.lazyByteString (enc key)
                             <> B.string8 "\" "
                             <> B.intDec value.version
