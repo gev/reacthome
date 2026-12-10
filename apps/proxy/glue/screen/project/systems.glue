@@ -24,10 +24,10 @@
 
     (def (systems props current-screen)
         (def props
-            (concat props (
+            (merge (
                     :current-screen current-screen
                     :select-screen select-screen
-                )
+                ) props
             )
         )
         (def body (indexed-stack

@@ -5,6 +5,8 @@ import Glue.Eval (Eval)
 import Glue.IR (Env)
 import Glue.Lib.Bool (bool)
 import Glue.Lib.Builtin (builtin)
+import Glue.Lib.Data (dataModule)
+import Glue.Lib.List (list)
 import Glue.Module (envFromModules)
 import Reacthome.Proxy.Assets (Assets)
 import Reacthome.Proxy.Bridge.Downstream (Downstream)
@@ -24,6 +26,8 @@ visionEnv ::
 visionEnv =
     envFromModules
         [ builtin
+        , dataModule
+        , list
         , actions
         , bool
         , vision

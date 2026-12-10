@@ -18,10 +18,10 @@
 
     (def (project props current-screen)
         (def props
-            (concat props (
+            (merge (
                     :current-screen current-screen
                     :select-screen select-screen
-                )
+                ) props
             )
         )
         (def body (indexed-stack
@@ -38,7 +38,7 @@
 
     (def (home props daemon)
         (def props
-            (concat props (:id daemon.project))
+            (merge (:id daemon.project) props)
         )
         (listen (project props) project-screens.current-screen)
     )

@@ -22,7 +22,7 @@
             :site props.site
             :background-color background-color
             :title (concat (title props) (concat "  " (concat
-                        (round-to-resolution sensor.temperature temperature.resolution)
+                        (maybe number-to-string (round-to-resolution sensor.temperature temperature.resolution))
                         (concat " " temperature.unit)
                     )))
             :value (round-to-resolution setpoint temperature.resolution)

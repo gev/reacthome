@@ -16,7 +16,7 @@
 
     (def (site-layout props site)
         (def props
-            (concat props (:site site))
+            (merge (:site site) props)
         )
         (select-layout
             :xs (xs-layout props)

@@ -15,7 +15,7 @@
 
     (def (systems-layout body props project)
         (def props
-            (concat props (:project project))
+            (merge (:project project) props)
         )
         (select-layout
             :xs (xs-layout body props)

@@ -10,9 +10,9 @@
         (select
             (\ (props)
                 (camera-preview
-                    (concat props (
+                    (merge (
                             :on-pressed (on-select index)
-                        ))
+                        ) props)
                 )
             )
             camera
