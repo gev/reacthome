@@ -1,5 +1,5 @@
 cabal-version: 3.8
-name: reacthome-logic
+name: logic
 version: 0.1.0.0
 synopsis: Reacthome Logic
 description: Reacthome Logic Server
@@ -31,17 +31,25 @@ library
 
   -- cabal-gild: discover src
   exposed-modules:
-  build-depends:
-    glue
-
+    Logic
+    Logic.Clause
+    Logic.Goal
+    Logic.Predicate
+    Logic.Program
+    Logic.Solver
+    Logic.Substitution
+    Logic.Term
+    Logic.Unification
+  other-modules:
+    Logic.Variable
   hs-source-dirs: src
 
-executable reacthome-logic
+executable logic
   import:
     common-options
 
   build-depends:
-    reacthome-logic
+    logic
 
   hs-source-dirs: app
   main-is: Main.hs
