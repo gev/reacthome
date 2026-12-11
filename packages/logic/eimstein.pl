@@ -66,3 +66,13 @@ solution(Houses) :-
 ?- solution(Houses),
    member_r(house(_, WaterDrinker, water, _, _), Houses),
    member_r(house(_, ZebraOwner, _, _, zebra), Houses).
+
+Houses = 
+    [ house(yellow,norwegian,water,dunhill,cats)
+    , house(blue,dane,tea,blends,horses)
+    , house(red,brit,milk,pall_mall,birds)
+    , house(green,german,coffee,prince,zebra)
+    , house(white,swede,beer,blue_master,dogs)
+    ]
+WaterDrinker = norwegian,
+ZebraOwner = german
