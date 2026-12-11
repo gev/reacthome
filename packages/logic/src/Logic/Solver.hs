@@ -1,9 +1,14 @@
 {- | SLD resolution for definite Horn programs.
 
-The resolver selects goals left to right, tries clauses in program order,
-and searches depth first with backtracking. The resulting answer stream is
-lazy but not fair: an infinite branch can prevent later answers from being
-observed.
+SLD resolution constructs a proof by repeatedly reducing a selected goal.
+The selected atomic goal is matched against a clause head; if they unify,
+that goal is replaced by the clause body. The process succeeds when no goals
+remain and fails when the selected goal has no usable clause.
+
+This implementation selects goals left to right, tries clauses in program
+order, and searches depth first with backtracking. The answer stream is lazy
+but not fair: an infinite branch can prevent later answers from being
+observed. It returns substitutions, not explicit proof trees.
 -}
 module Logic.Solver (solve) where
 
@@ -13,21 +18,31 @@ import Logic.Predicate (Predicate (..))
 import Logic.Program (Program (..))
 import Logic.Substitution (Substitution)
 import Logic.Term (Term (..))
-import Logic.Variable (Variable (..))
 import Logic.Unification (unify)
+import Logic.Variable (Variable (..))
 
--- | Resolve a conjunction of goals, returning one substitution per proof.
-solve :: Eq symbol => Program symbol -> [Goal symbol] -> [Substitution symbol]
+{- | Ask whether the conjunction follows from the program, returning one
+answer substitution for each successful derivation found by the search.
+-}
+solve :: (Eq symbol) => Program symbol -> [Goal symbol] -> [Substitution symbol]
 solve programValue goals = resolve programValue goals [] 0
 
-resolve :: Eq symbol => Program symbol -> [Goal symbol] -> Substitution symbol -> Int -> [Substitution symbol]
+{- | Execute one SLD step. The first goal is selected; an equality goal
+extends the current substitution directly, while a relation call creates
+one search branch per clause in the program.
+-}
+resolve :: (Eq symbol) => Program symbol -> [Goal symbol] -> Substitution symbol -> Int -> [Substitution symbol]
 resolve _ [] substitution _ = [substitution]
 resolve programValue (goal : rest) substitution nextVariable =
     case goal of
+        -- Equality does not consult the rule database; it refines the current
+        -- candidate substitution before the remaining proof obligations.
         Unify left right ->
             case unify substitution left right of
                 Nothing -> []
                 Just substitution' -> resolve programValue rest substitution' nextVariable
+        -- A relation call is a choice point: each clause is a possible proof
+        -- branch. concatMap enumerates those branches in clause order.
         Call requested -> concatMap tryClause (programClauses programValue)
           where
             tryClause originalClause =
@@ -45,18 +60,28 @@ resolve programValue (goal : rest) substitution nextVariable =
                                 substitution'
                                 nextVariable'
 
-unifyPredicates :: Eq symbol => Substitution symbol -> Predicate symbol -> Predicate symbol -> Maybe (Substitution symbol)
+{- | Match relation calls. Predicate symbols and arities must agree; then
+their arguments are unified pairwise to obtain the branch substitution.
+-}
+unifyPredicates :: (Eq symbol) => Substitution symbol -> Predicate symbol -> Predicate symbol -> Maybe (Substitution symbol)
 unifyPredicates substitution (Predicate leftName leftArgs) (Predicate rightName rightArgs)
     | leftName /= rightName = Nothing
     | length leftArgs /= length rightArgs = Nothing
     | otherwise = unifyPairs substitution (zip leftArgs rightArgs)
 
-unifyPairs :: Eq symbol => Substitution symbol -> [(Term symbol, Term symbol)] -> Maybe (Substitution symbol)
+{- | Treat several term equations as a conjunction, carrying each resulting
+substitution into the next equation.
+-}
+unifyPairs :: (Eq symbol) => Substitution symbol -> [(Term symbol, Term symbol)] -> Maybe (Substitution symbol)
 unifyPairs = foldl step . Just
   where
     step Nothing _ = Nothing
     step (Just substitution) (left, right) = unify substitution left right
 
+{- | Rename all variables in a clause to a fresh namespace before using it.
+This is standardizing apart: every use of a universally quantified rule
+gets its own independent variable identities.
+-}
 freshenClause :: Int -> Clause symbol -> (Clause symbol, Int)
 freshenClause nextVariable (Clause headPredicate body) =
     -- One renaming environment covers the head and body, preserving repeated
@@ -65,6 +90,9 @@ freshenClause nextVariable (Clause headPredicate body) =
         (body', _, afterBody) = freshenGoals variables afterHead body
      in (Clause headPredicate' body', afterBody)
 
+{- | Freshen every goal in the clause body while threading one renaming table,
+so repeated variables remain shared across different premises.
+-}
 freshenGoals :: [(Variable, Variable)] -> Int -> [Goal symbol] -> ([Goal symbol], [(Variable, Variable)], Int)
 freshenGoals variables nextVariable [] = ([], variables, nextVariable)
 freshenGoals variables nextVariable (goal : rest) =
@@ -72,6 +100,7 @@ freshenGoals variables nextVariable (goal : rest) =
         (rest', variables'', nextVariable'') = freshenGoals variables' nextVariable' rest
      in (goal' : rest', variables'', nextVariable'')
 
+-- | Freshen either a relation call or both sides of an equality goal.
 freshenGoal :: [(Variable, Variable)] -> Int -> Goal symbol -> (Goal symbol, [(Variable, Variable)], Int)
 freshenGoal variables nextVariable goal =
     case goal of
@@ -83,11 +112,15 @@ freshenGoal variables nextVariable goal =
                 (right', variables'', nextVariable'') = freshenTerm variables' nextVariable' right
              in (Unify left' right', variables'', nextVariable'')
 
+-- | Freshen a predicate's arguments while retaining its relation symbol.
 freshenPredicate :: [(Variable, Variable)] -> Int -> Predicate symbol -> (Predicate symbol, [(Variable, Variable)], Int)
 freshenPredicate variables nextVariable (Predicate name arguments) =
     let (arguments', variables', nextVariable') = freshenTerms variables nextVariable arguments
      in (Predicate name arguments', variables', nextVariable')
 
+{- | Freshen a sequence of terms in order, preserving one variable-renaming
+table across the entire sequence.
+-}
 freshenTerms :: [(Variable, Variable)] -> Int -> [Term symbol] -> ([Term symbol], [(Variable, Variable)], Int)
 freshenTerms variables nextVariable [] = ([], variables, nextVariable)
 freshenTerms variables nextVariable (term : rest) =
@@ -95,6 +128,9 @@ freshenTerms variables nextVariable (term : rest) =
         (rest', variables'', nextVariable'') = freshenTerms variables' nextVariable' rest
      in (term' : rest', variables'', nextVariable'')
 
+{- | Replace one named variable consistently, recursively traversing any
+compound term. Non-variable leaves carry no variable identity to rename.
+-}
 freshenTerm :: [(Variable, Variable)] -> Int -> Term symbol -> (Term symbol, [(Variable, Variable)], Int)
 freshenTerm variables nextVariable term =
     case term of
