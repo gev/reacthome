@@ -11,10 +11,7 @@ build-type: Simple
 
 common common-options
   build-depends:
-    base,
-    stm,
-    stm-containers,
-    ws,
+    base
 
   default-language: GHC2024
   default-extensions:
@@ -34,41 +31,8 @@ library
 
   -- cabal-gild: discover src
   exposed-modules:
-    Reacthome.Logic.App
-    Reacthome.Logic.Data.Capabilities.Adjustable
-    Reacthome.Logic.Data.Capabilities.Switchable
-    Reacthome.Logic.Data.Core.Capabilities
-    Reacthome.Logic.Data.Core.Connector
-    Reacthome.Logic.Data.Core.Device
-    Reacthome.Logic.Data.Core.Net
-    Reacthome.Logic.Data.Core.Site
-    Reacthome.Logic.Data.Core.Store
-    Reacthome.Logic.Error
-    Reacthome.Logic.Glue.Controller
-    Reacthome.Logic.Glue.Env
-    Reacthome.Logic.Glue.Evaluator
-    Reacthome.Logic.Glue.Lib.Vision
-    Reacthome.Logic.Glue.Lib.Vision.Download
-    Reacthome.Logic.Glue.Lib.Vision.Log
-    Reacthome.Logic.Glue.Lib.Vision.Subscribe
-    Reacthome.Logic.Glue.PubSub.Publisher
-    Reacthome.Logic.Glue.Sink
-    Reacthome.Logic.Glue.Store
-    Reacthome.Logic.Server
-
   build-depends:
-    async,
-    bytestring,
-    containers,
-    directory,
-    filepath,
-    fsnotify,
-    glue,
-    pubsub,
-    text,
-    time,
-    unagi-chan,
-    uuid,
+    glue
 
   hs-source-dirs: src
 
@@ -77,8 +41,7 @@ executable reacthome-logic
     common-options
 
   build-depends:
-    pubsub,
-    reacthome-logic,
+    reacthome-logic
 
   hs-source-dirs: app
   main-is: Main.hs
