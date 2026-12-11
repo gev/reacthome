@@ -31,7 +31,6 @@ library
 
   -- cabal-gild: discover src
   exposed-modules:
-    Logic
     Logic.Clause
     Logic.Goal
     Logic.Predicate
@@ -40,8 +39,11 @@ library
     Logic.Substitution
     Logic.Term
     Logic.Unification
+    Logic.Variable
+
   other-modules:
     Logic.Variable
+
   hs-source-dirs: src
 
 executable logic

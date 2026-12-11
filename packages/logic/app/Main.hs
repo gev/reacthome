@@ -1,7 +1,13 @@
 module Main (main) where
 
 import Data.List (intercalate)
-import Logic
+import Logic.Clause (Clause, fact, rule)
+import Logic.Goal (call)
+import Logic.Predicate (predicate)
+import Logic.Program (Program, program)
+import Logic.Solver (solve)
+import Logic.Substitution (reify)
+import Logic.Term (Term (Atom, Struct), atom, struct, var)
 
 type Symbol = String
 
