@@ -14,8 +14,8 @@ common common-options
   build-depends:
     base,
     containers,
+    glue,
     text,
-    glue
 
   default-language: GHC2024
   default-extensions:
@@ -36,7 +36,6 @@ library
   -- cabal-gild: discover src
   exposed-modules:
     Logic.Clause
-    Logic.Goal
     Logic.Glue.Lib
     Logic.Glue.Lib.Atom
     Logic.Glue.Lib.Call
@@ -48,8 +47,12 @@ library
     Logic.Glue.Lib.Solve
     Logic.Glue.Lib.Struct
     Logic.Glue.Lib.Symbols
+    Logic.Glue.Lib.Types
     Logic.Glue.Lib.Var
     Logic.Glue.Lib.Wildcard
+    Logic.Goal
+    Logic.Kanren
+    Logic.Kanren.Einstein
     Logic.Predicate
     Logic.Program
     Logic.Solver
@@ -57,9 +60,6 @@ library
     Logic.Term
     Logic.Unification
     Logic.Variable
-
-  other-modules:
-    Logic.Glue.Lib.Types
 
   hs-source-dirs: src
 
@@ -73,9 +73,14 @@ executable logic
     filepath,
     glue,
     logic,
-    text
+    text,
 
   hs-source-dirs: app
   main-is: Main.hs
-  other-modules: Paths_logic
+  other-modules:
+    GlueMain
+    KanrenMain
+    Paths_logic
+    PrologMain
+
   autogen-modules: Paths_logic
