@@ -287,18 +287,3 @@
                     (house _ zebra_owner _ _ zebra)
                     houses))
             (# water_drinker zebra_owner))))
-
-(
-    :query_1 (
-        (:houses
-            (cons (house yellow norwegian water dunhill cats)
-                (cons (house blue dane tea blends horses)
-                    (cons (house red brit milk pall_mall birds)
-                        (cons (house green german coffee prince zebra)
-                            (cons (house white swede beer blue_master dogs) nil)))))
-        ))
-    :query_2 ((
-            :water_drinker norwegian
-            :zebra_owner german
-        ))
-)
