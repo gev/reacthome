@@ -8,10 +8,14 @@ author: ReactHome Team
 maintainer: gazdovsky@gmail.com
 category: Web
 build-type: Simple
+data-files: einstein.glue
 
 common common-options
   build-depends:
-    base
+    base,
+    containers,
+    text,
+    glue
 
   default-language: GHC2024
   default-extensions:
@@ -33,6 +37,19 @@ library
   exposed-modules:
     Logic.Clause
     Logic.Goal
+    Logic.Glue.Lib
+    Logic.Glue.Lib.Atom
+    Logic.Glue.Lib.Call
+    Logic.Glue.Lib.Equal
+    Logic.Glue.Lib.Fact
+    Logic.Glue.Lib.Predicate
+    Logic.Glue.Lib.Program
+    Logic.Glue.Lib.Rule
+    Logic.Glue.Lib.Solve
+    Logic.Glue.Lib.Struct
+    Logic.Glue.Lib.Symbols
+    Logic.Glue.Lib.Var
+    Logic.Glue.Lib.Wildcard
     Logic.Predicate
     Logic.Program
     Logic.Solver
@@ -41,6 +58,9 @@ library
     Logic.Unification
     Logic.Variable
 
+  other-modules:
+    Logic.Glue.Lib.Types
+
   hs-source-dirs: src
 
 executable logic
@@ -48,7 +68,14 @@ executable logic
     common-options
 
   build-depends:
-    logic
+    base,
+    directory,
+    filepath,
+    glue,
+    logic,
+    text
 
   hs-source-dirs: app
   main-is: Main.hs
+  other-modules: Paths_logic
+  autogen-modules: Paths_logic

@@ -1,0 +1,304 @@
+(do
+    ; Einstein's puzzle is written as reusable Glue values. The Haskell module
+    ; supplies typed constructors and the generic SLD-resolution engine.
+    ; Logic-domain constants are quoted before conversion to logical atoms.
+    (def red (atom 'red))
+    (def green (atom 'green))
+    (def white (atom 'white))
+    (def yellow (atom 'yellow))
+    (def blue (atom 'blue))
+
+    (def brit (atom 'brit))
+    (def swede (atom 'swede))
+    (def dane (atom 'dane))
+    (def norwegian (atom 'norwegian))
+    (def german (atom 'german))
+
+    (def tea (atom 'tea))
+    (def coffee (atom 'coffee))
+    (def milk (atom 'milk))
+    (def beer (atom 'beer))
+    (def water (atom 'water))
+
+    (def pall_mall (atom 'pall_mall))
+    (def dunhill (atom 'dunhill))
+    (def blends (atom 'blends))
+    (def blue_master (atom 'blue_master))
+    (def prince (atom 'prince))
+
+    (def birds (atom 'birds))
+    (def cats (atom 'cats))
+    (def horses (atom 'horses))
+    (def dogs (atom 'dogs))
+    (def zebra (atom 'zebra))
+
+    ; The kernel represents lists using the usual nil/cons term constructors.
+    ; Glue's # is the list special form. It is needed when the first raw item
+    ; is a symbol; a parenthesized term or goal in first position already
+    ; produces a Glue list because its value is not callable.
+    ; House rows are structures whose fields are ordered as in einstein.pl.
+    (def nil (atom 'nil))
+    ; struct returns a constructor that receives its term arguments at once.
+    (def cons (struct 'cons))
+    (def house (struct 'house))
+
+    ; A predicate is a reusable relation symbol plus its arguments.
+    ; `goal` turns that predicate value into a proof obligation.
+    (def (goal name arguments)
+        (call (predicate name arguments)))
+
+    ; These Glue closures are ordinary reusable goal constructors. They do not
+    ; solve anything themselves; solve later interprets the goals they create.
+    (def (permute_r input output)
+        (goal 'permute_r (# input output)))
+    (def (select_r selected input remaining)
+        (goal 'select_r (# selected input remaining)))
+    (def (member_r value values)
+        (goal 'member_r (# value values)))
+    (def (first_r value values)
+        (goal 'first_r (# value values)))
+    (def (third_r value values)
+        (goal 'third_r (# value values)))
+    (def (left_of left right values)
+        (goal 'left_of (# left right values)))
+    (def (next_to left right values)
+        (goal 'next_to (# left right values)))
+    (def (zip2 colors nations rows)
+        (goal 'zip2 (# colors nations rows)))
+    (def (zip3 colors nations drinks rows)
+        (goal 'zip3 (# colors nations drinks rows)))
+    (def (zip4 colors nations drinks smokes rows)
+        (goal 'zip4 (# colors nations drinks smokes rows)))
+    (def (zip5 colors nations drinks smokes pets houses)
+        (goal 'zip5 (# colors nations drinks smokes pets houses)))
+    (def (solution houses)
+        (goal 'solution (# houses)))
+
+    ; Glue evaluates ordinary function arguments before calling a NativeFunc.
+    ; Bind repeated rule variables to opaque logic values, so their names
+    ; resolve in Glue while the solver sees the same unknown at each use.
+    ; One-off unknown fields use the Evaluable _ binding instead.
+    (def input_head (var "input_head"))
+    (def input_tail (var "input_tail"))
+    (def output_head (var "output_head"))
+    (def output_tail (var "output_tail"))
+    (def remaining_input (var "remaining_input"))
+    (def selected (var "selected"))
+    (def head (var "head"))
+    (def element (var "element"))
+    (def tail (var "tail"))
+    (def first (var "first"))
+    (def second (var "second"))
+    (def left (var "left"))
+    (def right (var "right"))
+    (def color (var "color"))
+    (def colors (var "colors"))
+    (def nation (var "nation"))
+    (def nations (var "nations"))
+    (def drink (var "drink"))
+    (def drinks (var "drinks"))
+    (def smoke (var "smoke"))
+    (def smokes (var "smokes"))
+    (def pet (var "pet"))
+    (def pets (var "pets"))
+    (def rows (var "rows"))
+    (def rows2 (var "rows2"))
+    (def rows3 (var "rows3"))
+    (def rows4 (var "rows4"))
+    (def houses (var 'houses))
+    (def water_drinker (var 'water_drinker))
+    (def zebra_owner (var 'zebra_owner))
+
+    ; List relations. These are clauses in Glue, not built-ins in the solver.
+    (def permute_empty
+        (fact (predicate 'permute_r (# nil nil))))
+
+    (def permute_step
+        (rule
+            (predicate 'permute_r
+                ((cons input_head input_tail)
+                    (cons output_head output_tail)))
+            (
+                (select_r output_head (cons input_head input_tail) remaining_input)
+                (permute_r remaining_input output_tail))))
+
+    (def select_head
+        (fact (predicate 'select_r
+                (# selected (cons selected input_tail) input_tail))))
+
+    (def select_tail
+        (rule
+            (predicate 'select_r
+                (# selected
+                    (cons head input_tail)
+                    (cons head output_tail)))
+            ((select_r selected input_tail output_tail))))
+
+    (def member_head
+        (fact (predicate 'member_r
+                (# element (cons element tail)))))
+
+    (def member_tail
+        (rule
+            (predicate 'member_r (# element (cons head tail)))
+            ((member_r element tail))))
+
+    (def first_head
+        (fact (predicate 'first_r (# element (cons element tail)))))
+
+    (def third_position
+        (fact (predicate 'third_r
+                (# element
+                    (cons first (cons second (cons element tail)))))))
+
+    (def left_of_adjacent
+        (fact (predicate 'left_of
+                (# left right (cons left (cons right tail))))))
+
+    (def left_of_later
+        (rule
+            (predicate 'left_of (# left right (cons head tail)))
+            ((left_of left right tail))))
+
+    (def next_to_left_right
+        (fact (predicate 'next_to
+                (# left right (cons left (cons right tail))))))
+
+    (def next_to_right_left
+        (fact (predicate 'next_to
+                (# left right (cons right (cons left tail))))))
+
+    (def next_to_later
+        (rule
+            (predicate 'next_to (# left right (cons head tail)))
+            ((next_to left right tail))))
+
+    (def zip2_empty
+        (fact (predicate 'zip2 (# nil nil nil))))
+
+    (def zip2_step
+        (rule
+            (predicate 'zip2
+                ((cons color colors)
+                    (cons nation nations)
+                    (cons (house color nation) rows)))
+            ((zip2 colors nations rows))))
+
+    (def zip3_empty
+        (fact (predicate 'zip3 (# nil nil nil nil))))
+
+    (def zip3_step
+        (rule
+            (predicate 'zip3
+                ((cons color colors)
+                    (cons nation nations)
+                    (cons drink drinks)
+                    (cons (house color nation drink) rows)))
+            ((zip3 colors nations drinks rows))))
+
+    (def zip4_empty
+        (fact (predicate 'zip4 (# nil nil nil nil nil))))
+
+    (def zip4_step
+        (rule
+            (predicate 'zip4
+                ((cons color colors)
+                    (cons nation nations)
+                    (cons drink drinks)
+                    (cons smoke smokes)
+                    (cons (house color nation drink smoke) rows)))
+            ((zip4 colors nations drinks smokes rows))))
+
+    (def zip5_empty
+        (fact (predicate 'zip5 (# nil nil nil nil nil nil))))
+
+    (def zip5_step
+        (rule
+            (predicate 'zip5
+                ((cons color colors)
+                    (cons nation nations)
+                    (cons drink drinks)
+                    (cons smoke smokes)
+                    (cons pet pets)
+                    (cons (house color nation drink smoke pet) houses)))
+            ((zip5 colors nations drinks smokes pets houses))))
+
+    ; Every _ is evaluated separately and creates a fresh logic variable.
+    ; Repeated named variables still share a binding within the rule.
+    (def einstein_rule
+        (rule
+            (predicate 'solution (# houses))
+            (
+                (permute_r (symbols red green white yellow blue) colors)
+                (permute_r (symbols brit swede dane norwegian german) nations)
+                (zip2 colors nations rows2)
+                (member_r (house red brit) rows2)
+                (first_r (house _ norwegian) rows2)
+                (next_to (house _ norwegian) (house blue _) rows2)
+                (left_of (house green _) (house white _) rows2)
+                (permute_r (symbols tea coffee milk beer water) drinks)
+                (zip3 colors nations drinks rows3)
+                (member_r (house green _ coffee) rows3)
+                (member_r (house _ dane tea) rows3)
+                (third_r (house _ _ milk) rows3)
+                (permute_r (symbols pall_mall dunhill blends blue_master prince) smokes)
+                (zip4 colors nations drinks smokes rows4)
+                (member_r (house yellow _ _ dunhill) rows4)
+                (member_r (house _ _ beer blue_master) rows4)
+                (member_r (house _ german _ prince) rows4)
+                (permute_r (symbols birds cats horses dogs zebra) pets)
+                (zip5 colors nations drinks smokes pets houses)
+                (member_r (house _ _ _ pall_mall birds) houses)
+                (member_r (house _ swede _ _ dogs) houses)
+                (next_to (house _ _ _ blends _) (house _ _ _ _ cats) houses)
+                (next_to (house _ _ _ _ horses) (house _ _ _ dunhill _) houses)
+                (next_to (house _ _ water _ _) (house _ _ _ blends _) houses))))
+
+    ; Reusable knowledge base: list relations plus the Einstein rule.
+    (def einstein_program
+        (program
+            (#
+                permute_empty permute_step
+                select_head select_tail
+                member_head member_tail
+                first_head third_position
+                left_of_adjacent left_of_later
+                next_to_left_right next_to_right_left next_to_later
+                zip2_empty zip2_step
+                zip3_empty zip3_step
+                zip4_empty zip4_step
+                zip5_empty zip5_step
+                einstein_rule)))
+
+    ; Query 1 asks for the complete arrangement.
+    ; Query 2 composes that reusable goal with two additional membership goals.
+    (:query_1
+        (solve einstein_program
+            ((solution houses))
+            (# houses))
+        :query_2
+        (solve einstein_program
+            (
+                (solution houses)
+                (member_r
+                    (house _ water_drinker water _ _)
+                    houses)
+                (member_r
+                    (house _ zebra_owner _ _ zebra)
+                    houses))
+            (# water_drinker zebra_owner))))
+
+(
+    :query_1 (
+        (:houses
+            (cons (house yellow norwegian water dunhill cats)
+                (cons (house blue dane tea blends horses)
+                    (cons (house red brit milk pall_mall birds)
+                        (cons (house green german coffee prince zebra)
+                            (cons (house white swede beer blue_master dogs) nil)))))
+        ))
+    :query_2 ((
+            :water_drinker norwegian
+            :zebra_owner german
+        ))
+)
