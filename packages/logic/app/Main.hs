@@ -26,7 +26,7 @@ selected, headName, tailName, element, firstName :: Term Symbol
 secondName, thirdName, rest, leftName, rightName :: Term Symbol
 colorName, nationName, remainingColors, remainingNationalities, remainingRows :: Term Symbol
 drinkName, remainingDrinks, smokeName, remainingSmokingHabits, petName :: Term Symbol
-remainingPets :: Term Symbol
+remainingPets, waterDrinker, zebraOwner :: Term Symbol
 houses = v "Houses"
 colors = v "Colors"
 nations = v "Nations"
@@ -63,6 +63,8 @@ smokeName = v "Smoke"
 remainingSmokingHabits = v "RemainingSmokingHabits"
 petName = v "Pet"
 remainingPets = v "RemainingPets"
+waterDrinker = v "WaterDrinker"
+zebraOwner = v "ZebraOwner"
 
 red, green, white, yellow, blue :: Term Symbol
 brit, swede, dane, norwegian, german :: Term Symbol
@@ -120,19 +122,42 @@ solutionHeading = "Einstein puzzle solution (left to right):"
 houseLinePrefix = "  "
 valueSeparator = ", "
 unexpectedHousePrefix = "  Unexpected house value: "
+firstQueryHeading = "Query 1: solution(Houses)"
+secondQueryHeading = "Query 2: water drinker and zebra owner"
+housesHeading = "Houses:"
+waterDrinkerLabel = "WaterDrinker = "
+zebraOwnerLabel = "ZebraOwner = "
 
 permutePredicate, selectPredicate, memberPredicate, firstPredicate, thirdPredicate, leftOfPredicate, nextToPredicate, zip2Predicate, zip3Predicate, zip4Predicate, zip5Predicate, houseTag, emptyListTag, listNodeTag :: String
 anonymous1Prefix, anonymous2Prefix, anonymous3Prefix, anonymous4Prefix, anonymous5Prefix :: String
 noSolutionMessage, solutionHeading, houseLinePrefix, valueSeparator, unexpectedHousePrefix :: String
+firstQueryHeading, secondQueryHeading, housesHeading, waterDrinkerLabel, zebraOwnerLabel :: String
 -- Ask for a complete arrangement. The answer variable is deliberately kept in
 -- the query so reify can show the house list produced by a successful proof.
 main :: IO ()
-main =
+main = do
+  putStrLn firstQueryHeading
   case solve einsteinProgram [solutionGoal answer] of
     [] -> putStrLn noSolutionMessage
     substitution : _ -> do
       putStrLn solutionHeading
+      putStrLn housesHeading
       mapM_ printHouse (logicList (reify answer substitution))
+
+  putStrLn ""
+  putStrLn secondQueryHeading
+  case solve einsteinProgram secondQuery of
+    [] -> putStrLn noSolutionMessage
+    substitution : _ -> do
+      putStrLn $ waterDrinkerLabel <> render (reify waterDrinker substitution)
+      putStrLn $ zebraOwnerLabel <> render (reify zebraOwner substitution)
+
+secondQuery :: [Goal Symbol]
+secondQuery =
+  [ solutionGoal houses
+  , member_r (house [_1 1, waterDrinker, water, _2 2, _3 3]) houses
+  , member_r (house [_4 4, zebraOwner, _5 5, _1 6, zebra]) houses
+  ]
 
 printHouse :: Term Symbol -> IO ()
 printHouse (Struct constructor [color, nation, drink, smoke, pet])
@@ -160,25 +185,25 @@ einsteinRule =
     , zip2 colors nations r2
     , member_r (house [red, brit]) r2
     , first_r (house [_1 1, norwegian]) r2
-    , next_to (house [_2 1, norwegian]) (house [blue, _3 1]) r2
-    , left_of (house [green, _1 1]) (house [white, _2 1]) r2
+    , next_to (house [_2 2, norwegian]) (house [blue, _3 3]) r2
+    , left_of (house [green, _1 4]) (house [white, _2 5]) r2
     , permute_r [tea, coffee, milk, beer, water] drinks
     , zip3 colors nations drinks r3
-    , member_r (house [green, _3 1, coffee]) r3
-    , member_r (house [_4 1, dane, tea]) r3
-    , third_r (house [_5 1, _1 2, milk]) r3
+    , member_r (house [green, _3 6, coffee]) r3
+    , member_r (house [_4 7, dane, tea]) r3
+    , third_r (house [_5 8, _1 9, milk]) r3
     , permute_r [pall_mall, dunhill, blends, blue_master, prince] smokes
     , zip4 colors nations drinks smokes r4
-    , member_r (house [yellow, _2 2, _3 2, dunhill]) r4
-    , member_r (house [_4 2, _5 2, beer, blue_master]) r4
-    , member_r (house [_1 3, german, _2 3, prince]) r4
+    , member_r (house [yellow, _2 10, _3 11, dunhill]) r4
+    , member_r (house [_4 12, _5 13, beer, blue_master]) r4
+    , member_r (house [_1 14, german, _2 15, prince]) r4
     , permute_r [birds, cats, horses, dogs, zebra] pets
     , zip5 colors nations drinks smokes pets houses
-    , member_r (house [_3 3, _4 3, _5 3, pall_mall, birds]) houses
-    , member_r (house [_1 4, swede, _2 4, _3 4, dogs]) houses
-    , next_to (house [_4 4, _5 4, _1 5, blends, _2 5]) (house [_3 5, _4 5, _5 5, _1 6, cats]) houses
-    , next_to (house [_2 6, _3 6, _4 6, _5 6, horses]) (house [_1 7, _2 7, _3 7, dunhill, _4 7]) houses
-    , next_to (house [_5 7, _1 8, water, _2 8, _3 8]) (house [_4 8, _5 8, _1 9, blends, _2 9]) houses
+    , member_r (house [_3 16, _4 17, _5 18, pall_mall, birds]) houses
+    , member_r (house [_1 19, swede, _2 20, _3 21, dogs]) houses
+    , next_to (house [_4 22, _5 23, _1 24, blends, _2 25]) (house [_3 26, _4 27, _5 28, _1 29, cats]) houses
+    , next_to (house [_2 30, _3 31, _4 32, _5 33, horses]) (house [_1 34, _2 35, _3 36, dunhill, _4 37]) houses
+    , next_to (house [_5 38, _1 39, water, _2 40, _3 41]) (house [_4 42, _5 43, _1 44, blends, _2 45]) houses
     ]
 
 libraryClauses :: [Clause Symbol]
