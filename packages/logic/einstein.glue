@@ -272,12 +272,11 @@
 
     ; Query 1 asks for the complete arrangement.
     ; Query 2 composes that reusable goal with two additional membership goals.
-    (:query_1
-        (solve einstein_program
+    (
+        :query_1 (solve einstein_program
             ((solution houses))
             (# houses))
-        :query_2
-        (solve einstein_program
+        :query_2 (solve einstein_program
             (
                 (solution houses)
                 (member_r
