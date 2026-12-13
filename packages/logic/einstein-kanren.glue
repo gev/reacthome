@@ -76,138 +76,138 @@
     ; A value's domain is the five house positions. Pairwise disequality makes
     ; each category a permutation: every value has one distinct position.
     (def (in_a_house value)
-        (any (# (equal value first) (equal value second) (equal value third)
-                (equal value fourth) (equal value fifth))))
+        (any (equal value first) (equal value second) (equal value third)
+            (equal value fourth) (equal value fifth)))
 
     (def (all_different5 a b c d e)
-        (all (# (different a b) (different a c) (different a d) (different a e)
-                (different b c) (different b d) (different b e)
-                (different c d) (different c e) (different d e))))
+        (all (different a b) (different a c) (different a d) (different a e)
+            (different b c) (different b d) (different b e)
+            (different c d) (different c e) (different d e)))
 
     ; left_of is immediate adjacency; next_to allows either order.
     (def (left_of left right)
-        (any (#
-                (all (# (equal left first) (equal right second)))
-                (all (# (equal left second) (equal right third)))
-                (all (# (equal left third) (equal right fourth)))
-                (all (# (equal left fourth) (equal right fifth))))))
+        (any
+            (all (equal left first) (equal right second))
+            (all (equal left second) (equal right third))
+            (all (equal left third) (equal right fourth))
+            (all (equal left fourth) (equal right fifth))))
 
     (def (next_to a b)
-        (any (#
-                (all (# (equal a first) (equal b second)))
-                (all (# (equal a second) (equal b first)))
-                (all (# (equal a second) (equal b third)))
-                (all (# (equal a third) (equal b second)))
-                (all (# (equal a third) (equal b fourth)))
-                (all (# (equal a fourth) (equal b third)))
-                (all (# (equal a fourth) (equal b fifth)))
-                (all (# (equal a fifth) (equal b fourth))))))
+        (any
+            (all (equal a first) (equal b second))
+            (all (equal a second) (equal b first))
+            (all (equal a second) (equal b third))
+            (all (equal a third) (equal b second))
+            (all (equal a third) (equal b fourth))
+            (all (equal a fourth) (equal b third))
+            (all (equal a fourth) (equal b fifth))
+            (all (equal a fifth) (equal b fourth))))
 
     ; Relate a house position to the nationality occupying that position.
     ; The alternatives are expressed here in Glue, including the answer value.
     (def (owner_at house_position owner)
-        (any (#
-                (all (# (equal house_position brit) (equal owner brit_nation)))
-                (all (# (equal house_position swede) (equal owner swede_nation)))
-                (all (# (equal house_position dane) (equal owner dane_nation)))
-                (all (# (equal house_position norwegian) (equal owner norwegian_nation)))
-                (all (# (equal house_position german) (equal owner german_nation))))))
+        (any
+            (all (equal house_position brit) (equal owner brit_nation))
+            (all (equal house_position swede) (equal owner swede_nation))
+            (all (equal house_position dane) (equal owner dane_nation))
+            (all (equal house_position norwegian) (equal owner norwegian_nation))
+            (all (equal house_position german) (equal owner german_nation))))
 
     ; Transpose a category's value-to-position variables into the value found at
     ; one requested position. These alternatives are all logic relations in Glue.
     (def (color_at house_position value)
-        (any (#
-                (all (# (equal house_position red) (equal value (atom 'red))))
-                (all (# (equal house_position green) (equal value (atom 'green))))
-                (all (# (equal house_position white) (equal value (atom 'white))))
-                (all (# (equal house_position yellow) (equal value (atom 'yellow))))
-                (all (# (equal house_position blue) (equal value (atom 'blue)))))))
+        (any
+            (all (equal house_position red) (equal value (atom 'red)))
+            (all (equal house_position green) (equal value (atom 'green)))
+            (all (equal house_position white) (equal value (atom 'white)))
+            (all (equal house_position yellow) (equal value (atom 'yellow)))
+            (all (equal house_position blue) (equal value (atom 'blue)))))
 
     (def (nation_at house_position value)
         (owner_at house_position value))
 
     (def (drink_at house_position value)
-        (any (#
-                (all (# (equal house_position tea) (equal value (atom 'tea))))
-                (all (# (equal house_position coffee) (equal value (atom 'coffee))))
-                (all (# (equal house_position milk) (equal value (atom 'milk))))
-                (all (# (equal house_position beer) (equal value (atom 'beer))))
-                (all (# (equal house_position water) (equal value (atom 'water)))))))
+        (any
+            (all (equal house_position tea) (equal value (atom 'tea)))
+            (all (equal house_position coffee) (equal value (atom 'coffee)))
+            (all (equal house_position milk) (equal value (atom 'milk)))
+            (all (equal house_position beer) (equal value (atom 'beer)))
+            (all (equal house_position water) (equal value (atom 'water)))))
 
     (def (smoke_at house_position value)
-        (any (#
-                (all (# (equal house_position pall_mall) (equal value (atom 'pall_mall))))
-                (all (# (equal house_position dunhill) (equal value (atom 'dunhill))))
-                (all (# (equal house_position blends) (equal value (atom 'blends))))
-                (all (# (equal house_position blue_master) (equal value (atom 'blue_master))))
-                (all (# (equal house_position prince) (equal value (atom 'prince)))))))
+        (any
+            (all (equal house_position pall_mall) (equal value (atom 'pall_mall)))
+            (all (equal house_position dunhill) (equal value (atom 'dunhill)))
+            (all (equal house_position blends) (equal value (atom 'blends)))
+            (all (equal house_position blue_master) (equal value (atom 'blue_master)))
+            (all (equal house_position prince) (equal value (atom 'prince)))))
 
     (def (pet_at house_position value)
-        (any (#
-                (all (# (equal house_position birds) (equal value (atom 'birds))))
-                (all (# (equal house_position cats) (equal value (atom 'cats))))
-                (all (# (equal house_position horses) (equal value (atom 'horses))))
-                (all (# (equal house_position dogs) (equal value (atom 'dogs))))
-                (all (# (equal house_position zebra) (equal value (atom 'zebra)))))))
+        (any
+            (all (equal house_position birds) (equal value (atom 'birds)))
+            (all (equal house_position cats) (equal value (atom 'cats)))
+            (all (equal house_position horses) (equal value (atom 'horses)))
+            (all (equal house_position dogs) (equal value (atom 'dogs)))
+            (all (equal house_position zebra) (equal value (atom 'zebra)))))
 
     (def (house_at house_position color nationality drink smoke pet)
-        (all (#
-                (color_at house_position color)
-                (nation_at house_position nationality)
-                (drink_at house_position drink)
-                (smoke_at house_position smoke)
-                (pet_at house_position pet))))
+        (all
+            (color_at house_position color)
+            (nation_at house_position nationality)
+            (drink_at house_position drink)
+            (smoke_at house_position smoke)
+            (pet_at house_position pet)))
 
     ; The category domains and all-different constraints are placed before
     ; their clues so unification can prune the finite search incrementally.
     (def solution
-        (all (#
-                (in_a_house red) (in_a_house green) (in_a_house white)
-                (in_a_house yellow) (in_a_house blue)
-                (all_different5 red green white yellow blue)
+        (all
+            (in_a_house red) (in_a_house green) (in_a_house white)
+            (in_a_house yellow) (in_a_house blue)
+            (all_different5 red green white yellow blue)
 
-                (in_a_house brit) (in_a_house swede) (in_a_house dane)
-                (in_a_house norwegian) (in_a_house german)
-                (all_different5 brit swede dane norwegian german)
-                (equal brit red)
-                (equal norwegian first)
-                (next_to norwegian blue)
-                (left_of green white)
+            (in_a_house brit) (in_a_house swede) (in_a_house dane)
+            (in_a_house norwegian) (in_a_house german)
+            (all_different5 brit swede dane norwegian german)
+            (equal brit red)
+            (equal norwegian first)
+            (next_to norwegian blue)
+            (left_of green white)
 
-                (in_a_house tea) (in_a_house coffee) (in_a_house milk)
-                (in_a_house beer) (in_a_house water)
-                (all_different5 tea coffee milk beer water)
-                (equal green coffee)
-                (equal dane tea)
-                (equal milk third)
+            (in_a_house tea) (in_a_house coffee) (in_a_house milk)
+            (in_a_house beer) (in_a_house water)
+            (all_different5 tea coffee milk beer water)
+            (equal green coffee)
+            (equal dane tea)
+            (equal milk third)
 
-                (in_a_house pall_mall) (in_a_house dunhill) (in_a_house blends)
-                (in_a_house blue_master) (in_a_house prince)
-                (all_different5 pall_mall dunhill blends blue_master prince)
-                (equal yellow dunhill)
-                (equal beer blue_master)
-                (equal german prince)
+            (in_a_house pall_mall) (in_a_house dunhill) (in_a_house blends)
+            (in_a_house blue_master) (in_a_house prince)
+            (all_different5 pall_mall dunhill blends blue_master prince)
+            (equal yellow dunhill)
+            (equal beer blue_master)
+            (equal german prince)
 
-                (in_a_house birds) (in_a_house cats) (in_a_house horses)
-                (in_a_house dogs) (in_a_house zebra)
-                (all_different5 birds cats horses dogs zebra)
-                (equal pall_mall birds)
-                (equal swede dogs)
-                (next_to blends cats)
-                (next_to horses dunhill)
-                (next_to water blends))))
+            (in_a_house birds) (in_a_house cats) (in_a_house horses)
+            (in_a_house dogs) (in_a_house zebra)
+            (all_different5 birds cats horses dogs zebra)
+            (equal pall_mall birds)
+            (equal swede dogs)
+            (next_to blends cats)
+            (next_to horses dunhill)
+            (next_to water blends)))
 
     ; Query 1 asks for the five house rows, with fields ordered as
     ; color, nationality, drink, cigarette, pet.
     (def query_1
         (solve
-            (all (#
-                    solution
-                    (house_at first h1_color h1_nation h1_drink h1_smoke h1_pet)
-                    (house_at second h2_color h2_nation h2_drink h2_smoke h2_pet)
-                    (house_at third h3_color h3_nation h3_drink h3_smoke h3_pet)
-                    (house_at fourth h4_color h4_nation h4_drink h4_smoke h4_pet)
-                    (house_at fifth h5_color h5_nation h5_drink h5_smoke h5_pet)))
+            (all
+                solution
+                (house_at first h1_color h1_nation h1_drink h1_smoke h1_pet)
+                (house_at second h2_color h2_nation h2_drink h2_smoke h2_pet)
+                (house_at third h3_color h3_nation h3_drink h3_smoke h3_pet)
+                (house_at fourth h4_color h4_nation h4_drink h4_smoke h4_pet)
+                (house_at fifth h5_color h5_nation h5_drink h5_smoke h5_pet))
             (#
                 (# h1_color h1_nation h1_drink h1_smoke h1_pet)
                 (# h2_color h2_nation h2_drink h2_smoke h2_pet)
@@ -219,9 +219,9 @@
     ; target's house position to the nationality occupying that same position.
     (def query_2
         (solve
-            (all (# solution
-                    (owner_at water water_drinker)
-                    (owner_at zebra zebra_owner)))
+            (all solution
+                (owner_at water water_drinker)
+                (owner_at zebra zebra_owner))
             (# water_drinker zebra_owner)))
 
     (list query_1 query_2))
