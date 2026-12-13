@@ -208,7 +208,7 @@
                 (house_at third h3_color h3_nation h3_drink h3_smoke h3_pet)
                 (house_at fourth h4_color h4_nation h4_drink h4_smoke h4_pet)
                 (house_at fifth h5_color h5_nation h5_drink h5_smoke h5_pet))
-            (#
+            (
                 (# h1_color h1_nation h1_drink h1_smoke h1_pet)
                 (# h2_color h2_nation h2_drink h2_smoke h2_pet)
                 (# h3_color h3_nation h3_drink h3_smoke h3_pet)
@@ -224,4 +224,4 @@
                 (owner_at zebra zebra_owner))
             (# water_drinker zebra_owner)))
 
-    (list query_1 query_2))
+    (# query_1 query_2))
