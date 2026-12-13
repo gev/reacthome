@@ -8,7 +8,10 @@ author: ReactHome Team
 maintainer: gazdovsky@gmail.com
 category: Web
 build-type: Simple
-data-files: einstein.glue
+data-files:
+    einstein-prolog.glue
+    einstein-kanren.glue
+    einstein-typed-kanren.glue
 
 common common-options
   build-depends:
@@ -16,6 +19,7 @@ common common-options
     containers,
     glue,
     text,
+    typedKanren,
 
   default-language: GHC2024
   default-extensions:
@@ -50,9 +54,22 @@ library
     Logic.Glue.Lib.Types
     Logic.Glue.Lib.Var
     Logic.Glue.Lib.Wildcard
+    Logic.Glue.Relational.Lib
+    Logic.Glue.Relational.Lib.All
+    Logic.Glue.Relational.Lib.Any
+    Logic.Glue.Relational.Lib.Different
+    Logic.Glue.Relational.Lib.Equal
+    Logic.Glue.Relational.Lib.Position
+    Logic.Glue.Relational.Lib.Var
+    Logic.Glue.Relational.Lib.Wildcard
+    Logic.Glue.Kanren.Lib.Solve
+    Logic.Glue.TypedKanren.Lib.Solve
+    Logic.Glue.Relational.Types
+    Logic.Glue.Kanren.Lib
+    Logic.Glue.TypedKanren.Lib
+    Logic.Relational.Position
     Logic.Goal
     Logic.Kanren
-    Logic.Kanren.Einstein
     Logic.Predicate
     Logic.Program
     Logic.Solver
@@ -79,8 +96,9 @@ executable logic
   main-is: Main.hs
   other-modules:
     GlueMain
+    GlueRunner
     KanrenMain
     Paths_logic
-    PrologMain
+    TypedKanrenMain
 
   autogen-modules: Paths_logic

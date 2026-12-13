@@ -2,15 +2,15 @@ module Main (main) where
 
 import qualified GlueMain
 import qualified KanrenMain
-import qualified PrologMain
+import qualified TypedKanrenMain
 
 main :: IO ()
 main = do
-    putStrLn "=== Haskell Prolog kernel ==="
-    PrologMain.main
+    putStrLn "=== Prolog engine with Glue relations ==="
+    GlueMain.main
     putStrLn ""
-    putStrLn "=== Kanren relational kernel ==="
+    putStrLn "=== Kanren engine with Glue relations ==="
     KanrenMain.main
     putStrLn ""
-    putStrLn "=== Glue program ==="
-    GlueMain.main
+    putStrLn "=== typedKanren engine with Glue relations ==="
+    TypedKanrenMain.main

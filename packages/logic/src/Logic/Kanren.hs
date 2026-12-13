@@ -5,14 +5,16 @@ search state. Goals compose with conjunction and disjunction; equality is
 unification, and 'fresh' introduces a logic variable. The kernel deliberately
 uses only ordinary Haskell data and functions so its semantics remain visible.
 
-This first sketch uses a depth-first list of answers. It is intentionally not
-yet a complete or fair miniKanren implementation: disequality constraints,
-constraint stores, and interleaving search are left for later.
+This first sketch uses a depth-first list of answers and a small disequality
+constraint store. It is intentionally not yet a complete or fair miniKanren
+implementation; search interleaving and broader constraint support remain
+future work.
 -}
 module Logic.Kanren
     ( Term (..)
     , Goal
     , eq
+    , neq
     , fresh
     , conj
     , disj
@@ -34,6 +36,7 @@ type Substitution symbol = [(Int, Term symbol)]
 data State symbol = State
     { stateNextVariable :: Int
     , stateSubstitution :: Substitution symbol
+    , stateDisequalities :: [(Term symbol, Term symbol)]
     }
 
 -- | A goal maps one logical state to zero or more states that satisfy it.
@@ -44,7 +47,19 @@ eq :: (Eq symbol) => Term symbol -> Term symbol -> Goal symbol
 eq left right = Goal \state ->
     case unify (stateSubstitution state) left right of
         Nothing -> []
-        Just substitution -> [state {stateSubstitution = substitution}]
+        Just substitution ->
+            case checkDisequalities substitution (stateDisequalities state) of
+                Nothing -> []
+                Just disequalities -> [state {stateSubstitution = substitution, stateDisequalities = disequalities}]
+
+-- | Require two terms to remain different as substitutions accumulate.
+neq :: (Eq symbol) => Term symbol -> Term symbol -> Goal symbol
+neq left right = Goal \state ->
+    case unify (stateSubstitution state) left right of
+        Nothing -> [state]
+        Just substitution
+            | substitution == stateSubstitution state -> []
+            | otherwise -> [state {stateDisequalities = (left, right) : stateDisequalities state}]
 
 -- | Allocate a fresh logic variable, then build a goal that may use it.
 fresh :: (Term symbol -> Goal symbol) -> Goal symbol
@@ -75,7 +90,7 @@ runKanren answerLimit query
     | answerLimit <= 0 = []
     | otherwise =
         let queryVariable = KVar 0
-            initialState = State 1 []
+            initialState = State 1 [] []
             answers = runGoal (query queryVariable) initialState
          in map (\state -> reify (stateSubstitution state) queryVariable) (take answerLimit answers)
 
@@ -124,3 +139,18 @@ occurs substitution variable term =
         KVar other -> variable == other
         KAtom _ -> False
         KStruct _ arguments -> any (occurs substitution variable) arguments
+
+-- | Recheck every disequality after a substitution changes. A constraint is
+-- discarded once its terms can no longer unify, and fails if they are equal.
+checkDisequalities
+    :: (Eq symbol)
+    => Substitution symbol
+    -> [(Term symbol, Term symbol)]
+    -> Maybe [(Term symbol, Term symbol)]
+checkDisequalities _ [] = Just []
+checkDisequalities substitution ((left, right) : rest) =
+    case unify substitution left right of
+        Nothing -> checkDisequalities substitution rest
+        Just candidate
+            | candidate == substitution -> Nothing
+            | otherwise -> ((left, right) :) <$> checkDisequalities substitution rest

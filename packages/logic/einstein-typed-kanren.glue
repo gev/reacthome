@@ -1,0 +1,100 @@
+(do
+    ; This Glue source is intentionally the same relational program as
+    ; einstein-kanren.glue. Only the installed backend changes: typedKanren
+    ; interprets its goal tree using typed terms and typed unification.
+    (def first (position 'first))
+    (def second (position 'second))
+    (def third (position 'third))
+    (def fourth (position 'fourth))
+    (def fifth (position 'fifth))
+
+    (def red (var 'red))
+    (def green (var 'green))
+    (def white (var 'white))
+    (def yellow (var 'yellow))
+    (def blue (var 'blue))
+    (def brit (var 'brit))
+    (def swede (var 'swede))
+    (def dane (var 'dane))
+    (def norwegian (var 'norwegian))
+    (def german (var 'german))
+    (def tea (var 'tea))
+    (def coffee (var 'coffee))
+    (def milk (var 'milk))
+    (def beer (var 'beer))
+    (def water (var 'water))
+    (def pall_mall (var 'pall_mall))
+    (def dunhill (var 'dunhill))
+    (def blends (var 'blends))
+    (def blue_master (var 'blue_master))
+    (def prince (var 'prince))
+    (def birds (var 'birds))
+    (def cats (var 'cats))
+    (def horses (var 'horses))
+    (def dogs (var 'dogs))
+    (def zebra (var 'zebra))
+
+    (def (in_a_house value)
+        (any (# (equal value first) (equal value second) (equal value third)
+                (equal value fourth) (equal value fifth))))
+
+    (def (all_different5 a b c d e)
+        (all (# (different a b) (different a c) (different a d) (different a e)
+                (different b c) (different b d) (different b e)
+                (different c d) (different c e) (different d e))))
+
+    (def (left_of left right)
+        (any (#
+            (all (# (equal left first) (equal right second)))
+            (all (# (equal left second) (equal right third)))
+            (all (# (equal left third) (equal right fourth)))
+            (all (# (equal left fourth) (equal right fifth))))))
+
+    (def (next_to a b)
+        (any (#
+            (all (# (equal a first) (equal b second)))
+            (all (# (equal a second) (equal b first)))
+            (all (# (equal a second) (equal b third)))
+            (all (# (equal a third) (equal b second)))
+            (all (# (equal a third) (equal b fourth)))
+            (all (# (equal a fourth) (equal b third)))
+            (all (# (equal a fourth) (equal b fifth)))
+            (all (# (equal a fifth) (equal b fourth))))))
+
+    (def solution
+        (all (#
+            (in_a_house red) (in_a_house green) (in_a_house white)
+            (in_a_house yellow) (in_a_house blue)
+            (all_different5 red green white yellow blue)
+            (in_a_house brit) (in_a_house swede) (in_a_house dane)
+            (in_a_house norwegian) (in_a_house german)
+            (all_different5 brit swede dane norwegian german)
+            (equal brit red) (equal norwegian first) (next_to norwegian blue)
+            (left_of green white)
+            (in_a_house tea) (in_a_house coffee) (in_a_house milk)
+            (in_a_house beer) (in_a_house water)
+            (all_different5 tea coffee milk beer water)
+            (equal green coffee) (equal dane tea) (equal milk third)
+            (in_a_house pall_mall) (in_a_house dunhill) (in_a_house blends)
+            (in_a_house blue_master) (in_a_house prince)
+            (all_different5 pall_mall dunhill blends blue_master prince)
+            (equal yellow dunhill) (equal beer blue_master) (equal german prince)
+            (in_a_house birds) (in_a_house cats) (in_a_house horses)
+            (in_a_house dogs) (in_a_house zebra)
+            (all_different5 birds cats horses dogs zebra)
+            (equal pall_mall birds) (equal swede dogs)
+            (next_to blends cats) (next_to horses dunhill)
+            (next_to water blends))))
+
+    (def query_1
+        (solve solution (#
+            red green white yellow blue
+            brit swede dane norwegian german
+            tea coffee milk beer water
+            pall_mall dunhill blends blue_master prince
+            birds cats horses dogs zebra)))
+
+    (def query_2
+        (solve solution (# water norwegian zebra german)))
+
+    (list query_1 query_2))
