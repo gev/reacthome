@@ -67,6 +67,12 @@ library
     Logic.Glue.Lib.TypedKanren.Solve
     Logic.Glue.Types
     Logic.Kanren
+    Logic.Kanren.Goal
+    Logic.Kanren.Search
+    Logic.Kanren.State
+    Logic.Kanren.Substitution
+    Logic.Kanren.Term
+    Logic.Kanren.Unification
     Logic.Prolog.Clause
     Logic.Prolog.Goal
     Logic.Prolog.Predicate
