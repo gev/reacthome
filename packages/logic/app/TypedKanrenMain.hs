@@ -2,8 +2,8 @@ module TypedKanrenMain (main) where
 
 import Glue.Lib.Builtin (builtin)
 import GlueRunner (runGlueFile)
-import Logic.Glue.Relational.Lib (relational)
-import Logic.Glue.TypedKanren.Lib (typedKanren)
+import Logic.Glue.Lib.Relational (relational)
+import Logic.Glue.Lib.TypedKanren (typedKanren)
 
 main :: IO ()
 main = do
