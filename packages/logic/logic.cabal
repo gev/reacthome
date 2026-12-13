@@ -9,9 +9,8 @@ maintainer: gazdovsky@gmail.com
 category: Web
 build-type: Simple
 data-files:
-    einstein-prolog.glue
-    einstein-kanren.glue
-    einstein-typed-kanren.glue
+  einstein-kanren.glue
+  einstein-prolog.glue
 
 common common-options
   build-depends:
@@ -40,6 +39,8 @@ library
   -- cabal-gild: discover src
   exposed-modules:
     Logic.Clause
+    Logic.Glue.Kanren.Lib
+    Logic.Glue.Kanren.Lib.Solve
     Logic.Glue.Lib
     Logic.Glue.Lib.Atom
     Logic.Glue.Lib.Call
@@ -57,17 +58,14 @@ library
     Logic.Glue.Relational.Lib
     Logic.Glue.Relational.Lib.All
     Logic.Glue.Relational.Lib.Any
+    Logic.Glue.Relational.Lib.Atom
     Logic.Glue.Relational.Lib.Different
     Logic.Glue.Relational.Lib.Equal
-    Logic.Glue.Relational.Lib.Position
     Logic.Glue.Relational.Lib.Var
     Logic.Glue.Relational.Lib.Wildcard
-    Logic.Glue.Kanren.Lib.Solve
-    Logic.Glue.TypedKanren.Lib.Solve
     Logic.Glue.Relational.Types
-    Logic.Glue.Kanren.Lib
     Logic.Glue.TypedKanren.Lib
-    Logic.Relational.Position
+    Logic.Glue.TypedKanren.Lib.Solve
     Logic.Goal
     Logic.Kanren
     Logic.Predicate

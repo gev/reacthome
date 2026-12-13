@@ -7,15 +7,20 @@ their own search and unification engines; puzzle relations live in Glue.
 -}
 module Logic.Glue.Relational.Types
     ( GlueIR
+    , LogicAtom (..)
     , RelValue (..)
     , TermRef (..)
     , GoalExpr (..)
+    , Projection (..)
     , wrap
     , expectValue
     , expectTerm
     , expectGoal
     , expectTerms
     , expectGoals
+    , expectProjection
+    , projectionVariables
+    , projectionIsFlat
     , symbolArgument
     , bad
     ) where
@@ -25,13 +30,19 @@ import Data.Text qualified as T
 import Glue.Eval (Eval, throwError)
 import Glue.Eval.Exception (wrongArgumentType)
 import Glue.IR (IR (..), extractValue, hostValue)
-import Logic.Relational.Position (HousePosition)
-
+import Kanren.Core (Logical)
 type GlueIR = IR Eval
+
+-- | The typedKanren bridge needs one statically typed carrier for Glue atoms.
+-- Its payload is opaque text; it has no knowledge of the puzzle's vocabulary.
+newtype LogicAtom = LogicAtom Text
+    deriving stock (Eq, Ord, Show)
+
+instance Logical LogicAtom
 
 data TermRef
     = VariableRef Int Text
-    | PositionRef HousePosition
+    | ValueRef Text
     deriving stock (Eq, Ord, Show)
 
 data GoalExpr
@@ -39,6 +50,11 @@ data GoalExpr
     | DifferentExpr TermRef TermRef
     | ConjunctionExpr [GoalExpr]
     | DisjunctionExpr [GoalExpr]
+    deriving stock (Eq, Show)
+
+data Projection
+    = ProjectionTerm TermRef
+    | ProjectionList [Projection]
     deriving stock (Eq, Show)
 
 data RelValue = TermValue TermRef | GoalValue GoalExpr
@@ -73,6 +89,31 @@ expectGoals :: Text -> GlueIR -> Eval [GoalExpr]
 expectGoals label = \case
     List values -> mapM (expectGoal label) values
     got -> bad [label <> " as a Glue list"] got
+
+expectProjection :: Text -> GlueIR -> Eval Projection
+expectProjection label = \case
+    List values -> ProjectionList <$> mapM parseProjection values
+    got -> bad [label <> " as a nested Glue list of logic variables"] got
+  where
+    parseProjection (List values) = ProjectionList <$> mapM parseProjection values
+    parseProjection value = do
+        term <- expectTerm label value
+        case term of
+            variable@(VariableRef _ _) -> pure (ProjectionTerm variable)
+            _ -> bad [label <> " containing only logic variables"] value
+
+projectionVariables :: Projection -> [TermRef]
+projectionVariables = \case
+    ProjectionTerm variable -> [variable]
+    ProjectionList values -> concatMap projectionVariables values
+
+projectionIsFlat :: Projection -> Bool
+projectionIsFlat (ProjectionList values) =
+    all isVariable values
+  where
+    isVariable ProjectionTerm{} = True
+    isVariable ProjectionList{} = False
+projectionIsFlat _ = False
 
 symbolArgument :: Text -> GlueIR -> Eval Text
 symbolArgument _ (Symbol value) = pure value

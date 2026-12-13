@@ -7,27 +7,26 @@ import Glue.IR (IR (..))
 import Logic.Glue.Relational.Types
     ( GlueIR
     , GoalExpr (..)
+    , Projection (..)
     , TermRef (..)
-    , bad
     , expectGoal
-    , expectTerms
+    , expectProjection
+    , projectionIsFlat
+    , projectionVariables
     )
 import Logic.Kanren qualified as K
-import Logic.Relational.Position (positionName)
 
 solve :: GlueIR
 solve = NativeFunc $ \goalValue -> pure $ NativeFunc $ \projectionValue -> do
     goal <- expectGoal "solve goal" goalValue
-    projection <- expectTerms "solve projection" projectionValue
-    variables <- mapM projectVariable projection
-    let resultTerm = K.KStruct "GlueAnswer" (map toKanrenTerm variables)
+    projection <- expectProjection "solve projection" projectionValue
+    let variables = uniqueVariables (projectionVariables projection)
+        variableIds = [unique | VariableRef unique _ <- variables]
+        resultTerm = K.KStruct "GlueAnswer" (map toKanrenTerm variables)
         answers =
             K.runKanren 10000 $ \answer ->
                 K.conj [compileGoal goal, K.eq answer resultTerm]
-    pure $ List (map (answerObject variables) answers)
-  where
-    projectVariable variable@(VariableRef _ _) = pure variable
-    projectVariable got = bad ["solve projection containing only variables"] (String (T.pack (show got)))
+    pure $ List (map (answerObject projection variables variableIds) answers)
 
 compileGoal :: GoalExpr -> K.Goal Text
 compileGoal = \case
@@ -39,22 +38,42 @@ compileGoal = \case
 toKanrenTerm :: TermRef -> K.Term Text
 toKanrenTerm = \case
     VariableRef unique _ -> K.KVar (negativeId unique)
-    PositionRef position -> K.KAtom (positionName position)
+    ValueRef value -> K.KAtom value
 
 negativeId :: Int -> Int
 negativeId value = negate (abs value + 1)
 
-answerObject :: [TermRef] -> K.Term Text -> GlueIR
-answerObject projected answer =
+uniqueVariables :: [TermRef] -> [TermRef]
+uniqueVariables = foldl add []
+  where
+    add known variable@(VariableRef unique _) =
+        if any (hasId unique) known then known else known <> [variable]
+    add known _ = known
+    hasId unique (VariableRef other _) = unique == other
+    hasId _ _ = False
+
+answerObject :: Projection -> [TermRef] -> [Int] -> K.Term Text -> GlueIR
+answerObject projection variables ids answer =
     case answer of
         K.KStruct "GlueAnswer" values ->
-            Object . Map.fromList $
-                zipWith (\term value -> (termName term, termToIR value)) projected values
+            let bindings = Map.fromList (zip ids values)
+             in if projectionIsFlat projection
+                    then
+                        Object . Map.fromList $
+                            zipWith (\term value -> (termName term, termToIR value)) variables values
+                    else project bindings projection
         other -> Object (Map.singleton "unexpected" (String (T.pack (show other))))
+
+project :: Map.Map Int (K.Term Text) -> Projection -> GlueIR
+project bindings = \case
+    ProjectionTerm (VariableRef unique _) ->
+        maybe (Symbol ("?_" <> T.pack (show unique))) termToIR (Map.lookup unique bindings)
+    ProjectionTerm (ValueRef value) -> Symbol value
+    ProjectionList values -> List (map (project bindings) values)
 
 termName :: TermRef -> Text
 termName (VariableRef _ name) = name
-termName (PositionRef position) = positionName position
+termName (ValueRef value) = value
 
 termToIR :: K.Term Text -> GlueIR
 termToIR = \case

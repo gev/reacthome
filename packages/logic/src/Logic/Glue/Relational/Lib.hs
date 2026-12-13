@@ -6,7 +6,7 @@ import Logic.Glue.Relational.Lib.All (allGoals)
 import Logic.Glue.Relational.Lib.Any (anyGoal)
 import Logic.Glue.Relational.Lib.Different (different)
 import Logic.Glue.Relational.Lib.Equal (equal)
-import Logic.Glue.Relational.Lib.Position (position)
+import Logic.Glue.Relational.Lib.Atom (atom)
 import Logic.Glue.Relational.Lib.Var (var)
 import Logic.Glue.Relational.Lib.Wildcard (wildcard)
 
@@ -16,7 +16,7 @@ relational =
         "logic.glue.relational"
         [ ("var", var)
         , ("_", wildcard)
-        , ("position", position)
+        , ("atom", atom)
         , ("equal", equal)
         , ("different", different)
         , ("all", allGoals)
