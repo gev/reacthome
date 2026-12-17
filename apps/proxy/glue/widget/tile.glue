@@ -69,17 +69,14 @@
                 )
             )
         )
-        (container
-            :constraints (box-constraints :max-width 196)
-            :child (row
-                :main-axis-size main-axis-size.min
-                :spacing 4
-                :children (
-                    (tile-leading props.icon)
-                    (if (?? props.compact false)
-                        content
-                        (expanded :child content)
-                    )
+        (row
+            :main-axis-size main-axis-size.min
+            :spacing 4
+            :children (
+                (tile-leading props.icon)
+                (if (?? props.compact false)
+                    content
+                    (expanded :child content)
                 )
             )
         )

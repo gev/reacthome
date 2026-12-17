@@ -175,6 +175,7 @@
                     )
                     (if (exists? curtains)
                         (scrolled-column
+                            :width 300
                             :children curtains
                         )
                     )
