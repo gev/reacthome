@@ -18,6 +18,7 @@
 
     (def (site-ink-well props)
         (ink-well-overlay
+            :color current-theme.color-scheme.primary-container
             :title (title props)
             :on-tap (go :route 'site :id props.id)
         )
