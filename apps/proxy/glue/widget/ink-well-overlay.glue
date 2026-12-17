@@ -1,65 +1,51 @@
 (module widget.ink-well-overlay
     (export ink-well-overlay)
 
-    (def (overlay-gradient start end)
-        (box-decoration
-            :gradient (linear-gradient
-                :begin alignment.bottom-center
-                :end alignment.top-center
-                :colors (# start end)
-                :stops (0 1)
-            )
-        )
-    )
+    (import widget.floating-bar)
 
-    (def (overlay-title title)
-        (text
-            :text title
-            :max-lines 1
-            :overflow text-overflow.ellipsis
-            :style (text-style
-                :color colors.white
-                :font-size current-theme.text-theme.title-large.font-size
-                :font-weight font-weight.w400
+    (def (overlay-title props)
+        (floating-bar
+            :color props.color
+            :child (padding
+                :padding (edge-insets-symmetric :horizontal 16 :vertical 8)
+                :child (text
+                    :text props.title
+                    :max-lines 1
+                    :overflow text-overflow.ellipsis
+                    :style (text-style
+                        :color (if (exists? props.color)
+                            colors.white
+                            current-theme.color-scheme.on-surface
+                        )
+                        :font-size current-theme.text-theme.title-medium.font-size
+                        :font-weight font-weight.w400
+                    )
+                )
             )
         )
     )
 
     (def (ink-well-overlay props)
         (def color (?? props.color current-theme.color-scheme.primary-container))
-        (def color1 (color.with :a 0.9))
-        (def color2 (color.with :a 0.6))
-        (def color3 (color.with :a 0.0))
         (material
             :color colors.transparent
             :child (ink-well
                 :on-tap props.on-tap
                 :child (column
-                    :cross-axis-alignment cross-axis-alignment.stretch
                     :main-axis-alignment main-axis-alignment.end
+                    :cross-axis-alignment cross-axis-alignment.start
                     :children (
-                        (expanded
-                            :child (container
-                                :decoration (overlay-gradient color2 color3)
+                        (if (exists? props.title)
+                            (padding
+                                :padding (edge-insets-all 8)
+                                :child (overlay-title props)
                             )
                         )
-                        (column
-                            :cross-axis-alignment cross-axis-alignment.stretch
-                            :children (
-                                (if (exists? props.title)
-                                    (container
-                                        :padding (edge-insets-only :left 16 :right 16 :bottom 8)
-                                        :decoration (overlay-gradient color1 color2)
-                                        :child (overlay-title props.title)
-                                    )
-                                )
-                                (if (exists? props.body)
-                                    (container
-                                        :padding (edge-insets-only :left 16 :right 16 :bottom 8)
-                                        :color color1
-                                        :child props.body
-                                    )
-                                )
+                        (if (exists? props.body)
+                            (container
+                                :padding (edge-insets-only :left 16 :right 16 :bottom 8)
+                                :color (color.with :a 0.9)
+                                :child props.body
                             )
                         )
                     )
@@ -67,5 +53,4 @@
             )
         )
     )
-
 )
