@@ -22,5 +22,9 @@
             "group": "lang",
             "database": "./var/lang/ru.db"
         }
+    ],
+    "cSpell.words": [
+        "Disequalities",
+        "disj"
     ]
 }
