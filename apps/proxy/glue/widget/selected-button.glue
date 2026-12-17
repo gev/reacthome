@@ -35,7 +35,14 @@
                             :fill (? props.selected 1 0)
                             :icon props.icon
                         )
-                        (text :text props.label)
+                        (container
+                            :constraints (box-constraints :max-width 196)
+                            :child (text
+                                :text props.label
+                                :max-lines 1
+                                :overflow text-overflow.ellipsis
+                            )
+                        )
                     )
                 )
                 (icon

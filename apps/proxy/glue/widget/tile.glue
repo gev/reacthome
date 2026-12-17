@@ -20,6 +20,8 @@
     (def (tile-label props)
         (text
             :text props.text
+            :max-lines 1
+            :overflow text-overflow.ellipsis
             :style (text-style
                 :color props.color
                 :font-size current-theme.text-theme.label-medium.font-size
@@ -51,22 +53,32 @@
     )
 
     (def (tile props)
-        (row
-            :spacing 4
-            :children (
-                (tile-leading props.icon)
-                (column
-                    :cross-axis-alignment cross-axis-alignment.start
-                    :children (
-                        (tile-label props.label)
-                        (row
-                            :spacing 4
-                            :children (
-                                (tile-status props.status)
-                                (? (exists? props.details)
-                                    (tile-details props.details))
-                            )
+        (def content
+            (column
+                :cross-axis-alignment cross-axis-alignment.start
+                :children (
+                    (tile-label props.label)
+                    (row
+                        :spacing 4
+                        :children (
+                            (tile-status props.status)
+                            (? (exists? props.details)
+                                (tile-details props.details))
                         )
+                    )
+                )
+            )
+        )
+        (container
+            :constraints (box-constraints :max-width 196)
+            :child (row
+                :main-axis-size main-axis-size.min
+                :spacing 4
+                :children (
+                    (tile-leading props.icon)
+                    (if (?? props.compact false)
+                        content
+                        (expanded :child content)
                     )
                 )
             )

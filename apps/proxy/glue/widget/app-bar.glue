@@ -12,6 +12,15 @@
         )
     )
 
+    (def (title-section child)
+        (expanded
+            :child (container
+                :alignment alignment.center
+                :child (section child)
+            )
+        )
+    )
+
     (def (app-bar props)
         (row
             :spacing 16
@@ -21,7 +30,7 @@
                 (
                     (? props.back? (app-bar-back-button _))
                     (?> (map section) props.leading)
-                    (?> section props.title)
+                    (?> title-section props.title)
                     (?> (map section) props.trailing)
                     (? props.close? (app-bar-close-button _))
                 )

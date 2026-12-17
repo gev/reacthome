@@ -9,7 +9,11 @@
                     :fill (? props.selected 1 0)
                     :icon props.icon
                 )
-                :title (text :text props.label)
+                :title (text
+                    :text props.label
+                    :max-lines 1
+                    :overflow text-overflow.ellipsis
+                )
                 :selected props.selected
                 :selected-color current-theme.color-scheme.on-secondary
                 :selected-tile-color current-theme.color-scheme.secondary

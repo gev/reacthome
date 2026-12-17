@@ -18,6 +18,7 @@
             :title (padding
                 :padding (edge-insets-all 4)
                 :child (row
+                    :main-axis-size main-axis-size.min
                     :spacing 4
                     :children (
                         (selected-button

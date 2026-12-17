@@ -5,7 +5,16 @@
     (import lib.data)
 
     (def (scene-card props)
-        (def label (text :text (title props)))
+        (def label
+            (container
+                :constraints (box-constraints :max-width 240)
+                :child (text
+                    :text (title props)
+                    :max-lines 1
+                    :overflow text-overflow.ellipsis
+                )
+            )
+        )
         (if (exists? props.action)
             (elevated-button
                 :style (button-style

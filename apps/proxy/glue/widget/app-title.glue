@@ -13,6 +13,8 @@
                 )
                 :child (text
                     :text (title props)
+                    :max-lines 1
+                    :overflow text-overflow.ellipsis
                     :style current-theme.text-theme.title-large
                 )
             )

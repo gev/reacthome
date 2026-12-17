@@ -48,8 +48,9 @@
                 (row
                     :spacing 4
                     :children (
-                        (heater-tile props)
+                        (expanded :child (heater-tile props))
                         (entity-tile
+                            :compact true
                             :icon (
                                 :symbol temperature.icon
                                 :color current-theme.color-scheme.outline

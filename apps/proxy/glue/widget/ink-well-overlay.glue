@@ -13,14 +13,14 @@
     )
 
     (def (overlay-title title)
-        (row
-            :children (text
-                :text title
-                :style (text-style
-                    :color colors.white
-                    :font-size current-theme.text-theme.title-large.font-size
-                    :font-weight font-weight.w400
-                )
+        (text
+            :text title
+            :max-lines 1
+            :overflow text-overflow.ellipsis
+            :style (text-style
+                :color colors.white
+                :font-size current-theme.text-theme.title-large.font-size
+                :font-weight font-weight.w400
             )
         )
     )

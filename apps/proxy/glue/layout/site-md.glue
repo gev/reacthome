@@ -43,6 +43,8 @@
             :padding (edge-insets-symmetric :horizontal 16)
             :child (text
                 :text (title props)
+                :max-lines 1
+                :overflow text-overflow.ellipsis
                 :style (text-style
                     :font-size current-theme.text-theme.headline-large.font-size
                     :color current-theme.color-scheme.on-tertiary-container
@@ -63,7 +65,10 @@
                     (row
                         :main-axis-size main-axis-size.min
                         :children (
-                            (site-title props.site)
+                            (container
+                                :constraints (box-constraints :max-width 320)
+                                :child (site-title props.site)
+                            )
                             (site-breadcrumbs
                                 :color current-theme.color-scheme.on-tertiary-container
                                 :site props.site.parent

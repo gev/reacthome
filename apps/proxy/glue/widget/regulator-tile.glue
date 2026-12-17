@@ -4,6 +4,8 @@
     (import lib.conversion)
     (import widget.regulator-title)
 
+    (def dial-diameter 128)
+
     (def (setpoint props)
         (stack
             :alignment alignment.center
@@ -14,7 +16,7 @@
                     :value props.value
                     :active-color (props.color.with :a 0.5)
                     :inactive-color (props.color.with :a 0.25)
-                    :diameter 128
+                    :diameter dial-diameter
                     :width 4
                     :focused-width 4
                 )
@@ -52,7 +54,10 @@
                         current-theme.color-scheme.on-surface-variant)
                     :unit props.param.unit
                 )
-                (regulator-title props)
+                (sized-box
+                    :width dial-diameter
+                    :child (regulator-title props)
+                )
             )
         )
     )

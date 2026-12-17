@@ -94,9 +94,13 @@
                             :color current-theme.color-scheme.on-surface-variant
                             :size 24
                         )
-                        (text
-                            :text props.title
-                            :style current-theme.text-theme.title-large
+                        (expanded
+                            :child (text
+                                :text props.title
+                                :max-lines 1
+                                :overflow text-overflow.ellipsis
+                                :style current-theme.text-theme.title-large
+                            )
                         )
                     )
                 )
