@@ -6,8 +6,10 @@
     (def (overlay-title props)
         (floating-bar
             :color props.color
+            :opacity 0.6
+            :radius 16
             :child (padding
-                :padding (edge-insets-symmetric :horizontal 16 :vertical 8)
+                :padding (edge-insets-symmetric :horizontal 12 :vertical 4)
                 :child (text
                     :text props.title
                     :max-lines 1
@@ -17,7 +19,7 @@
                             colors.white
                             current-theme.color-scheme.on-surface
                         )
-                        :font-size current-theme.text-theme.title-medium.font-size
+                        :font-size current-theme.text-theme.label-large.font-size
                         :font-weight font-weight.w400
                     )
                 )
