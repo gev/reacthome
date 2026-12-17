@@ -9,7 +9,7 @@
             :opacity 0.6
             :radius 16
             :child (padding
-                :padding (edge-insets-symmetric :horizontal 12 :vertical 4)
+                :padding (edge-insets-directional :start 12 :end 32 :top 4 :bottom 4)
                 :child (text
                     :text props.title
                     :max-lines 1
