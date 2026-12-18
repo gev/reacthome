@@ -1,6 +1,7 @@
 (module widget.site-brief
     (export site-brief)
 
+    (import widget.grid)
     (import widget.site-aggregate)
 
     (def (tile-icon props)
@@ -42,7 +43,7 @@
     )
 
     (def (info props)
-        (wrap
+        (grid
             :spacing 16
             :children props.children
         )

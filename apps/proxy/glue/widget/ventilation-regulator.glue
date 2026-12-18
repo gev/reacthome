@@ -41,18 +41,12 @@
     )
 
     (def (ventilation-regulator-system regulator)
-        (row
-            :children (
-                (expanded
-                    :child (setpoint regulator)
-                )
-                (expanded
-                    :child (column
-                        :children (
-                            (toggle regulator)
-                            (intensity regulator)
-                        )
-                    )
+        (
+            :dial (setpoint regulator)
+            :controls (column
+                :children (
+                    (toggle regulator)
+                    (intensity regulator)
                 )
             )
         )

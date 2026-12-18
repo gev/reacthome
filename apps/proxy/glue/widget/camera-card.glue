@@ -6,27 +6,30 @@
     (import widget.ink-well-overlay)
     (import widget.video-player)
 
-    (def (camera-card palette props)
+    (def (camera-card palette size props)
         (if (props.active)
             (hero
                 :key props.id
                 :tag props.id
-                :child (card
-                    :clip-behavior clip.anti-alias
-                    :child (stack
-                        :children (
-                            (video-player
-                                :url (?? props.preview_URL props.main_URL)
-                                :fit box-fit.cover
-                                :width (?? props.width 200)
-                                :height (?? props.height 200)
-                            )
-                            (positioned
-                                :top 0 :bottom 0 :left 0 :right 0
-                                :child (ink-well-overlay
-                                    :color colors.black
-                                    :on-tap (go :target applet-navigator :route 'camera :id props.id :palette palette)
-                                    :title (title props)
+                :child (sized-box
+                    :width size.width
+                    :child (card
+                        :clip-behavior clip.anti-alias
+                        :child (stack
+                            :children (
+                                (video-player
+                                    :url (?? props.preview_URL props.main_URL)
+                                    :fit box-fit.cover
+                                    :width (?? size.width size.height)
+                                    :height size.height
+                                )
+                                (positioned
+                                    :top 0 :bottom 0 :left 0 :right 0
+                                    :child (ink-well-overlay
+                                        :color colors.black
+                                        :on-tap (go :target applet-navigator :route 'camera :id props.id :palette palette)
+                                        :title (title props)
+                                    )
                                 )
                             )
                         )

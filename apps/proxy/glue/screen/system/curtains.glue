@@ -7,15 +7,8 @@
     (import screen.system.detail)
     (import widget.curtain-regulator-active-card)
 
-    (def (curtains-card props)
-        (sized-box
-            :width 300
-            :child (curtain-regulator-active-card props)
-        )
-    )
-
-    (def (site-devices props)
-        (select-collection curtains-card props.curtains)
+    (def (site-devices cards props)
+        (select-collection curtain-regulator-active-card props.curtains)
     )
 
     (def (system-curtains-screen props)

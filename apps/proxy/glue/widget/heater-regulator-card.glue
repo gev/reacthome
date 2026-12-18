@@ -4,62 +4,17 @@
     (import i18n.status)
 
     (import lib.action)
-    (import lib.conversion)
     (import lib.data)
     (import lib.i18n)
     (import lib.navigation)
-    (import lib.parameter)
-    (import lib.system)
 
     (import widget.card)
     (import widget.entity-tile)
-    (import widget.iconic)
+    (import widget.heater-tile)
 
     (def elevation-unbound 0)
     (def elevation-off 1)
     (def elevation-on 2)
-
-    (def (heater-icon props)
-        (if (== props.type "warm_floor")
-            warm-floor.icon valve-heating.icon
-        )
-    )
-
-    (def (heater-tile props)
-        (entity-tile
-            :icon (
-                :symbol props.icon
-                :color current-theme.color-scheme.secondary
-                :fill (? props.value 1 0)
-            )
-            :label (:text props.label)
-            :status (:text props.status)
-        )
-    )
-
-    (def (dimmable-heater-tile props)
-        (row
-            :spacing 4
-            :children (
-                (expanded :child (heater-tile props))
-                (entity-tile
-                    :compact true
-                    :icon (
-                        :symbol temperature.icon
-                        :color current-theme.color-scheme.outline
-                    )
-                    :label (
-                        :text (round-to-resolution
-                            props.sensor.temperature temperature.resolution)
-                    )
-                    :status (
-                        :text (round-to-resolution
-                            props.setpoint temperature.resolution)
-                    )
-                )
-            )
-        )
-    )
 
     (def (regulator props setpoint sensor)
         (if (props.value)
@@ -70,7 +25,7 @@
                 :on-long-press (go :target applet-navigator :route 'heater-regulator :id props.id :palette props.palette)
                 :card-color current-theme.color-scheme.surface-bright
                 :elevation elevation-on
-                :child (dimmable-heater-tile
+                :child (heater-readings
                     :sensor sensor
                     :value props.value
                     :label props.label
@@ -86,7 +41,7 @@
                 :on-long-press (go :target applet-navigator :route 'heater-regulator :id props.id :palette props.palette)
                 :card-color current-theme.color-scheme.surface-dim
                 :elevation elevation-off
-                :child (dimmable-heater-tile
+                :child (heater-readings
                     :sensor sensor
                     :value props.value
                     :label props.label

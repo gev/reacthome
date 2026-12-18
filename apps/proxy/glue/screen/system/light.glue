@@ -7,17 +7,10 @@
     (import screen.system.detail)
     (import widget.light-regulator-active-card)
 
-    (def (light-card props)
-        (sized-box
-            :width 180
-            :child (light-regulator-active-card props)
-        )
-    )
-
-    (def (site-devices props)
+    (def (site-devices cards props)
         (concat
-            (select-collection light-card props.light_220)
-            (select-collection light-card props.light_LED)
+            (select-collection light-regulator-active-card props.light_220)
+            (select-collection light-regulator-active-card props.light_LED)
         )
     )
 

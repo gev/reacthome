@@ -3,9 +3,21 @@
 
     (import lib.data)
 
+    (import widget.grid)
     (import widget.leakage-card)
     (import widget.leakage-sensor-card)
     (import widget.water-valve-card)
+
+    (def (device-grid card ids)
+        (if (exists? ids)
+            (grid
+                :min-width 160
+                :max-width 196
+                :spacing 8
+                :children (select-collection card ids)
+            )
+        )
+    )
 
     (def (water-regulator-card props)
         (animated-size
@@ -16,14 +28,8 @@
                 :cross-axis-alignment cross-axis-alignment.start
                 :children (
                     (? props.value (leakage-card props))
-                    (wrap
-                        :spacing 8
-                        :children (select-collection leakage-sensor-card props.leakage_sensor)
-                    )
-                    (wrap
-                        :spacing 8
-                        :children (select-collection water-valve-card props.valve_water)
-                    )
+                    (device-grid leakage-sensor-card props.leakage_sensor)
+                    (device-grid water-valve-card props.valve_water)
                 )
             )
         )

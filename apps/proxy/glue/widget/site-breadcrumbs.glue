@@ -4,6 +4,8 @@
     (import lib.combinator)
     (import lib.data)
 
+    (import widget.grid)
+
     (def (passive-segment color props)
         (text
             :text (title props)
@@ -40,7 +42,7 @@
     )
 
     (def (combine items)
-        (wrap
+        (grid
             :alignment wrap-alignment.center
             :spacing 4
             :run-spacing 8

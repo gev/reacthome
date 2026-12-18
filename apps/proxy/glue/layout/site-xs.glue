@@ -1,6 +1,7 @@
 (module layout.site-xs
     (export xs-site-layout)
 
+    (import lib.layout)
     (import layout.screen-xs)
     (import widget.site-header)
     (import widget.site-body)
@@ -10,8 +11,9 @@
             :bottom 128
             :footer (sized-box :height 80)
             :body (single-child-scroll-view
+                :padding (edge-insets-all xs-cards.padding)
                 :child (column
-                    :spacing 16
+                    :spacing xs-cards.spacing
                     :cross-axis-alignment cross-axis-alignment.start
                     :children (
                         (site-header props.site)

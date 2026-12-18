@@ -2,20 +2,11 @@
     (export temperature-devices)
 
     (import lib.data)
+
     (import widget.grid)
     (import widget.heater-regulator-active-card)
 
-    (def (heater-row heaters constraints)
-        (grid
-            :width constraints.width
-            :min-width 188
-            :max-width 376
-            :spacing 8
-            :children heaters
-        )
-    )
-
-    (def (temperature-devices regulator-card site)
+    (def (temperature-devices regulator-card cards site)
         (def regulators
             (select-collection (regulator-card site) site.thermostat)
         )
@@ -26,7 +17,7 @@
             )
         )
         (if (exists? heaters)
-            (concat regulators (# (layout (heater-row heaters))))
+            (concat regulators (# (card-grid cards.heater heaters)))
             regulators
         )
     )

@@ -29,6 +29,7 @@
     (def light (
             :open (open-system 'light)
             :fields ("light_220" "light_LED")
+            :grid "light"
             :full-width-sections? true
             :label i18n-light
             :icon (symbol 'lightbulb.2)
@@ -37,6 +38,7 @@
     (def curtains (
             :open (open-system 'curtains)
             :fields ("curtains")
+            :grid "curtain"
             :label i18n-curtains
             :icon (symbol 'curtains)
             :icons (

@@ -5,6 +5,7 @@
     (import lib.i18n)
     (import lib.layout)
     (import lib.navigation)
+    (import widget.grid)
     (import widget.site-breadcrumbs)
 
     (def (header system)
@@ -19,9 +20,9 @@
         )
     )
 
-    (def (section devices arrange site)
+    (def (section devices arrange spacing site)
         (column
-            :spacing 16
+            :spacing spacing
             :cross-axis-alignment cross-axis-alignment.start
             :children (
                 (single-child-scroll-view
@@ -33,9 +34,9 @@
         )
     )
 
-    (def (section-list sections)
+    (def (section-list cards sections)
         (single-child-scroll-view
-            :padding (edge-insets-all 16)
+            :padding (edge-insets-all cards.padding)
             :child (column
                 :spacing 32
                 :cross-axis-alignment cross-axis-alignment.stretch
@@ -44,10 +45,18 @@
         )
     )
 
-    (def (sections layout arrange props)
+    (def (sections layout arrange cards props)
         (if (empty? props.sites)
             (center :child (text :text (select-locale i18n-no-systems)))
-            (layout (map (section props.devices arrange) props.sites))
+            (do
+                (def arrange-devices
+                    (if props.system.grid
+                        (card-grid (@ cards props.system.grid))
+                        arrange
+                    )
+                )
+                (layout (map (section (props.devices cards) arrange-devices cards.spacing) props.sites))
+            )
         )
     )
 
@@ -55,20 +64,21 @@
         (import layout.systems-xs)
         (xs-system-layout
             (header props.system)
-            (sections section-list xs-devices props))
+            (sections (section-list xs-cards) xs-devices xs-cards props)
+        )
     )
 
     (def (md-layout props constraints)
         (import layout.systems-md)
         (def arrange-sites
             (if props.system.full-width-sections?
-                section-list
-                (md-sections constraints)
+                (section-list md-cards)
+                md-sections
             )
         )
         (md-system-layout
             (header props.system)
-            (sections arrange-sites md-devices props)
+            (sections arrange-sites md-devices md-cards props)
         )
     )
 

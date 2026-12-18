@@ -21,6 +21,7 @@
         (def card-color current-theme.color-scheme.surface-dim)
         (def color current-theme.color-scheme.on-surface)
         (active-card
+            :key props.id
             :tag props.id
             :card-color card-color
             :elevation elevation-opened
@@ -47,6 +48,7 @@
         (def card-color current-theme.color-scheme.surface-bright)
         (def color current-theme.color-scheme.on-surface)
         (active-card
+            :key props.id
             :tag props.id
             :card-color card-color
             :elevation elevation-closed
@@ -70,26 +72,19 @@
 
     (def (bound-water-valve-card props bind)
         (def card (? bind.value closed-water-valve-card opened-water-valve-card))
-        (sized-box
-            :key props.id
-            :width 160
-            :child (card props)
-        )
+        (card props)
     )
 
     (def (unbound-water-valve-card props)
-        (sized-box
+        (inactive-card
             :key props.id
-            :width 160
-            :child (inactive-card
-                :tag props.id
-                :card-color current-theme.color-scheme.surface-variant
-                :elevation elevation-unbound
-                :child (disabled-entity-tile
-                    :icon (:symbol water-valve.icon)
-                    :label (:text (title props))
-                    :status (:text (select-locale i18n-not-available))
-                )
+            :tag props.id
+            :card-color current-theme.color-scheme.surface-variant
+            :elevation elevation-unbound
+            :child (disabled-entity-tile
+                :icon (:symbol water-valve.icon)
+                :label (:text (title props))
+                :status (:text (select-locale i18n-not-available))
             )
         )
     )

@@ -3,6 +3,7 @@
 
     (import lib.action)
     (import lib.data)
+    (import lib.layout)
     (import lib.navigation)
 
     (import layout.screen-md)
@@ -18,22 +19,17 @@
     (import widget.ventilation-regulator-active-card)
     (import widget.heater-regulator-active-card)
 
+    (def regulator-width 320)
+
     (def (scrolled-column props)
         (single-child-scroll-view
             :child (container
                 :width props.width
-                :margin (edge-insets-all 16)
+                :margin (edge-insets-all md-cards.padding)
                 :child (column
-                    :spacing 8
+                    :spacing md-cards.spacing
                     :children props.children
                 )
-            )
-        )
-    )
-
-    (def (camera palette props)
-        (camera-card palette
-            (merge (:width 320 :height 180) props
             )
         )
     )
@@ -99,7 +95,7 @@
             (select-collection curtain-regulator-active-card props.site.curtains)
         )
         (def cameras
-            (select-collection (camera palette) props.site.camera)
+            (select-collection (camera-card palette md-cards.camera) props.site.camera)
         )
         (def temperature-regulator
             (select-collection (temperature-regulator-active-card props.site) props.site.thermostat)
@@ -139,43 +135,43 @@
                 :children (
                     (if (exists? cameras)
                         (scrolled-column
-                            :width 320
+                            :width md-cards.camera.width
                             :children cameras
                         )
                     )
                     (if (|| (exists? light-220) (exists? light-led))
                         (scrolled-column
-                            :width 180
+                            :width md-cards.light.cell-width
                             :children (concat light-220 light-led)
                         )
                     )
                     (if (exists? temperature-regulator)
                         (scrolled-column
-                            :width 320
+                            :width regulator-width
                             :children temperature-regulator
                         )
                     )
                     (if (|| (exists? valve-heating) (exists? warm-floor))
                         (scrolled-column
-                            :width 180
+                            :width md-cards.heater.cell-width
                             :children (concat valve-heating warm-floor)
                         )
                     )
                     (if (exists? humidity-regulator)
                         (scrolled-column
-                            :width 320
+                            :width regulator-width
                             :children humidity-regulator
                         )
                     )
                     (if (exists? ventilation-regulator)
                         (scrolled-column
-                            :width 320
+                            :width regulator-width
                             :children ventilation-regulator
                         )
                     )
                     (if (exists? curtains)
                         (scrolled-column
-                            :width 300
+                            :width md-cards.curtain.cell-width
                             :children curtains
                         )
                     )

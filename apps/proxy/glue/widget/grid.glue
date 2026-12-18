@@ -1,35 +1,49 @@
 (module widget.grid
-    (export grid)
-    
-    (def min-width 144)
-    (def max-width 196)
-    (def grid-spacing 16)
+    (export grid card-grid)
 
-    (def (grid props)
-        (def spacing (?? props.spacing grid-spacing))
-        (def min-w (?? props.min-width min-width))
-        (def max-w (?? props.max-width max-width))
-        
-        (def available (+ (?? props.width media-query.size.width) spacing))
-        (def capacity (floor (/ available (+ min-w spacing))))
-        (def n (max 1 (min capacity (length props.children))))
-        (def width (- (/ available n) spacing))
+    (def (grid-cell-width props constraints)
+        (def spacing (?? props.spacing 0))
+        (def min-width (max 1 props.min-width))
+        (if constraints.has-bounded-width
+            (do
+                (def available (+ constraints.width spacing))
+                (def capacity (floor (/ available (+ min-width spacing))))
+                (def columns (max 1 (min capacity (length props.children))))
+                (def width (- (/ available columns) spacing))
+                (min width (?? props.max-width width))
+            )
+            (?? props.max-width min-width)
+        )
+    )
 
-        (def (adopt child)
-            (container
-                :width width
-                :constraints (box-constraints
-                    :min-width min-w
-                    :max-width max-w
-                )
-                :child child
+    (def (cells props width)
+        (def (cell child)
+            (sized-box :width width :child child)
+        )
+        (wrap
+            (merge (
+                    :run-spacing (?? props.run-spacing props.spacing)
+                    :children (map cell props.children)
+                ) props
             )
         )
+    )
 
-        (wrap
-            :spacing spacing
-            :run-spacing spacing
-            :children (map adopt props.children)
+    (def (build props constraints)
+        (cells props (grid-cell-width props constraints))
+    )
+
+    (def (grid props)
+        (if (exists? props.cell-width)
+            (cells props props.cell-width)
+            (if (exists? props.min-width)
+                (layout (build props))
+                (wrap props)
+            )
         )
+    )
+
+    (def (card-grid params children)
+        (grid (merge (:children children) params))
     )
 )

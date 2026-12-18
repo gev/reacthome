@@ -2,6 +2,7 @@
     (export site-header)
 
     (import lib.data)
+    (import lib.layout)
     (import lib.navigation)
 
     (import widget.floating-bar)
@@ -19,7 +20,7 @@
 
     (def (site-header props)
         (column
-            :spacing 16
+            :spacing xs-cards.spacing
             :main-axis-size main-axis-size.max
             :main-axis-alignment main-axis-alignment.end
             :cross-axis-alignment cross-axis-alignment.start

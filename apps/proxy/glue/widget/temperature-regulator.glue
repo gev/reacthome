@@ -4,8 +4,7 @@
         temperature-regulator-color
         temperature-regulator-modal
         temperature-regulator
-        cooling-regulator-system
-        heating-regulator-system
+        temperature-regulator-system
     )
 
     (import lib.action)
@@ -64,37 +63,13 @@
         )
     )
 
-    (def (cooling-regulator-system regulator)
-        (row
-            :children (
-                (expanded
-                    :child (setpoint regulator)
-                )
-                (expanded
-                    :child (column
-                        :children (
-                            (toggle regulator cooling-mode)
-                            (intensity regulator cooling-mode)
-                        )
-                    )
-                )
-            )
-        )
-    )
-
-    (def (heating-regulator-system regulator)
-        (row
-            :children (
-                (expanded
-                    :child (setpoint regulator)
-                )
-                (expanded
-                    :child (column
-                        :children (
-                            (toggle regulator heating-mode)
-                            (intensity regulator heating-mode)
-                        )
-                    )
+    (def (temperature-regulator-system mode regulator)
+        (
+            :dial (setpoint regulator)
+            :controls (column
+                :children (
+                    (toggle regulator mode)
+                    (intensity regulator mode)
                 )
             )
         )

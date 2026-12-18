@@ -7,6 +7,7 @@
     (import lib.system)
 
     (import lib.optimistic)
+    (import widget.regulator-control)
     (import widget.regulator-theme)
 
     (def (segment i)
@@ -31,7 +32,7 @@
         (def (tile value)
             (column
                 :children (
-                    (list-tile
+                    (regulator-control
                         :leading (icon
                             :icon fan.icon
                             :color color-scheme.on-surface

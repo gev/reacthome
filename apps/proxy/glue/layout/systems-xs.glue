@@ -1,20 +1,25 @@
 (module layout.systems-xs
     (export xs-systems-layout xs-system-layout xs-devices)
 
+    (import lib.layout)
     (import layout.screen-xs)
     (import widget.systems)
     (import widget.system-card)
 
     (def (xs-devices children)
         (column
-            :spacing 8
-            :cross-axis-alignment cross-axis-alignment.stretch
+            :spacing xs-cards.spacing
+            :cross-axis-alignment cross-axis-alignment.start
             :children children
         )
     )
 
     (def (system-list systems)
-        (xs-devices (map (system-card true) systems))
+        (column
+            :spacing 8
+            :cross-axis-alignment cross-axis-alignment.stretch
+            :children (map (system-card true) systems)
+        )
     )
 
     (def (xs-systems-layout props constraints)
@@ -27,11 +32,16 @@
 
     (def (xs-system-layout header body)
         (xs-screen-layout
-            :top 48
             :bottom 128
-            :header header
             :footer (sized-box :height 80)
-            :body body
+            :body (column
+                :spacing xs-cards.spacing
+                :cross-axis-alignment cross-axis-alignment.stretch
+                :children (#
+                    header
+                    (expanded :child body)
+                )
+            )
         )
     )
 )

@@ -1,0 +1,18 @@
+(module widget.regulator-control
+    (export regulator-control)
+
+    (def (regulator-control props)
+        (list-tile
+            :content-padding (edge-insets-symmetric :horizontal 16)
+            :min-leading-width 24
+            :horizontal-title-gap 12
+            :leading props.leading
+            :title (fitted-box
+                :alignment alignment.center-left
+                :fit box-fit.scale-down
+                :child props.title
+            )
+            :trailing props.trailing
+        )
+    )
+)

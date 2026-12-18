@@ -7,15 +7,8 @@
     (import screen.system.detail)
     (import widget.camera-card)
 
-    (def (preview props)
-        (camera-card _
-            (merge (:width 320 :height 180) props
-            )
-        )
-    )
-
-    (def (site-devices props)
-        (select-collection preview props.camera)
+    (def (site-devices cards props)
+        (select-collection (camera-card _ cards.camera) props.camera)
     )
 
     (def (system-cameras-screen props)

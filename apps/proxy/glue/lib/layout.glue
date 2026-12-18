@@ -1,5 +1,32 @@
 (module lib.layout
-    (export select-layout)
+    (export select-layout xs-cards md-cards)
+
+    (def xs-spacing 16)
+    (def xs-grid (:min-width 144 :max-width 196 :spacing xs-spacing))
+    (def xs-cards (
+            :padding 0
+            :spacing xs-spacing
+            :light xs-grid
+            :heater xs-grid
+            :curtain xs-grid
+            :camera (:height 200)
+        )
+    )
+
+    (def md-spacing 8)
+    (def (md-grid width)
+        (:cell-width width :spacing md-spacing)
+    )
+
+    (def md-cards (
+            :padding 16
+            :spacing md-spacing
+            :light (md-grid 180)
+            :heater (md-grid 180)
+            :curtain (md-grid 300)
+            :camera (:width 320 :height 180)
+        )
+    )
 
     (def wc 280)
     (def xs (+ wc wc))

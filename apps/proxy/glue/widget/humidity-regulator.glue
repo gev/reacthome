@@ -40,15 +40,9 @@
     )
 
     (def (humidity-regulator-system regulator)
-        (row
-            :children (
-                (expanded
-                    :child (setpoint regulator)
-                )
-                (expanded
-                    :child(toggle regulator)
-                )
-            )
+        (
+            :dial (setpoint regulator)
+            :controls (toggle regulator)
         )
     )
 

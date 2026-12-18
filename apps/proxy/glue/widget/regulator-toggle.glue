@@ -7,6 +7,7 @@
     (import lib.system)
 
     (import lib.optimistic)
+    (import widget.regulator-control)
     (import widget.regulator-theme)
 
     (def (regulator-toggle props)
@@ -18,7 +19,7 @@
             )
         )
         (def (tile value)
-            (list-tile
+            (regulator-control
                 :leading (icon
                     :icon power.icon
                     :color color-scheme.on-surface
@@ -30,6 +31,7 @@
                     )
                 )
                 :trailing (switch
+                    :padding (edge-insets-all 0)
                     :value value
                     :on-changed state.set-value
                     :active-thumb-color color-scheme.on-surface

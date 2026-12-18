@@ -1,14 +1,15 @@
 (module layout.systems-md
     (export md-systems-layout md-system-layout md-sections md-devices)
 
+    (import lib.layout)
     (import layout.screen-md)
     (import widget.systems)
     (import widget.system-card)
     (import widget.grid)
 
-    (def (system-grid constraints systems)
+    (def (system-grid systems)
         (grid
-            :width (- constraints.width 32)
+            :spacing 16
             :min-width 240
             :max-width 360
             :children (map (system-card false) systems)
@@ -17,23 +18,22 @@
 
     (def (md-systems-layout props constraints)
         (md-screen-layout
-            :body (systems-overview props (system-grid constraints))
+            :body (systems-overview props system-grid)
         )
     )
 
     (def (md-devices children)
-        (wrap
-            :spacing 8
-            :run-spacing 8
+        (grid
+            :spacing md-cards.spacing
+            :run-spacing md-cards.spacing
             :children children
         )
     )
 
-    (def (md-sections constraints sections)
+    (def (md-sections sections)
         (single-child-scroll-view
-            :padding (edge-insets-all 16)
+            :padding (edge-insets-all md-cards.padding)
             :child (grid
-                :width (- constraints.width 32)
                 :min-width 368
                 :max-width 560
                 :spacing 24

@@ -2,7 +2,7 @@
     (export site-body)
 
     (import lib.data)
-    (import lib.navigation)
+    (import lib.layout)
 
     (import widget.grid)
     (import widget.site-breadcrumbs)
@@ -26,32 +26,40 @@
     (def (select-in container go items)
         (if (exists? items)
             (container
-                :spacing 16
+                :spacing xs-cards.spacing
                 :children (select-collection go items)
             )
         )
     )
 
+    (def (select-grid params go items)
+        (if (exists? items)
+            (card-grid params (select-collection go items))
+        )
+    )
+
     (def (site-body palette props)
         (column
-            :spacing 16
+            :spacing xs-cards.spacing
             :cross-axis-alignment cross-axis-alignment.start
             :children (
                 (select-in scroll-row scene-card props.scene)
-                (select-in scroll-row (camera-card palette) props.camera)
-                (select-in grid (light-regulator-card palette) props.light_220)
-                (select-in grid (light-regulator-card palette) props.light_LED)
+                (select-in scroll-row (camera-card palette xs-cards.camera) props.camera)
+                (select-grid xs-cards.light (light-regulator-card palette)
+                    (concat props.light_220 props.light_LED)
+                )
                 (scroll-row
-                    :spacing 16
+                    :spacing xs-cards.spacing
                     :children (
                         (select-in row (temperature-regulator-card props) props.thermostat)
                         (select-in row (humidity-regulator-card props) props.hygrostat)
                         (select-in row (ventilation-regulator-card props) props.co2_stat)
                     )
                 )
-                (select-in grid (heater-regulator-card palette) props.valve_heating)
-                (select-in grid (heater-regulator-card palette) props.warm_floor)
-                (select-in grid (curtain-regulator-card palette) props.curtains)
+                (select-grid xs-cards.heater (heater-regulator-card palette)
+                    (concat props.valve_heating props.warm_floor)
+                )
+                (select-grid xs-cards.curtain (curtain-regulator-card palette) props.curtains)
                 (select-in scroll-row site-card props.site)
             )
         )
