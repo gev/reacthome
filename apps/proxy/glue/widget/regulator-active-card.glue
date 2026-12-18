@@ -6,24 +6,27 @@
     (import widget.setpoint-slider)
 
     (def (regulator-active-card props)
-        (regulator-card
-            :site props.site
-            :regulator props.regulator
-            :param props.param
-            :route props.route
-            :child (column
-                :cross-axis-alignment cross-axis-alignment.stretch
-                :children (
-                    (setpoint-slider
-                        :fill-width true
-                        :value props.regulator.setpoint
-                        :param props.param
-                        :action props.action
-                    )
-                    (regulator-title
-                        :single-line true
-                        :param props.param
-                        :value (@ props.site props.param.property)
+        (sized-box
+            :width 208
+            :child (regulator-card
+                :site props.site
+                :regulator props.regulator
+                :param props.param
+                :route props.route
+                :child (column
+                    :cross-axis-alignment cross-axis-alignment.stretch
+                    :children (
+                        (setpoint-slider
+                            :fill-width true
+                            :value props.regulator.setpoint
+                            :param props.param
+                            :action props.action
+                        )
+                        (regulator-title
+                            :single-line true
+                            :param props.param
+                            :value (@ props.site props.param.property)
+                        )
                     )
                 )
             )

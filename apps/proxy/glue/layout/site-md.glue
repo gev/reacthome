@@ -20,8 +20,6 @@
     (import widget.fan-regulator-card)
     (import widget.heater-regulator-active-card)
 
-    (def regulator-width 208)
-
     (def (scrolled-column props)
         (single-child-scroll-view
             :child (container
@@ -139,7 +137,6 @@
                     )
                     (if (exists? temperature-regulator)
                         (scrolled-column
-                            :width regulator-width
                             :children temperature-regulator
                         )
                     )
@@ -151,13 +148,11 @@
                     )
                     (if (exists? humidity-regulator)
                         (scrolled-column
-                            :width regulator-width
                             :children humidity-regulator
                         )
                     )
                     (if (exists? ventilation-regulator)
                         (scrolled-column
-                            :width regulator-width
                             :children ventilation-regulator
                         )
                     )

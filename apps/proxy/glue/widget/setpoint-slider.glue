@@ -19,28 +19,18 @@
                     :min param.min
                     :max param.max
                     :diameter (if props.fill-width void 240)
+                    :trim-empty-space props.fill-width
                     :width 20
                     :focused-width 32
                     :active-color color-scheme.on-surface
                     :inactive-color color-scheme.dimmed
                     :on-changed on-changed
                 )
-                (column
-                    :children(
-                        (text
-                            :text (round-to-resolution value param.resolution)
-                            :style (text-style
-                                :font-size current-theme.text-theme.headline-large.font-size
-                                :color color-scheme.on-surface
-                            )
-                        )
-                        (text
-                            :text param.unit
-                            :style (text-style
-                                :font-size current-theme.text-theme.headline-medium.font-size
-                                :color color-scheme.variant
-                            )
-                        )
+                (text
+                    :text (round-to-resolution value param.resolution)
+                    :style (text-style
+                        :font-size current-theme.text-theme.headline-large.font-size
+                        :color color-scheme.on-surface
                     )
                 )
             )
