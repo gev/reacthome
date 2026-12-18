@@ -1,6 +1,6 @@
 (module lib.layout
     (export
-        select-layout fit-card-width
+        select-layout md-layout-width? fit-card-width
         device-card-width device-card-grid
         wide-card-width wide-card-grid
         camera-preview-width site-card-width media-aspect-ratio
@@ -65,14 +65,17 @@
     (def lg (+ md wc))
     (def xl (+ lg wc))
 
+    (def (md-layout-width? width)
+        (>= width sm)
+    )
+
     (def (select-breakpoint breakpoints constraints)
         (def breakpoint
             (if (< constraints.width wc)
                 (?? breakpoints.xxs breakpoints.xs)
                 (if (< constraints.width xs)
                     breakpoints.xs
-                    (if (< constraints.width sm)
-                        breakpoints.sm
+                    (if (md-layout-width? constraints.width)
                         (if (< constraints.width md)
                             breakpoints.md
                             (if (< constraints.width lg)
@@ -83,6 +86,7 @@
                                 )
                             )
                         )
+                        breakpoints.sm
                     )
                 )
             )

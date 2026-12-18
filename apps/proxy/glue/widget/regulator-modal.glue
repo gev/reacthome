@@ -9,10 +9,12 @@
     (import lib.conversion)
     (import lib.i18n)
     (import widget.modal)
+    (import widget.regulator-detail-layout)
     (import widget.regulator-theme)
     (import widget.site-breadcrumbs)
 
     (def (regulator-modal props)
+        (def horizontal? (md-layout-width? media-query.size.width))
         (def color-scheme (regulator-color-scheme current-theme))
         (def value (@ props.site props.param.property))
         (def title-style
@@ -25,34 +27,35 @@
         (modal
             :color color-scheme.surface
             :gradient props.gradient
-            :child (column
-                :spacing card-spacing
-                :main-axis-size main-axis-size.min
-                :children (
-                    (row
-                        :spacing control-spacing
-                        :main-axis-size main-axis-size.min
-                        :children (
-                            (text
-                                :text (select-locale props.param.label)
-                                :style title-style
-                            )
-                            (text
-                                :text (round-to-resolution value props.param.resolution)
-                                :style title-style
-                            )
-                            (text
-                                :text props.param.unit
-                                :style title-style
-
+            :child (single-child-scroll-view
+                :child (column
+                    :spacing card-spacing
+                    :main-axis-size main-axis-size.min
+                    :children (
+                        (row
+                            :spacing control-spacing
+                            :main-axis-size main-axis-size.min
+                            :children (
+                                (text
+                                    :text (select-locale props.param.label)
+                                    :style title-style
+                                )
+                                (text
+                                    :text (round-to-resolution value props.param.resolution)
+                                    :style title-style
+                                )
+                                (text
+                                    :text props.param.unit
+                                    :style title-style
+                                )
                             )
                         )
+                        (site-breadcrumbs
+                            :site props.site.id
+                            :color color-scheme.variant
+                        )
+                        (regulator-detail-controls props.body horizontal?)
                     )
-                    (site-breadcrumbs
-                        :site props.site.id
-                        :color color-scheme.variant
-                    )
-                    (props.body)
                 )
             )
         )

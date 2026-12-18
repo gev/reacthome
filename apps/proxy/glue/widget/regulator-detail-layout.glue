@@ -1,10 +1,10 @@
 (module widget.regulator-detail-layout
-    (export regulator-detail-layout)
+    (export regulator-detail-layout regulator-detail-controls)
 
     (import lib.layout)
 
-    (def (build body constraints)
-        (if (&& constraints.has-bounded-width (>= constraints.width detail-control-width))
+    (def (regulator-detail-controls body horizontal?)
+        (if horizontal?
             (row
                 :spacing control-spacing
                 :children (
@@ -13,6 +13,12 @@
                 )
             )
             (column :children (# body.dial body.controls))
+        )
+    )
+
+    (def (build body constraints)
+        (regulator-detail-controls body
+            (&& constraints.has-bounded-width (>= constraints.width detail-control-width))
         )
     )
 

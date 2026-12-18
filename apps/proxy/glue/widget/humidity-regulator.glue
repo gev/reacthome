@@ -3,14 +3,12 @@
         humidity-regulator-color
         humidity-regulator-modal
         humidity-regulator-system
-        humidity-regulator
     )
 
     (import lib.action)
     (import lib.layout)
     (import lib.parameter)
 
-    (import widget.regulator-detail-layout)
     (import widget.regulator-modal)
     (import widget.regulator-toggle)
     (import widget.setpoint-slider)
@@ -33,10 +31,6 @@
         )
     )
     
-    (def (humidity-regulator regulator)
-        (regulator-detail-layout (humidity-regulator-system regulator))
-    )
-
     (def (humidity-regulator-system regulator)
         (
             :dial (setpoint regulator)
@@ -52,7 +46,7 @@
                 :site site
                 :regulator regulator
                 :param humidity
-                :body (humidity-regulator regulator)
+                :body (humidity-regulator-system regulator)
             )
         )
     )

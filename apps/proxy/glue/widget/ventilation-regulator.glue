@@ -3,14 +3,12 @@
         ventilation-regulator-color
         ventilation-regulator-modal
         ventilation-regulator-system
-        ventilation-regulator
     )
 
     (import lib.action)
     (import lib.layout)
     (import lib.parameter)
 
-    (import widget.regulator-detail-layout)
     (import widget.regulator-modal)
     (import widget.regulator-toggle)
     (import widget.regulator-intensity)
@@ -55,10 +53,6 @@
         )
     )
 
-    (def (ventilation-regulator regulator)
-        (regulator-detail-layout (ventilation-regulator-system regulator))
-    )
-
     (def (ventilation-regulator-modal site regulator)
         (with-seed-color
             :seed-color ventilation-regulator-color
@@ -67,7 +61,7 @@
                 :site site
                 :regulator regulator
                 :param CO2
-                :body (ventilation-regulator regulator)
+                :body (ventilation-regulator-system regulator)
             )
         )
     )
