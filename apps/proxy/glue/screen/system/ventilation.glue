@@ -5,10 +5,19 @@
     (import lib.system)
 
     (import screen.system.detail)
+    (import widget.grid)
+    (import widget.fan-regulator-card)
     (import widget.ventilation-regulator-system-card)
 
     (def (site-devices cards props)
-        (select-collection (ventilation-regulator-system-card props) props.co2_stat)
+        (def regulators
+            (select-collection (ventilation-regulator-system-card props) props.co2_stat)
+        )
+        (def fans (select-collection fan-regulator-active-card props.fan))
+        (if (exists? fans)
+            (concat regulators (# (card-grid cards.fan fans)))
+            regulators
+        )
     )
 
     (def (system-ventilation-screen props)

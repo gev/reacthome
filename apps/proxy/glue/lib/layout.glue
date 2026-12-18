@@ -7,6 +7,7 @@
             :padding 0
             :spacing xs-spacing
             :light xs-grid
+            :fan xs-grid
             :heater xs-grid
             :curtain xs-grid
             :camera (:height 200)
@@ -22,6 +23,7 @@
             :padding 16
             :spacing md-spacing
             :light (md-grid 180)
+            :fan (md-grid 180)
             :heater (md-grid 180)
             :curtain (md-grid 300)
             :camera (:width 320 :height 180)

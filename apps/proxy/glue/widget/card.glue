@@ -2,7 +2,15 @@
     (export
         active-card
         inactive-card
+        toggle-card
+        toggle-tile
+        unbound-card
     )
+
+    (import i18n.status)
+    (import lib.data)
+    (import lib.i18n)
+    (import widget.tile)
 
     (def (adopt child)
         (padding
@@ -19,6 +27,7 @@
                 :clip-behavior clip.anti-alias
                 :color props.card-color
                 :elevation props.elevation
+                :shape props.shape
                 :child (adopt props.child)
             )
         )
@@ -31,11 +40,77 @@
             :child (card
                 :clip-behavior clip.anti-alias
                 :color props.card-color
+                :elevation props.elevation
+                :shape props.shape
                 :child (ink-well
                     :on-tap props.on-pressed
                     :on-long-press props.on-long-press
-                    :elevation props.elevation
                     :child (adopt props.child)
+                )
+            )
+        )
+    )
+
+    (def (toggle-frame opacity)
+        (border-rounded-rectangle
+            :border-radius (border-radius-circular 12)
+            :side (border-side
+                :color (current-theme.color-scheme.on-surface.with :a opacity)
+                :width 0.75
+            )
+        )
+    )
+
+    (def (toggle-tile props)
+        (def foreground current-theme.color-scheme.on-surface)
+        (tile
+            :icon (
+                :symbol props.icon
+                :fill (? props.value 1 0)
+                :color foreground
+            )
+            :label (:text props.label :color foreground)
+            :status (
+                :text (?? props.status (select-locale (? props.value i18n-on i18n-off)))
+                :color (foreground.with :a 0.75)
+                :font-weight (? props.value font-weight.w700 font-weight.w400)
+            )
+        )
+    )
+
+    (def (toggle-card props)
+        (def surface current-theme.color-scheme.surface)
+        (def header (if (exists? props.child) props.child (toggle-tile props)))
+        (active-card
+            :key props.id
+            :tag props.id
+            :on-pressed props.on-pressed
+            :on-long-press props.on-long-press
+            :card-color (? props.value surface (surface.with :a 0.25))
+            :shape (if (! props.value) (toggle-frame 0.32))
+            :elevation (? props.value 2 0)
+            :child (if (exists? props.slider)
+                (column :spacing 8 :children (# header props.slider))
+                header
+            )
+        )
+    )
+
+    (def (unbound-card icon-symbol props)
+        (def muted (current-theme.color-scheme.on-surface.with :a 0.55))
+        (inactive-card
+            :key props.id
+            :tag props.id
+            :card-color (current-theme.color-scheme.surface.with :a 0.1)
+            :elevation 0
+            :shape (toggle-frame 0.16)
+            :child (tile
+                :icon (:symbol icon-symbol :fill 0 :color muted)
+                :label (:text (title props) :color muted)
+                :status (
+                    :text (select-locale i18n-not-available)
+                    :color muted
+                    :font-weight font-weight.w400
                 )
             )
         )

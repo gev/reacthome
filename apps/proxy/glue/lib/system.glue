@@ -73,7 +73,7 @@
 
     (def ventilation (
             :open (open-system 'ventilation)
-            :fields ("co2_stat")
+            :fields ("co2_stat" "fan")
             :label i18n-ventilation
             :icon (symbol 'mode_fan_2)
         ))

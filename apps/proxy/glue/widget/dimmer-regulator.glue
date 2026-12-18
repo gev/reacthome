@@ -1,7 +1,5 @@
-(module widget.light-regulator
-    (export light-regulator)
-
-    (import i18n.status)
+(module widget.dimmer-regulator
+    (export dimmer-regulator)
 
     (import lib.action)
     (import lib.conversion)
@@ -10,8 +8,8 @@
     (import lib.parameter)
 
     (import widget.entity-modal)
-    
-    (def (regulator-modal props on-changed value)
+
+    (def (regulator-modal display props on-changed value)
         (def background-color
             (if value
                 current-theme.color-scheme.surface-bright
@@ -22,6 +20,7 @@
             :site props.site
             :background-color background-color
             :title (title props)
+            :display display
             :value (round-to-resolution value brightness.resolution)
             :unit brightness.unit
             :body (vertical-slider
@@ -38,20 +37,32 @@
         )
     )
 
-    (def throttle-200
-        (throttle (duration :milliseconds 200))
-    )
-    
-    (def (light-regulator props bind)
-        (def dim-light (dim props.id))
+    (def (bound-regulator display props bind)
+        (def throttle-200 (throttle (duration :milliseconds 200)))
+        (def set-level (dim props.id))
         (def state
             (optimistic
-                :value (to-percents bind.value)
+                :value (dimmer-percent bind)
                 :on-changed (\ (value)
-                    (throttle-200 (dim-light (from-percents value)))
+                    (throttle-200 (set-level (from-percents value)))
                 )
             )
         )
-        (listen (regulator-modal props state.set-value) state.value)
+        (listen (regulator-modal display props state.set-value) state.value)
+    )
+
+    (def (regulator display props)
+        (select (bound-regulator display props) props.bind)
+    )
+
+    (def (dimmer-regulator display args)
+        (if (exists? args.palette.seed-color)
+            (with-seed-color
+                :seed-color args.palette.seed-color
+                :dynamic-scheme-variant args.palette.dynamic-scheme-variant
+                :child (select (regulator display) args.id)
+            )
+            (select (regulator display) args.id)
+        )
     )
 )

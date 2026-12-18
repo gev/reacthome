@@ -14,6 +14,7 @@
     (import widget.temperature-regulator-card)
     (import widget.humidity-regulator-card)
     (import widget.ventilation-regulator-card)
+    (import widget.fan-regulator-card)
     (import widget.heater-regulator-card)
 
     (def (scroll-row props)
@@ -56,6 +57,7 @@
                         (select-in row (ventilation-regulator-card props) props.co2_stat)
                     )
                 )
+                (select-grid xs-cards.fan (fan-regulator-card palette) props.fan)
                 (select-grid xs-cards.heater (heater-regulator-card palette)
                     (concat props.valve_heating props.warm_floor)
                 )

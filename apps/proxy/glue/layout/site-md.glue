@@ -17,6 +17,7 @@
     (import widget.temperature-regulator-active-card)
     (import widget.humidity-regulator-active-card)
     (import widget.ventilation-regulator-active-card)
+    (import widget.fan-regulator-card)
     (import widget.heater-regulator-active-card)
 
     (def regulator-width 320)
@@ -106,6 +107,9 @@
         (def ventilation-regulator
             (select-collection (ventilation-regulator-active-card props.site) props.site.co2_stat)
         )
+        (def fans
+            (select-collection fan-regulator-active-card props.site.fan)
+        )
         (def valve-heating
             (select-collection heater-regulator-active-card props.site.valve_heating)
         )
@@ -115,18 +119,6 @@
         (def sites
             (select-collection site-card props.site.site)
         )
-
-        (def has-any (not (empty? (filter exists? (#
-                            light-220
-                            light-led
-                            curtains
-                            cameras
-                            temperature-regulator
-                            humidity-regulator
-                            temperature-regulator
-                            valve-heating
-                            warm-floor
-                        )))))
 
         (single-child-scroll-view
             :scroll-direction axis.horizontal
@@ -167,6 +159,12 @@
                         (scrolled-column
                             :width regulator-width
                             :children ventilation-regulator
+                        )
+                    )
+                    (if (exists? fans)
+                        (scrolled-column
+                            :width md-cards.fan.cell-width
+                            :children fans
                         )
                     )
                     (if (exists? curtains)

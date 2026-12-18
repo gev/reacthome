@@ -5,6 +5,7 @@
         
         to-percents
         from-percents
+        dimmer-percent
 
         round-to-resolution
     )
@@ -31,6 +32,13 @@
         (if (exists? val)
             (round (/ val 2.55))
         )
+    )
+
+    (def (dimmer-percent bind)
+        (to-percents (if (exists? bind.brightness)
+            (? bind.value bind.brightness 0)
+            bind.value
+        ))
     )
 
     (def (round-to-resolution val res)

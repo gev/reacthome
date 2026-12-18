@@ -1,0 +1,9 @@
+(module widget.fan-regulator-card
+    (export fan-regulator-card fan-regulator-active-card)
+
+    (import lib.system)
+    (import widget.dimmer-card)
+
+    (def fan-regulator-card (dimmer-card fan.icon 'fan-regulator))
+    (def fan-regulator-active-card (dimmer-active-card fan.icon))
+)

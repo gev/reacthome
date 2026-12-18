@@ -1,0 +1,107 @@
+(module widget.dimmer-card
+    (export dimmer-card dimmer-active-card)
+
+    (import lib.action)
+    (import lib.conversion)
+    (import lib.data)
+    (import lib.navigation)
+    (import lib.optimistic)
+    (import lib.parameter)
+
+    (import widget.card)
+
+    (def (level-slider value on-changed)
+        (def radius 8)
+        (def off (! value))
+        (container
+            :foreground-decoration (box-decoration
+                :border-radius (border-radius-circular radius)
+                :border (if off
+                    (border-all
+                        :width 1
+                        :color (current-theme.color-scheme.on-surface.with :a 0.15)
+                    )
+                )
+            )
+            :child (horizontal-slider
+                :value value
+                :min 0
+                :max 100
+                :height 24
+                :focused-width 48
+                :border-radius radius
+                :active-color current-theme.color-scheme.primary
+                :inactive-color (if off colors.transparent)
+                :on-changed on-changed
+            )
+        )
+    )
+
+    (def (regulator icon-symbol props on-changed value)
+        (def action (? value turn-off turn-on))
+        (toggle-card
+            :id props.id
+            :value value
+            :icon icon-symbol
+            :label (title props)
+            :status (if value (round-to-resolution value brightness.resolution))
+            :on-pressed (action props.id)
+            :slider (level-slider value on-changed)
+        )
+    )
+
+    (def (dimmable-card icon-symbol props bind)
+        (def set-level (dim props.id))
+        (def throttle-200 (throttle (duration :milliseconds 200)))
+        (def state
+            (optimistic
+                :value (dimmer-percent bind)
+                :on-changed (\ (value)
+                    (throttle-200 (set-level (from-percents value)))
+                )
+            )
+        )
+        (listen (regulator icon-symbol props state.set-value) state.value)
+    )
+
+    (def (compact-card icon-symbol modal-route palette props bind)
+        (def value (if bind.dimmable
+            (dimmer-percent bind)
+            (?? props.value bind.value)
+        ))
+        (def action (? value turn-off turn-on))
+        (toggle-card
+            :id props.id
+            :value value
+            :icon icon-symbol
+            :label (title props)
+            :status (if (&& bind.dimmable value) value)
+            :on-pressed (action props.id)
+            :on-long-press (if bind.dimmable
+                (go :target applet-navigator :route modal-route :id props.id :palette palette)
+            )
+        )
+    )
+
+    (def (active-card-body icon-symbol props bind)
+        (if bind.dimmable
+            (dimmable-card icon-symbol props bind)
+            (compact-card icon-symbol _ _ props bind)
+        )
+    )
+
+    (def (device-card icon-symbol build props)
+        (if (exists? props.bind)
+            (select (build props) props.bind)
+            (unbound-card icon-symbol props)
+        )
+    )
+
+    (def (dimmer-active-card icon-symbol props)
+        (device-card icon-symbol (active-card-body icon-symbol) props)
+    )
+
+    (def (dimmer-card icon-symbol modal-route palette props)
+        (device-card icon-symbol (compact-card icon-symbol modal-route palette) props)
+    )
+)
