@@ -1,5 +1,14 @@
 (module widget.regulator-theme
-    (export regulator-color-scheme)
+    (export regulator-color-scheme regulator-gradient)
+
+    (def (regulator-gradient start-color)
+        (linear-gradient
+            :begin alignment.top-center
+            :end alignment.bottom-center
+            :colors (# start-color current-theme.color-scheme.primary)
+            :stops (0 1)
+        )
+    )
 
     (def (regulator-color-scheme theme)
         (def color-scheme (theme.color-scheme))

@@ -6,7 +6,10 @@
         (def width (if (< size 600) (* size 0.9) 600))
         (container
             :width width
-            :color props.color
+            :color (if (empty? props.gradient) props.color)
+            :decoration (if (exists? props.gradient)
+                (box-decoration :gradient props.gradient)
+            )
             :constraints (box-constraints :min-height 200)
             :padding (edge-insets-only
                 :top 24 :bottom 40 :left 8 :right 8

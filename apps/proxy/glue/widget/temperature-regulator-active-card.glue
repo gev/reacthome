@@ -31,7 +31,6 @@
                 :seed-color (temperature-regulator-color mode)
                 :dynamic-scheme-variant dynamic-scheme-variant.content
                 :child (do
-                    (def end-color current-theme.color-scheme.primary)
                     (hero
                         :tag regulator.id
                         :child (card
@@ -40,12 +39,7 @@
                             :child (container
                                 :padding (edge-insets-all 8)
                                 :decoration (box-decoration
-                                    :gradient (linear-gradient
-                                        :begin alignment.top-center
-                                        :end alignment.bottom-center
-                                        :colors (# start-color end-color)
-                                        :stops (0 1)
-                                    )
+                                    :gradient (regulator-gradient start-color)
                                 )
                                 :child (column
                                     :children (

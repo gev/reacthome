@@ -24,6 +24,7 @@
         )
         (modal
             :color color-scheme.surface
+            :gradient props.gradient
             :child (column
                 :spacing card-spacing
                 :main-axis-size main-axis-size.min

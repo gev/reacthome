@@ -12,6 +12,7 @@
     (import lib.parameter)
 
     (import widget.regulator-modal)
+    (import widget.regulator-theme)
     (import widget.regulator-mode)
     (import widget.regulator-toggle)
     (import widget.regulator-intensity)
@@ -86,15 +87,15 @@
         )
     )
 
-    (def (temperature-regulator-modal mode)
+    (def (temperature-regulator-modal initial-mode)
         (def state
-            (local-state mode)
+            (local-state initial-mode)
         )
         (def (on-changed mode)
             (write state mode)
         )
         (\ (site regulator)
-            (def (regulator-mode mode)
+            (def (regulator-mode start-color mode)
                 (with-seed-color
                     :seed-color (temperature-regulator-color mode)
                     :dynamic-scheme-variant dynamic-scheme-variant.content
@@ -102,11 +103,16 @@
                         :site site
                         :regulator regulator
                         :param temperature
+                        :gradient (regulator-gradient start-color)
                         :body (temperature-regulator regulator mode on-changed)
                     )
                 )
             )
-            (listen regulator-mode state)
+            (with-seed-color
+                :seed-color (temperature-regulator-color initial-mode)
+                :dynamic-scheme-variant dynamic-scheme-variant.content
+                :child (listen (regulator-mode current-theme.color-scheme.primary) state)
+            )
         )
     )
 )
