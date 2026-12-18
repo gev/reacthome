@@ -46,7 +46,7 @@
         (def dim-light (dim props.id))
         (def state
             (optimistic
-                :value (to-percents bind.value)
+                :value (dimmer-percent bind)
                 :on-changed (\ (value)
                     (throttle-200 (dim-light (from-percents value)))
                 )
