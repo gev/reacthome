@@ -1,0 +1,33 @@
+(module screen.system.temperature
+    (export temperature-devices)
+
+    (import lib.data)
+    (import widget.grid)
+    (import widget.heater-regulator-active-card)
+
+    (def (heater-row heaters constraints)
+        (grid
+            :width constraints.width
+            :min-width 188
+            :max-width 376
+            :spacing 8
+            :children heaters
+        )
+    )
+
+    (def (temperature-devices regulator-card site)
+        (def regulators
+            (select-collection (regulator-card site) site.thermostat)
+        )
+        (def heaters
+            (concat
+                (select-collection heater-regulator-active-card site.valve_heating)
+                (select-collection heater-regulator-active-card site.warm_floor)
+            )
+        )
+        (if (exists? heaters)
+            (concat regulators (# (layout (heater-row heaters))))
+            regulators
+        )
+    )
+)

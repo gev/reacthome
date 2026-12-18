@@ -1,17 +1,13 @@
 (module screen.system.heating
     (export system-heating-screen)
 
-    (import lib.data)
     (import lib.system)
 
     (import screen.system.detail)
+    (import screen.system.temperature)
     (import widget.heating-regulator-system-card)
 
-    (def (site-devices props)
-        (select-collection (heating-regulator-system-card props) props.thermostat)
-    )
-
     (def (system-heating-screen props)
-        (system-screen props heating site-devices)
+        (system-screen props heating (temperature-devices heating-regulator-system-card))
     )
 )

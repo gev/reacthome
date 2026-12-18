@@ -45,9 +45,11 @@
             )
         ))
 
+    (def temperature-fields ("thermostat" "valve_heating" "warm_floor"))
+
     (def cooling (
             :open (open-system 'cooling)
-            :fields ("thermostat")
+            :fields temperature-fields
             :label i18n-cooling
             :icon (symbol 'snowflake)
             
@@ -55,7 +57,7 @@
 
     (def heating (
             :open (open-system 'heating)
-            :fields ("thermostat")
+            :fields temperature-fields
             :label i18n-heating
             :icon (symbol 'heat)
         ))
