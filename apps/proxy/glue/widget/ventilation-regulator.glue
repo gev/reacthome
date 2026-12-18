@@ -7,6 +7,7 @@
     )
 
     (import lib.action)
+    (import lib.layout)
     (import lib.parameter)
 
     (import widget.regulator-detail-layout)
@@ -19,6 +20,7 @@
 
     (def (setpoint regulator)
         (setpoint-slider
+            :diameter detail-dial-diameter
             :value regulator.setpoint
             :param CO2
             :action (set-co2-setpoint regulator.id)

@@ -28,8 +28,8 @@
                 :value value
                 :min 0
                 :max 100
-                :height inline-slider-height
-                :focused-height inline-slider-focused-height
+                :thickness inline-slider-thickness
+                :focused-thickness inline-slider-focused-thickness
                 :border-radius radius
                 :active-color current-theme.color-scheme.primary
                 :inactive-color (if off colors.transparent)

@@ -1,7 +1,6 @@
 (module widget.setpoint-slider
     (export setpoint-slider)
 
-    (import lib.layout)
     (import lib.conversion)
     (import lib.optimistic)
 
@@ -19,10 +18,10 @@
                     :value value
                     :min param.min
                     :max param.max
-                    :diameter (if props.fill-width void detail-dial-diameter)
-                    :trim-empty-space props.fill-width
-                    :width 20
-                    :focused-width 32
+                    :diameter props.diameter
+                    :trim-empty-space props.trim-empty-space
+                    :thickness 20
+                    :focused-thickness 32
                     :active-color color-scheme.on-surface
                     :inactive-color color-scheme.dimmed
                     :on-changed on-changed

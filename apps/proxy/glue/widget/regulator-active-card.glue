@@ -19,7 +19,7 @@
                     :cross-axis-alignment cross-axis-alignment.stretch
                     :children (
                         (setpoint-slider
-                            :fill-width true
+                            :trim-empty-space true
                             :value props.regulator.setpoint
                             :param props.param
                             :action props.action

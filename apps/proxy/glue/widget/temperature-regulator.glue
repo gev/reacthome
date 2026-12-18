@@ -8,6 +8,7 @@
     )
 
     (import lib.action)
+    (import lib.layout)
     (import lib.mode)
     (import lib.parameter)
 
@@ -43,6 +44,7 @@
 
     (def (setpoint regulator)
         (setpoint-slider
+            :diameter detail-dial-diameter
             :value regulator.setpoint
             :param temperature
             :action (set-temperature-setpoint regulator.id)

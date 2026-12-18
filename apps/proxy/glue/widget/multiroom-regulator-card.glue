@@ -56,8 +56,8 @@
                         :value volume
                         :min 0
                         :max 100
-                        :height inline-slider-height
-                        :focused-height inline-slider-focused-height
+                        :thickness inline-slider-thickness
+                        :focused-thickness inline-slider-focused-thickness
                         :border-radius 8
                         :active-color current-theme.color-scheme.primary
                         :on-changed on-changed

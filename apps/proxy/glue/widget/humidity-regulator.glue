@@ -7,6 +7,7 @@
     )
 
     (import lib.action)
+    (import lib.layout)
     (import lib.parameter)
 
     (import widget.regulator-detail-layout)
@@ -18,6 +19,7 @@
 
     (def (setpoint regulator)
         (setpoint-slider
+            :diameter detail-dial-diameter
             :value regulator.setpoint
             :param humidity
             :action (set-humidity-setpoint regulator.id)

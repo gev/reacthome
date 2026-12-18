@@ -17,8 +17,8 @@
                     :active-color (props.color.with :a 0.5)
                     :inactive-color (props.color.with :a 0.25)
                     :diameter dial-diameter
-                    :width 4
-                    :focused-width 4
+                    :thickness 4
+                    :focused-thickness 4
                 )
                 (column
                     :children(

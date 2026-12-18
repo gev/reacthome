@@ -3,6 +3,7 @@
 
     (import i18n.status)
 
+    (import lib.layout)
     (import lib.action)
     (import lib.conversion)
     (import lib.data)
@@ -31,9 +32,9 @@
                 :value setpoint
                 :min 10
                 :max 35
-                :width 60
-                :height 200
-                :focused-width 90
+                :thickness vertical-slider-thickness
+                :height vertical-slider-length
+                :focused-thickness vertical-slider-focused-thickness
                 :border-radius 30
                 :active-color current-theme.color-scheme.secondary
                 :on-changed on-changed

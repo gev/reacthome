@@ -1,6 +1,7 @@
 (module widget.dimmer-regulator
     (export dimmer-regulator)
 
+    (import lib.layout)
     (import lib.action)
     (import lib.conversion)
     (import lib.data)
@@ -27,9 +28,9 @@
                 :value value
                 :min 0
                 :max 100
-                :width 60
-                :height 200
-                :focused-width 90
+                :thickness vertical-slider-thickness
+                :height vertical-slider-length
+                :focused-thickness vertical-slider-focused-thickness
                 :border-radius 30
                 :active-color current-theme.color-scheme.primary
                 :on-changed on-changed
