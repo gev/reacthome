@@ -21,6 +21,7 @@
         (def card-color current-theme.color-scheme.secondary)
         (def color current-theme.color-scheme.on-secondary)
         (inactive-card
+            :tag props.id
             :card-color card-color
             :elevation elevation-ok
             :child (entity-tile
@@ -44,6 +45,7 @@
         (def card-color current-theme.color-scheme.error)
         (def color current-theme.color-scheme.on-error)
         (inactive-card
+            :tag props.id
             :card-color card-color
             :elevation elevation-alarm
             :child (entity-tile
@@ -68,7 +70,6 @@
         (def card (? bind.value leakage-sensor-card-alarm leakage-sensor-card-ok))
         (sized-box
             :key props.id
-            :tag props.id
             :width 160
             :child (card props)
         )
@@ -77,9 +78,9 @@
     (def (unbound-leakage-sensor-card props)
         (sized-box
             :key props.id
-            :tag props.id
             :width 160
             :child (inactive-card
+                :tag props.id
                 :card-color current-theme.color-scheme.surface-variant
                 :elevation elevation-unbound
                 :child (disabled-entity-tile

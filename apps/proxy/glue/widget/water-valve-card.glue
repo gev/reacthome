@@ -21,6 +21,7 @@
         (def card-color current-theme.color-scheme.surface-dim)
         (def color current-theme.color-scheme.on-surface)
         (active-card
+            :tag props.id
             :card-color card-color
             :elevation elevation-opened
             :on-pressed (turn-on props.id)
@@ -46,6 +47,7 @@
         (def card-color current-theme.color-scheme.surface-bright)
         (def color current-theme.color-scheme.on-surface)
         (active-card
+            :tag props.id
             :card-color card-color
             :elevation elevation-closed
             :on-pressed (turn-off props.id)
@@ -70,7 +72,6 @@
         (def card (? bind.value closed-water-valve-card opened-water-valve-card))
         (sized-box
             :key props.id
-            :tag props.id
             :width 160
             :child (card props)
         )
@@ -79,9 +80,9 @@
     (def (unbound-water-valve-card props)
         (sized-box
             :key props.id
-            :tag props.id
             :width 160
             :child (inactive-card
+                :tag props.id
                 :card-color current-theme.color-scheme.surface-variant
                 :elevation elevation-unbound
                 :child (disabled-entity-tile

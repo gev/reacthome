@@ -15,9 +15,9 @@
         (def color current-theme.color-scheme.on-error)
         (sized-box
             :key props.id
-            :tag props.id
             :width 160
             :child (active-card
+                :tag props.id
                 :card-color card-color
                 :elevation 2
                 :on-pressed (reset-leakage props.id)

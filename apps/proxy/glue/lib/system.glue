@@ -29,6 +29,7 @@
     (def light (
             :open (open-system 'light)
             :fields ("light_220" "light_LED")
+            :full-width-sections? true
             :label i18n-light
             :icon (symbol 'lightbulb.2)
         ))
@@ -84,6 +85,7 @@
     (def multiroom (
             :open (open-system 'multiroom)
             :fields ("multiroom")
+            :full-width-sections? true
             :label i18n-multiroom
             :icon (symbol 'music_note_2)
         ))
@@ -91,6 +93,7 @@
     (def water (
             :open (open-system 'water)
             :fields ("leakage")
+            :full-width-sections? true
             :label i18n-water
             :icon (symbol 'water_drop)
         ))
