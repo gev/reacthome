@@ -2,23 +2,10 @@
     (export regulator-system-card)
 
     (import widget.card)
+    (import widget.regulator-detail-layout)
     (import widget.regulator-theme)
 
-    (def horizontal-min-width 400)
-
-    (def (control-layout body width)
-        (if (< width horizontal-min-width)
-            (column :children (# body.dial body.controls))
-            (row
-                :children (
-                    (expanded :child body.dial)
-                    (expanded :child body.controls)
-                )
-            )
-        )
-    )
-
-    (def (build props constraints)
+    (def (regulator-system-card props)
         (def color-scheme (regulator-color-scheme current-theme))
         (inactive-card
             :tag props.tag
@@ -26,13 +13,9 @@
             :child (column
                 :children (
                     (props.title)
-                    (control-layout props.body constraints.width)
+                    (regulator-detail-layout props.body)
                 )
             )
         )
-    )
-
-    (def (regulator-system-card props)
-        (layout (build props))
     )
 )

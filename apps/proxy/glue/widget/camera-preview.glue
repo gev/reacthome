@@ -2,11 +2,13 @@
     (export camera-preview)
 
     (import lib.data)
+    (import lib.layout)
     (import lib.navigation)
     (import widget.ink-well-overlay)
     (import widget.video-player)
 
     (def (camera-preview props)
+        (def width (?? props.width camera-preview-width))
         (card
             :clip-behavior clip.anti-alias
             :child (stack
@@ -14,8 +16,8 @@
                     (video-player
                         :url (?? props.preview_URL props.main_URL)
                         :fit box-fit.cover
-                        :width (?? props.width 320)
-                        :height (?? props.height 180)
+                        :width width
+                        :height (?? props.height (/ width media-aspect-ratio))
                     )
                     (positioned
                         :top 0 :bottom 0 :left 0 :right 0

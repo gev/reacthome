@@ -2,18 +2,19 @@
     (export system-ventilation-screen)
 
     (import lib.data)
+    (import lib.layout)
     (import lib.system)
 
     (import screen.system.detail)
     (import widget.fan-regulator-card)
     (import widget.ventilation-regulator-system-card)
 
-    (def (site-devices cards props)
+    (def (site-devices props)
         (def regulators
             (select-collection (ventilation-regulator-system-card props) props.co2_stat)
         )
         (def fans (select-collection fan-regulator-active-card props.fan))
-        (regulator-device-groups regulators cards.fan fans)
+        (regulator-device-groups regulators device-card-grid fans)
     )
 
     (def (system-ventilation-screen props)

@@ -11,12 +11,7 @@
 
     (def (device-grid card ids)
         (if (exists? ids)
-            (grid
-                :min-width 160
-                :max-width 196
-                :spacing card-spacing
-                :children (select-collection card ids)
-            )
+            (card-grid device-card-grid (select-collection card ids))
         )
     )
 
@@ -28,7 +23,7 @@
                 :main-axis-size main-axis-size.min
                 :cross-axis-alignment cross-axis-alignment.start
                 :children (
-                    (? props.value (leakage-card props))
+                    (? props.value (card-grid device-card-grid (# (leakage-card props))))
                     (device-grid leakage-sensor-card props.leakage_sensor)
                     (device-grid water-valve-card props.valve_water)
                 )

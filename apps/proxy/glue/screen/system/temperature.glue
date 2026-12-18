@@ -2,11 +2,12 @@
     (export temperature-devices)
 
     (import lib.data)
+    (import lib.layout)
 
     (import screen.system.detail)
     (import widget.heater-regulator-active-card)
 
-    (def (temperature-devices regulator-card cards site)
+    (def (temperature-devices regulator-card site)
         (def regulators
             (select-collection (regulator-card site) site.thermostat)
         )
@@ -16,6 +17,6 @@
                 (select-collection heater-regulator-active-card site.warm_floor)
             )
         )
-        (regulator-device-groups regulators cards.heater heaters)
+        (regulator-device-groups regulators device-card-grid heaters)
     )
 )

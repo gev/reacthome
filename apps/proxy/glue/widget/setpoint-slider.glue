@@ -1,6 +1,7 @@
 (module widget.setpoint-slider
     (export setpoint-slider)
 
+    (import lib.layout)
     (import lib.conversion)
     (import lib.optimistic)
 
@@ -18,7 +19,7 @@
                     :value value
                     :min param.min
                     :max param.max
-                    :diameter (if props.fill-width void 240)
+                    :diameter (if props.fill-width void detail-dial-diameter)
                     :trim-empty-space props.fill-width
                     :width 20
                     :focused-width 32

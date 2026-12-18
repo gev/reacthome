@@ -1,6 +1,11 @@
 (module lib.layout
     (export
-        select-layout xs-cards md-cards
+        select-layout fit-card-width
+        device-card-width device-card-grid
+        wide-card-width wide-card-grid
+        camera-preview-width site-card-width media-aspect-ratio
+        inline-slider-height inline-slider-focused-height
+        detail-control-width detail-dial-diameter modal-max-width
         screen-padding card-spacing category-spacing
         site-header-spacing site-spacing
         compact-spacing control-spacing card-margin card-padding
@@ -16,26 +21,36 @@
     (def card-margin 4)
     (def card-padding 4)
 
-    (def xs-grid (:min-width 144 :max-width 196 :spacing card-spacing))
-    (def xs-cards (
-            :light xs-grid
-            :fan xs-grid
-            :heater xs-grid
-            :curtain xs-grid
-            :camera (:height 200)
+    (def device-card-width 180)
+    (def device-card-grid (
+            :min-width 144
+            :max-width device-card-width
+            :preferred-width device-card-width
+            :spacing card-spacing
+        )
+    )
+    (def wide-card-width 208)
+    (def wide-card-grid (
+            :min-width wide-card-width
+            :max-width wide-card-width
+            :spacing card-spacing
         )
     )
 
-    (def (md-grid width)
-        (:cell-width width :spacing card-spacing)
-    )
+    (def camera-preview-width 320)
+    (def site-card-width 360)
+    (def media-aspect-ratio (/ 16 9))
 
-    (def md-cards (
-            :light (md-grid 180)
-            :fan (md-grid 180)
-            :heater (md-grid 180)
-            :curtain (md-grid 300)
-            :camera (:width 320 :height 180)
+    (def inline-slider-height 24)
+    (def inline-slider-focused-height 48)
+    (def detail-control-width 400)
+    (def detail-dial-diameter 240)
+    (def modal-max-width 600)
+
+    (def (fit-card-width width constraints)
+        (if constraints.has-bounded-width
+            (min width constraints.width)
+            width
         )
     )
 

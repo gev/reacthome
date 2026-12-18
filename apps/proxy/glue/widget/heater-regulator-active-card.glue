@@ -1,6 +1,7 @@
 (module widget.heater-regulator-active-card
     (export heater-regulator-active-card)
 
+    (import lib.layout)
     (import lib.action)
     (import lib.data)
     (import lib.optimistic)
@@ -20,8 +21,8 @@
                 :value setpoint
                 :min 10
                 :max 35
-                :height 24
-                :focused-width 48
+                :height inline-slider-height
+                :focused-height inline-slider-focused-height
                 :border-radius 8
                 :active-color current-theme.color-scheme.secondary
                 :on-changed on-changed

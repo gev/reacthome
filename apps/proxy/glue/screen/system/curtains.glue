@@ -7,7 +7,7 @@
     (import screen.system.detail)
     (import widget.curtain-regulator-active-card)
 
-    (def (site-devices cards props)
+    (def (site-devices props)
         (select-collection curtain-regulator-active-card props.curtains)
     )
 

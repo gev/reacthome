@@ -2,13 +2,14 @@
     (export system-cameras-screen)
 
     (import lib.data)
+    (import lib.layout)
     (import lib.system)
 
     (import screen.system.detail)
     (import widget.camera-card)
 
-    (def (site-devices cards props)
-        (select-collection (camera-card _ cards.camera) props.camera)
+    (def (site-devices props)
+        (select-collection (camera-card _ camera-preview-width) props.camera)
     )
 
     (def (system-cameras-screen props)

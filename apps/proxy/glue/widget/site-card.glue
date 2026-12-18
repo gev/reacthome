@@ -10,7 +10,7 @@
 
     (def (site-image props)
         (aspect-ratio
-            :aspect-ratio 1.7778
+            :aspect-ratio media-aspect-ratio
             :child (image
                 :image props.image
                 :fit box-fit.cover
@@ -58,9 +58,9 @@
         )
     )
 
-    (def (site-card props)
+    (def (site-card width props)
         (sized-box
-            :width (?? props.width 360)
+            :width (min width (?? props.width width))
             :child (card
                 :margin (edge-insets-all card-margin)
                 :key props.id
@@ -68,7 +68,7 @@
                 :child (if (exists? props.image)
                     (site-with-image props)
                     (aspect-ratio
-                        :aspect-ratio 1.7778
+                        :aspect-ratio media-aspect-ratio
                         :child (site-ink-well props)
                     )
                 )

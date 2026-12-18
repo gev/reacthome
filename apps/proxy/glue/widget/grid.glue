@@ -8,7 +8,20 @@
             (do
                 (def available (+ constraints.width spacing))
                 (def capacity (floor (/ available (+ min-width spacing))))
-                (def columns (max 1 (min capacity (length props.children))))
+                (def preferred-columns
+                    (if (exists? props.preferred-width)
+                        (round (/ available (+ props.preferred-width spacing)))
+                        capacity
+                    )
+                )
+                (def columns
+                    (max 1 (min capacity
+                        (if props.fit-items?
+                            (min preferred-columns (length props.children))
+                            preferred-columns
+                        )
+                    ))
+                )
                 (def width (- (/ available columns) spacing))
                 (min width (?? props.max-width width))
             )

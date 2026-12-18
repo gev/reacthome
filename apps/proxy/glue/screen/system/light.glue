@@ -7,7 +7,7 @@
     (import screen.system.detail)
     (import widget.light-regulator-active-card)
 
-    (def (site-devices cards props)
+    (def (site-devices props)
         (concat
             (select-collection light-regulator-active-card props.light_220)
             (select-collection light-regulator-active-card props.light_LED)

@@ -10,6 +10,7 @@
     (def (system-grid systems)
         (grid
             :spacing card-spacing
+            :fit-items? true
             :min-width 240
             :max-width 360
             :children (map (system-card false) systems)
@@ -33,6 +34,7 @@
         (single-child-scroll-view
             :padding (edge-insets-symmetric :horizontal screen-padding)
             :child (grid
+                :fit-items? true
                 :min-width 368
                 :max-width 560
                 :spacing site-spacing

@@ -21,6 +21,7 @@
 
     (import i18n.system)
     (import lib.navigation)
+    (import lib.layout)
 
     (def (open-system name)
         (go :target systems-navigator :route name)
@@ -29,7 +30,7 @@
     (def light (
             :open (open-system 'light)
             :fields ("light_220" "light_LED")
-            :grid "light"
+            :grid device-card-grid
             :full-width-sections? true
             :label i18n-light
             :icon (symbol 'lightbulb.2)
@@ -38,7 +39,7 @@
     (def curtains (
             :open (open-system 'curtains)
             :fields ("curtains")
-            :grid "curtain"
+            :grid wide-card-grid
             :label i18n-curtains
             :icon (symbol 'curtains)
             :icons (

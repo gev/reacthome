@@ -1,13 +1,15 @@
 (module widget.regulator-active-card
     (export regulator-active-card)
 
+    (import lib.layout)
+
     (import widget.regulator-card)
     (import widget.regulator-title)
     (import widget.setpoint-slider)
 
     (def (regulator-active-card props)
         (sized-box
-            :width 208
+            :width wide-card-width
             :child (regulator-card
                 :site props.site
                 :regulator props.regulator

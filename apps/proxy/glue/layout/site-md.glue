@@ -92,7 +92,7 @@
             (select-collection curtain-regulator-active-card props.site.curtains)
         )
         (def cameras
-            (select-collection (camera-card palette md-cards.camera) props.site.camera)
+            (select-collection (camera-card palette camera-preview-width) props.site.camera)
         )
         (def temperature-regulator
             (select-collection (temperature-regulator-active-card props.site) props.site.thermostat)
@@ -113,7 +113,7 @@
             (select-collection heater-regulator-active-card props.site.warm_floor)
         )
         (def sites
-            (select-collection site-card props.site.site)
+            (select-collection (site-card site-card-width) props.site.site)
         )
 
         (single-child-scroll-view
@@ -125,13 +125,13 @@
                 :children (
                     (if (exists? cameras)
                         (scrolled-column
-                            :width md-cards.camera.width
+                            :width camera-preview-width
                             :children cameras
                         )
                     )
                     (if (|| (exists? light-220) (exists? light-led))
                         (scrolled-column
-                            :width md-cards.light.cell-width
+                            :width device-card-width
                             :children (concat light-220 light-led)
                         )
                     )
@@ -142,7 +142,7 @@
                     )
                     (if (|| (exists? valve-heating) (exists? warm-floor))
                         (scrolled-column
-                            :width md-cards.heater.cell-width
+                            :width device-card-width
                             :children (concat valve-heating warm-floor)
                         )
                     )
@@ -158,13 +158,13 @@
                     )
                     (if (exists? fans)
                         (scrolled-column
-                            :width md-cards.fan.cell-width
+                            :width device-card-width
                             :children fans
                         )
                     )
                     (if (exists? curtains)
                         (scrolled-column
-                            :width md-cards.curtain.cell-width
+                            :width wide-card-width
                             :children curtains
                         )
                     )

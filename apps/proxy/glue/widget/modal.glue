@@ -1,9 +1,11 @@
 (module widget.modal
     (export modal)
 
+    (import lib.layout)
+
     (def (modal props)
         (def size media-query.size.width)
-        (def width (if (< size 600) (* size 0.9) 600))
+        (def width (min modal-max-width (* size 0.9)))
         (container
             :width width
             :color (if (empty? props.gradient) props.color)

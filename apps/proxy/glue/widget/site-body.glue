@@ -39,6 +39,10 @@
         )
     )
 
+    (def (media-row width widget items constraints)
+        (select-in scroll-row (widget (fit-card-width width constraints)) items)
+    )
+
     (def (site-body palette props)
         (def regulators
             (filter exists? (#
@@ -52,19 +56,23 @@
             :cross-axis-alignment cross-axis-alignment.start
             :children (
                 (select-in scroll-row scene-card props.scene)
-                (select-in scroll-row (camera-card palette xs-cards.camera) props.camera)
-                (select-grid xs-cards.light light-regulator-active-card
+                (if (exists? props.camera)
+                    (layout (media-row camera-preview-width (camera-card palette) props.camera))
+                )
+                (select-grid device-card-grid light-regulator-active-card
                     (concat props.light_220 props.light_LED)
                 )
                 (if (not (empty? regulators))
                     (scroll-row :spacing category-spacing :children regulators)
                 )
-                (select-grid xs-cards.fan (fan-regulator-card palette) props.fan)
-                (select-grid xs-cards.heater (heater-regulator-card palette)
+                (select-grid device-card-grid (fan-regulator-card palette) props.fan)
+                (select-grid device-card-grid (heater-regulator-card palette)
                     (concat props.valve_heating props.warm_floor)
                 )
-                (select-grid xs-cards.curtain curtain-regulator-active-card props.curtains)
-                (select-in scroll-row site-card props.site)
+                (select-grid wide-card-grid curtain-regulator-active-card props.curtains)
+                (if (exists? props.site)
+                    (layout (media-row site-card-width site-card props.site))
+                )
             )
         )
     )

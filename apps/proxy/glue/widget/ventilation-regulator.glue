@@ -9,6 +9,7 @@
     (import lib.action)
     (import lib.parameter)
 
+    (import widget.regulator-detail-layout)
     (import widget.regulator-modal)
     (import widget.regulator-toggle)
     (import widget.regulator-intensity)
@@ -53,13 +54,7 @@
     )
 
     (def (ventilation-regulator regulator)
-        (column
-            :children (
-                (setpoint regulator)
-                (toggle regulator)
-                (intensity regulator)
-            )
-        )
+        (regulator-detail-layout (ventilation-regulator-system regulator))
     )
 
     (def (ventilation-regulator-modal site regulator)

@@ -11,6 +11,7 @@
     (import lib.mode)
     (import lib.parameter)
 
+    (import widget.regulator-detail-layout)
     (import widget.regulator-modal)
     (import widget.regulator-theme)
     (import widget.regulator-mode)
@@ -64,11 +65,12 @@
         )
     )
 
-    (def (temperature-regulator-system mode regulator)
+    (def (temperature-regulator-details mode regulator mode-selector)
         (
             :dial (setpoint regulator)
             :controls (column
                 :children (
+                    mode-selector
                     (toggle regulator mode)
                     (intensity regulator mode)
                 )
@@ -76,13 +78,14 @@
         )
     )
 
+    (def (temperature-regulator-system mode regulator)
+        (temperature-regulator-details mode regulator _)
+    )
+
     (def (temperature-regulator regulator mode on-changed)
-        (column
-            :children (
-                (setpoint regulator)
+        (regulator-detail-layout
+            (temperature-regulator-details mode regulator
                 (select-mode regulator mode on-changed)
-                (toggle regulator mode)
-                (intensity regulator mode)
             )
         )
     )

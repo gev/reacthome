@@ -56,8 +56,8 @@
                         :value volume
                         :min 0
                         :max 100
-                        :height 24
-                        :focused-width 48
+                        :height inline-slider-height
+                        :focused-height inline-slider-focused-height
                         :border-radius 8
                         :active-color current-theme.color-scheme.primary
                         :on-changed on-changed
@@ -112,12 +112,7 @@
                 (range (length zone.source))
             )
         )
-        (grid
-            :min-width 196
-            :max-width 240
-            :spacing card-spacing
-            :children (filter exists? sources)
-        )
+        (card-grid device-card-grid (filter exists? sources))
     )
 
     (def (unbound-multiroom-regulator-card props)
@@ -141,7 +136,7 @@
                 (def lanamp (remote-persistent-state (take 23 props.bind)))
                 (listen (bound-multiroom-regulator-card props) zone lanamp)
             )
-            (unbound-multiroom-regulator-card props)
+            (card-grid device-card-grid (# (unbound-multiroom-regulator-card props)))
         )
     )
 )

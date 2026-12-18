@@ -1,6 +1,7 @@
 (module widget.dimmer-card
     (export dimmer-card dimmer-active-card)
 
+    (import lib.layout)
     (import lib.action)
     (import lib.conversion)
     (import lib.data)
@@ -27,8 +28,8 @@
                 :value value
                 :min 0
                 :max 100
-                :height 24
-                :focused-width 48
+                :height inline-slider-height
+                :focused-height inline-slider-focused-height
                 :border-radius radius
                 :active-color current-theme.color-scheme.primary
                 :inactive-color (if off colors.transparent)

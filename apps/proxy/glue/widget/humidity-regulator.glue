@@ -9,6 +9,7 @@
     (import lib.action)
     (import lib.parameter)
 
+    (import widget.regulator-detail-layout)
     (import widget.regulator-modal)
     (import widget.regulator-toggle)
     (import widget.setpoint-slider)
@@ -31,12 +32,7 @@
     )
     
     (def (humidity-regulator regulator)
-        (column
-            :children (
-                (setpoint regulator)
-                (toggle regulator)
-            )
-        )
+        (regulator-detail-layout (humidity-regulator-system regulator))
     )
 
     (def (humidity-regulator-system regulator)
