@@ -19,17 +19,34 @@
         )
     )
 
-    (def (active-segment action color props)
+    (def (segment-button action props style)
         (elevated-button
-            :style (button-style
-                :foreground-color (?? color
-                    current-theme.color-scheme.on-surface-variant)
-            )
+            :style style
             :on-pressed (action props)
             :child (text
                 :text (title props)
                 :max-lines 1
                 :overflow text-overflow.ellipsis
+            )
+        )
+    )
+
+    (def (active-segment action color props)
+        (if (exists? props.palette.vibrant)
+            (with-seed-color
+                :seed-color props.palette.vibrant
+                :child (segment-button action props
+                    (button-style
+                        :background-color current-theme.color-scheme.primary-container
+                        :foreground-color current-theme.color-scheme.on-primary-container
+                    )
+                )
+            )
+            (segment-button action props
+                (button-style
+                    :foreground-color (?? color
+                        current-theme.color-scheme.on-surface-variant)
+                )
             )
         )
     )
