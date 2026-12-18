@@ -1,0 +1,11 @@
+(module screen.fan-regulator
+    (export fan-regulator-screen)
+
+    (import i18n.parameter)
+    (import lib.i18n)
+    (import widget.dimmer-regulator)
+
+    (def (fan-regulator-screen args)
+        (dimmer-regulator (select-locale i18n-speed) args)
+    )
+)

@@ -1,21 +1,9 @@
 (module screen.light-regulator
     (export light-regulator-screen)
 
-    (import lib.data)
-    (import widget.light-regulator)
-
-    (def (regulator props)
-        (select (light-regulator props) props.bind)
-    )
+    (import widget.dimmer-regulator)
 
     (def (light-regulator-screen args)
-        (if (exists? args.palette.seed-color)
-            (with-seed-color
-                :seed-color args.palette.seed-color
-                :dynamic-scheme-variant args.palette.dynamic-scheme-variant
-                :child (select regulator args.id)
-            )
-            (select regulator args.id)
-        )
+        (dimmer-regulator _ args)
     )
 )

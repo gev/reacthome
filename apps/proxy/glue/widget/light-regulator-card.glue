@@ -4,5 +4,5 @@
     (import lib.system)
     (import widget.dimmer-card)
 
-    (def light-regulator-card (dimmer-card light.icon))
+    (def light-regulator-card (dimmer-card light.icon 'light-regulator))
 )

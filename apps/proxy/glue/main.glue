@@ -10,6 +10,7 @@
     (import screen.camera)
     (import screen.regulator)
     (import screen.light-regulator)
+    (import screen.fan-regulator)
     (import screen.curtain-regulator)
     (import screen.heater-regulator)
     (import screen.ring)
@@ -46,6 +47,10 @@
 
     (def light-regulator-route
         (overlay-hero light-regulator-screen)
+    )
+
+    (def fan-regulator-route
+        (overlay-hero fan-regulator-screen)
     )
 
     (def positioned-curtain-regulator-route
@@ -94,6 +99,7 @@
                 :index (project-route props)
                 :settings (settings-route props)
                 :light-regulator light-regulator-route
+                :fan-regulator fan-regulator-route
                 :positioned-curtain-regulator positioned-curtain-regulator-route
                 :non-positioned-curtain-regulator non-positioned-curtain-regulator-route
                 :temperature-regulator temperature-regulator-route

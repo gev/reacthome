@@ -64,7 +64,7 @@
         (listen (regulator icon-symbol props state.set-value) state.value)
     )
 
-    (def (compact-card icon-symbol palette props bind)
+    (def (compact-card icon-symbol modal-route palette props bind)
         (def value (if bind.dimmable
             (dimmer-percent bind)
             (?? props.value bind.value)
@@ -78,7 +78,7 @@
             :status (if (&& bind.dimmable value) value)
             :on-pressed (action props.id)
             :on-long-press (if bind.dimmable
-                (go :target applet-navigator :route 'light-regulator :id props.id :palette palette)
+                (go :target applet-navigator :route modal-route :id props.id :palette palette)
             )
         )
     )
@@ -86,7 +86,7 @@
     (def (active-card-body icon-symbol props bind)
         (if bind.dimmable
             (dimmable-card icon-symbol props bind)
-            (compact-card icon-symbol _ props bind)
+            (compact-card icon-symbol _ _ props bind)
         )
     )
 
@@ -101,7 +101,7 @@
         (device-card icon-symbol (active-card-body icon-symbol) props)
     )
 
-    (def (dimmer-card icon-symbol palette props)
-        (device-card icon-symbol (compact-card icon-symbol palette) props)
+    (def (dimmer-card icon-symbol modal-route palette props)
+        (device-card icon-symbol (compact-card icon-symbol modal-route palette) props)
     )
 )
