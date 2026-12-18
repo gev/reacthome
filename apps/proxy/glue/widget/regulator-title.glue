@@ -3,10 +3,11 @@
 
     (import lib.conversion)
     (import lib.i18n)
+    (import lib.layout)
     (import widget.tile)
 
     (def (regulator-title props)
-        (tile
+        (def caption (
             :icon (
                 :symbol props.param.icon
                 :color current-theme.color-scheme.on-primary
@@ -23,6 +24,18 @@
                 :text props.param.unit
                 :color current-theme.color-scheme.on-primary
             )
+        ))
+        (if props.single-line
+            (row
+                :spacing compact-spacing
+                :children (
+                    (tile-leading caption.icon)
+                    (expanded :child (tile-label caption.label))
+                    (tile-status caption.status)
+                    (tile-details caption.details)
+                )
+            )
+            (tile caption)
         )
     )
 )

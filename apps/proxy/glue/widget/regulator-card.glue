@@ -19,12 +19,15 @@
                 :site props.site.id
                 :mode props.regulator.mode
             )
-            :child (regulator-tile
-                :param props.param
-                :value (@ props.site props.param.property)
-                :setpoint (
-                    :value props.regulator.setpoint
-                    :color color-scheme.on-surface
+            :child (if (exists? props.child)
+                props.child
+                (regulator-tile
+                    :param props.param
+                    :value (@ props.site props.param.property)
+                    :setpoint (
+                        :value props.regulator.setpoint
+                        :color color-scheme.on-surface
+                    )
                 )
             )
         )

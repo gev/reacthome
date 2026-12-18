@@ -20,7 +20,7 @@
     (import widget.fan-regulator-card)
     (import widget.heater-regulator-active-card)
 
-    (def regulator-width 320)
+    (def regulator-width 208)
 
     (def (scrolled-column props)
         (single-child-scroll-view

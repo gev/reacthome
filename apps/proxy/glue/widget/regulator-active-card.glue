@@ -1,18 +1,30 @@
 (module widget.regulator-active-card
     (export regulator-active-card)
 
-    (import widget.card)
-    (import widget.regulator-theme)
+    (import widget.regulator-card)
+    (import widget.regulator-title)
+    (import widget.setpoint-slider)
 
     (def (regulator-active-card props)
-        (def color-scheme (regulator-color-scheme current-theme))
-        (inactive-card
-            :tag props.tag
-            :card-color color-scheme.surface
+        (regulator-card
+            :site props.site
+            :regulator props.regulator
+            :param props.param
+            :route props.route
             :child (column
+                :cross-axis-alignment cross-axis-alignment.stretch
                 :children (
-                    (props.title)
-                    (props.body)
+                    (setpoint-slider
+                        :fill-width true
+                        :value props.regulator.setpoint
+                        :param props.param
+                        :action props.action
+                    )
+                    (regulator-title
+                        :single-line true
+                        :param props.param
+                        :value (@ props.site props.param.property)
+                    )
                 )
             )
         )

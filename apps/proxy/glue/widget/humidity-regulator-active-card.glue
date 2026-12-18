@@ -1,9 +1,9 @@
 (module widget.humidity-regulator-active-card
     (export humidity-regulator-active-card)
 
+    (import lib.action)
     (import lib.parameter)
 
-    (import widget.regulator-title)
     (import widget.regulator-active-card)
     (import widget.humidity-regulator)
 
@@ -13,12 +13,11 @@
             :seed-color humidity-regulator-color
             :dynamic-scheme-variant dynamic-scheme-variant.content
             :child (regulator-active-card
-                :tag regulator.id
-                :title (regulator-title
-                    :param humidity
-                    :value (@ site humidity.property)
-                )
-                :body (humidity-regulator regulator)
+                :site site
+                :regulator regulator
+                :route 'humidity-regulator
+                :param humidity
+                :action (set-humidity-setpoint regulator.id)
             )
         )
     )
