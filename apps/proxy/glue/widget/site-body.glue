@@ -8,7 +8,7 @@
     (import widget.site-breadcrumbs)
     (import widget.site-card)
     (import widget.scene-card)
-    (import widget.light-regulator-card)
+    (import widget.light-regulator-active-card)
     (import widget.curtain-regulator-active-card)
     (import widget.camera-card)
     (import widget.temperature-regulator-card)
@@ -46,7 +46,7 @@
             :children (
                 (select-in scroll-row scene-card props.scene)
                 (select-in scroll-row (camera-card palette xs-cards.camera) props.camera)
-                (select-grid xs-cards.light (light-regulator-card palette)
+                (select-grid xs-cards.light light-regulator-active-card
                     (concat props.light_220 props.light_LED)
                 )
                 (scroll-row
