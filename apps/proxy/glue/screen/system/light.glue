@@ -1,12 +1,10 @@
 (module screen.system.light
     (export system-light-screen)
 
-    (import i18n.system)
-
     (import lib.data)
+    (import lib.system)
 
-    (import widget.systems)
-    (import widget.systems-aggregate)
+    (import screen.system.detail)
     (import widget.light-regulator-active-card)
 
     (def (light-card props)
@@ -16,29 +14,14 @@
         )
     )
 
-    (def (light props)
-        (column
-            :cross-axis-alignment cross-axis-alignment.start
-            :children (
-                (wrap
-                    :spacing 8
-                    :run-spacing 8
-                    :children (select-collection light-card props.light_220)
-                )
-                (wrap
-                    :spacing 8
-                    :run-spacing 8
-                    :children (select-collection light-card props.light_LED)
-                )
-            )
+    (def (site-devices props)
+        (concat
+            (select-collection light-card props.light_220)
+            (select-collection light-card props.light_LED)
         )
     )
 
     (def (system-light-screen props)
-        (systems-aggregate
-            :id props.id
-            :systems ("light_220" "light_LED")
-            :build (systems i18n-light light)
-        )
+        (system-screen props light site-devices)
     )
 )

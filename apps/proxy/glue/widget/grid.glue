@@ -10,9 +10,10 @@
         (def min-w (?? props.min-width min-width))
         (def max-w (?? props.max-width max-width))
         
-        (def screen-width (+ media-query.size.width grid-spacing))
-        (def n (min (max 1 (floor (/ screen-width (+ min-w grid-spacing)))) (length props.children)))
-        (def width (- (/ screen-width n) grid-spacing))
+        (def available (+ (?? props.width media-query.size.width) spacing))
+        (def capacity (floor (/ available (+ min-w spacing))))
+        (def n (max 1 (min capacity (length props.children))))
+        (def width (- (/ available n) spacing))
 
         (def (adopt child)
             (container

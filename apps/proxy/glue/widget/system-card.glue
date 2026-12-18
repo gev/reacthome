@@ -1,0 +1,44 @@
+(module widget.system-card
+    (export system-card)
+
+    (import lib.i18n)
+
+    (def (system-card compact system)
+        (def symbol (icon
+                :icon system.icon
+                :size (? compact 24 32)
+                :fill 1
+                :color current-theme.color-scheme.primary
+            )
+        )
+        (def label (text
+                :text (select-locale system.label)
+                :max-lines 1
+                :overflow text-overflow.ellipsis
+                :style current-theme.text-theme.title-medium
+            )
+        )
+        (filled-card
+            :clip-behavior clip.anti-alias
+            :color current-theme.color-scheme.surface-container
+            :child (ink-well
+                :on-tap system.open
+                :child (padding
+                    :padding (edge-insets-all 16)
+                    :child (if compact
+                        (row
+                            :spacing 16
+                            :children (# symbol (expanded :child label))
+                        )
+                        (column
+                            :main-axis-size main-axis-size.min
+                            :cross-axis-alignment cross-axis-alignment.start
+                            :spacing 24
+                            :children (# symbol label)
+                        )
+                    )
+                )
+            )
+        )
+    )
+)

@@ -1,46 +1,31 @@
 (module widget.systems
-    (export systems)
+    (export systems-overview)
 
+    (import i18n.system)
+    (import lib.data)
     (import lib.i18n)
-    (import lib.navigation)
-    (import lib.indexed-screens)
 
-    (import widget.site-breadcrumbs)
-
-    (def (no-system i18n-system)
-        (center
-            :child (text
-                :text (select-locale i18n-system)
-                :style current-theme.text-theme.display-medium
-            )
-        )
-    )
-
-    (def (system show props)
-        (column
-            :spacing 16
-            :cross-axis-alignment cross-axis-alignment.start
-            :children (
-                (single-child-scroll-view
-                    :scroll-direction axis.horizontal
-                    :child (site-breadcrumbs
-                        :site props.id
-                        :action go-site
+    (def (systems-overview props show)
+        (single-child-scroll-view
+            :padding (edge-insets-symmetric :horizontal 16)
+            :child (column
+                :cross-axis-alignment cross-axis-alignment.start
+                :spacing 16
+                :children (
+                    (text
+                        :text (title props.project)
+                        :max-lines 1
+                        :overflow text-overflow.ellipsis
+                        :style current-theme.text-theme.headline-large
                     )
-                )
-                (show props)
-            )
-        )
-    )
-
-    (def (systems i18n-system show props)
-        (if (empty? props)
-            (no-system i18n-system)
-            (single-child-scroll-view
-                :child (column
-                    :spacing 32
-                    :cross-axis-alignment cross-axis-alignment.stretch
-                    :children (map (system show) props)
+                    (text
+                        :text (select-locale i18n-systems)
+                        :style current-theme.text-theme.title-large
+                    )
+                    (if (empty? props.systems)
+                        (text :text (select-locale i18n-no-systems))
+                        (show props.systems)
+                    )
                 )
             )
         )

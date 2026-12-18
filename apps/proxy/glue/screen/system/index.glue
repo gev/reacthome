@@ -1,0 +1,21 @@
+(module screen.system.index
+    (export systems-index-screen)
+
+    (import lib.system)
+    (import layout.systems)
+    (import widget.systems-aggregate)
+
+    (def (overview sites)
+        (def (available system)
+            (exists? (find (has-system system) sites))
+        )
+        (systems-layout
+            :project (head sites)
+            :systems (filter available systems)
+        )
+    )
+
+    (def (systems-index-screen props)
+        (systems-aggregate props.id overview)
+    )
+)

@@ -1,6 +1,7 @@
 (module i18n.system
     (export
         i18n-systems
+        i18n-no-systems
         i18n-light
         i18n-curtains
         i18n-cameras
@@ -19,6 +20,11 @@
     (def i18n-systems (
             :en "Systems"
             :ru "Системы"
+        ))
+
+    (def i18n-no-systems (
+            :en "No systems available"
+            :ru "Нет доступных систем"
         ))
 
     (def i18n-light (

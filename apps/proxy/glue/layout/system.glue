@@ -1,0 +1,84 @@
+(module layout.system
+    (export system-layout)
+
+    (import i18n.system)
+    (import lib.i18n)
+    (import lib.layout)
+    (import lib.navigation)
+    (import widget.site-breadcrumbs)
+
+    (def (header system)
+        (padding
+            :padding (edge-insets-symmetric :horizontal 16)
+            :child (text
+                :text (select-locale system.label)
+                :max-lines 1
+                :overflow text-overflow.ellipsis
+                :style current-theme.text-theme.headline-large
+            )
+        )
+    )
+
+    (def (section devices arrange site)
+        (column
+            :spacing 16
+            :cross-axis-alignment cross-axis-alignment.start
+            :children (
+                (single-child-scroll-view
+                    :scroll-direction axis.horizontal
+                    :child (site-breadcrumbs :site site.id :action go-site)
+                )
+                (arrange (devices site))
+            )
+        )
+    )
+
+    (def (section-list sections)
+        (single-child-scroll-view
+            :padding (edge-insets-all 16)
+            :child (column
+                :spacing 32
+                :cross-axis-alignment cross-axis-alignment.stretch
+                :children sections
+            )
+        )
+    )
+
+    (def (sections layout arrange props)
+        (if (empty? props.sites)
+            (center :child (text :text (select-locale i18n-no-systems)))
+            (layout (map (section props.devices arrange) props.sites))
+        )
+    )
+
+    (def (xs-layout props constraints)
+        (import layout.systems-xs)
+        (xs-system-layout
+            (header props.system)
+            (sections section-list xs-devices props))
+    )
+
+    (def (md-layout props constraints)
+        (import layout.systems-md)
+        (def arrange-sites
+            (if props.system.full-width-sections?
+                section-list
+                (md-sections constraints)
+            )
+        )
+        (md-system-layout
+            (header props.system)
+            (sections arrange-sites md-devices props)
+        )
+    )
+
+    (def (system-layout props)
+        (select-layout
+            :xs (xs-layout props)
+            :sm (xs-layout props)
+            :md (md-layout props)
+            :lg (md-layout props)
+            :xl (md-layout props)
+        )
+    )
+)

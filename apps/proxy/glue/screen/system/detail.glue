@@ -1,0 +1,18 @@
+(module screen.system.detail
+    (export system-screen)
+
+    (import layout.system)
+    (import widget.systems-aggregate)
+
+    (def (detail system devices sites)
+        (system-layout
+            :system system
+            :devices devices
+            :sites (filter (has-system system) sites)
+        )
+    )
+
+    (def (system-screen props system devices)
+        (systems-aggregate props.id (detail system devices))
+    )
+)

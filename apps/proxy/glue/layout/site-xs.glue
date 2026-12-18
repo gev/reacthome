@@ -1,8 +1,6 @@
 (module layout.site-xs
     (export xs-site-layout)
 
-    (import widget.app-bar)
-    (import widget.background)
     (import layout.screen-xs)
     (import widget.site-header)
     (import widget.site-body)
@@ -10,9 +8,7 @@
     (def (xs-site-layout palette props constraints)
         (xs-screen-layout
             :bottom 128
-            :app-bar (app-bar _)
             :footer (sized-box :height 80)
-            :background (background _)
             :body (single-child-scroll-view
                 :child (column
                     :spacing 16

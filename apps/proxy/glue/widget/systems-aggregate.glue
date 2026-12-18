@@ -1,52 +1,37 @@
 (module widget.systems-aggregate
-    (export systems-aggregate)
+    (export systems-aggregate has-system)
 
     (import lib.combinator)
 
-    (def (has-children site)
-        (exists? site.site)
-    )
-
-    (def (get-children site)
-        (site.site)
-    )
-
-    (def (systems props acc site)
-        (def has-systems
-            (foldl
-                (\ (acc system)
-                    (|| acc (exists? (@ site system)))
-                )
-                false props.systems
-            )
+    (def (has-system system site)
+        (def (present field)
+            (exists? (@ site field))
         )
-        (? has-systems (append acc site) acc)
+        (exists? (find present system.fields))
     )
 
     (def (aggregate-gen rec props)
-        (def (go sites)
-            (def sites-with-children (filter has-children sites))
-            (def children (map get-children sites-with-children))
+        (def (next-level values)
+            (def sites (filter exists? values))
+            (def children (map (\ (site) site.site) sites))
             (rec
                 :build props.build
-                :systems props.systems
-                :sites (flatten children)
-                :acc (foldl (systems props) props.acc sites)
+                :ids (flatten (filter exists? children))
+                :acc (concat props.acc sites)
             )
         )
-        (if (empty? props.sites)
+        (if (empty? props.ids)
             (props.build props.acc)
-            (go (map read (map remote-persistent-state props.sites)))
+            (listen next-level (map remote-persistent-state props.ids))
         )
     )
 
     (def aggregate (Z aggregate-gen))
 
-    (def (systems-aggregate props)
+    (def (systems-aggregate id build)
         (aggregate
-            :sites (# props.id)
-            :systems props.systems
-            :build props.build
+            :ids (# id)
+            :build build
             :acc ()
         )
     )

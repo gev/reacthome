@@ -1,77 +1,52 @@
-(module  layout.systems-md
-    (export md-systems-layout)
-
-    (import i18n.dict)
-    (import i18n.system)
-
-    (import lib.i18n)
-    (import lib.data)
-    (import lib.system)
+(module layout.systems-md
+    (export md-systems-layout md-system-layout md-sections md-devices)
 
     (import layout.screen-md)
+    (import widget.systems)
+    (import widget.system-card)
+    (import widget.grid)
 
-    (import widget.selected-list-tile)
-
-    (def (project-title props)
-        (padding
-            :padding (edge-insets-symmetric :horizontal 16)
-            :child (text
-                :text (title props.project)
-                :max-lines 1
-                :overflow text-overflow.ellipsis
-                :style (text-style
-                    :font-size current-theme.text-theme.headline-medium.font-size
-                    :color current-theme.color-scheme.on-surface-container
-                )
-            )
+    (def (system-grid constraints systems)
+        (grid
+            :width (- constraints.width 32)
+            :min-width 240
+            :max-width 360
+            :children (map (system-card false) systems)
         )
     )
 
-    (def (system props system index)
-        (selected-list-tile
-            :label (select-locale system.label)
-            :icon system.icon
-            :selected-color current-theme.color-scheme.tertiary-container
-            :unselected-color current-theme.color-scheme.surface-container
-            :selected (== props.current-screen index)
-            :on-select (props.select-screen index)
-        )
-    )
-    
-    (def (right-panel props)
-        (filled-card
-            :clip-behavior clip.anti-alias
-            :color (current-theme.color-scheme.surface-container.with :a 0.7)
-            :child (single-child-scroll-view
-                :padding (edge-insets-symmetric :vertical 16)
-                :child (column
-                    :cross-axis-alignment cross-axis-alignment.start
-                    :children (flatten
-                        (
-                            (project-title props)
-                            (zip-with (system props) systems (range (length systems)))
-                        )
-                    )
-                )
-            )
-        )
-    )
-
-    (def (md-systems-layout body props constraints)
+    (def (md-systems-layout props constraints)
         (md-screen-layout
-            :body (row
-                :cross-axis-alignment cross-axis-alignment.stretch
-                :children (
-                    (expanded
-                        :flex 1
-                        :child (right-panel props)
-                    )
-                    (expanded
-                        :flex 3
-                        :child body
-                    )
-                )
+            :body (systems-overview props (system-grid constraints))
+        )
+    )
+
+    (def (md-devices children)
+        (wrap
+            :spacing 8
+            :run-spacing 8
+            :children children
+        )
+    )
+
+    (def (md-sections constraints sections)
+        (single-child-scroll-view
+            :padding (edge-insets-all 16)
+            :child (grid
+                :width (- constraints.width 32)
+                :min-width 368
+                :max-width 560
+                :spacing 24
+                :children sections
             )
+        )
+    )
+
+    (def (md-system-layout header body)
+        (md-screen-layout
+            :top 48
+            :header header
+            :body body
         )
     )
 )

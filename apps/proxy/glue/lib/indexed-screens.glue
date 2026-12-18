@@ -1,7 +1,6 @@
 (module lib.indexed-screens
     (export
         project-screens
-        systems-screens
     )
 
     (def (indexed-screens initial-screen)
@@ -13,6 +12,4 @@
     )
 
     (def project-screens (indexed-screens 1))
-    (def systems-screens (indexed-screens 0))
-
 )

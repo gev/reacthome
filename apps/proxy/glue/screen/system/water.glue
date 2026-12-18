@@ -1,26 +1,17 @@
 (module screen.system.water
     (export system-water-screen)
 
-    (import i18n.system)
-
     (import lib.data)
+    (import lib.system)
 
-    (import widget.systems)
-    (import widget.systems-aggregate)
+    (import screen.system.detail)
     (import widget.water-regulator-card)
 
-    (def (water props)
-        (column
-            :spacing 16
-            :children (select-collection water-regulator-card props.leakage)
-        )
+    (def (site-devices props)
+        (select-collection water-regulator-card props.leakage)
     )
 
     (def (system-water-screen props)
-        (systems-aggregate
-            :id props.id
-            :systems ("leakage")
-            :build (systems i18n-water water)
-        )
+        (system-screen props water site-devices)
     )
 )

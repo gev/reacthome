@@ -1,25 +1,17 @@
 (module screen.system.ventilation
     (export system-ventilation-screen)
 
-    (import i18n.system)
-
     (import lib.data)
+    (import lib.system)
 
-    (import widget.systems)
-    (import widget.systems-aggregate)
+    (import screen.system.detail)
     (import widget.ventilation-regulator-system-card)
 
-    (def (ventilation props)
-        (wrap
-            :children (select-collection (ventilation-regulator-system-card props) props.co2_stat)
-        )
+    (def (site-devices props)
+        (select-collection (ventilation-regulator-system-card props) props.co2_stat)
     )
 
     (def (system-ventilation-screen props)
-        (systems-aggregate
-            :id props.id
-            :systems ("co2_stat")
-            :build (systems i18n-ventilation ventilation)
-        )
+        (system-screen props ventilation site-devices)
     )
 )

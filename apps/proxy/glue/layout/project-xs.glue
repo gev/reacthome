@@ -3,7 +3,6 @@
 
     (import lib.navigation)
 
-    (import widget.app-bar)
     (import widget.floating-bar)
     (import widget.compact-nav-bar)
     (import widget.connection-indicator)
@@ -12,8 +11,10 @@
     (def (xs-project-layout body props constraints)
         (screen
             :body body
-            :app-bar (app-bar
-                :trailing ((floating-bar
+            :app-bar (row
+                :main-axis-alignment main-axis-alignment.end
+                :children (
+                    (floating-bar
                         :child (icon-button
                             :child (icon :icon (symbol 'settings))
                             :on-pressed (go :route 'settings :target applet-navigator)

@@ -1,12 +1,10 @@
 (module screen.system.curtains
     (export system-curtains-screen)
 
-    (import i18n.system)
-
     (import lib.data)
+    (import lib.system)
 
-    (import widget.systems)
-    (import widget.systems-aggregate)
+    (import screen.system.detail)
     (import widget.curtain-regulator-active-card)
 
     (def (curtains-card props)
@@ -16,19 +14,11 @@
         )
     )
 
-    (def (curtains props)
-        (wrap
-            :spacing 8
-            :run-spacing 8
-            :children (select-collection curtains-card props.curtains)
-        )
+    (def (site-devices props)
+        (select-collection curtains-card props.curtains)
     )
 
     (def (system-curtains-screen props)
-        (systems-aggregate
-            :id props.id
-            :systems ("curtains")
-            :build (systems i18n-curtains curtains)
-        )
+        (system-screen props curtains site-devices)
     )
 )

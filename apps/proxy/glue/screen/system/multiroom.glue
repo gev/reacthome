@@ -1,28 +1,17 @@
 (module screen.system.multiroom
     (export system-multiroom-screen)
 
-    (import i18n.system)
-
     (import lib.data)
+    (import lib.system)
 
-    (import widget.systems)
-    (import widget.systems-aggregate)
+    (import screen.system.detail)
     (import widget.multiroom-regulator-card)
 
-    (def (multiroom props)
-        (wrap
-            :spacing 8
-            :run-spacing 8
-            :children (select-collection
-                multiroom-regulator-card props.multiroom)
-        )
+    (def (site-devices props)
+        (select-collection multiroom-regulator-card props.multiroom)
     )
 
     (def (system-multiroom-screen props)
-        (systems-aggregate
-            :id props.id
-            :systems ("multiroom")
-            :build (systems i18n-light multiroom)
-        )
+        (system-screen props multiroom site-devices)
     )
 )

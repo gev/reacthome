@@ -1,25 +1,17 @@
 (module screen.system.heating
     (export system-heating-screen)
 
-    (import i18n.system)
-
     (import lib.data)
+    (import lib.system)
 
-    (import widget.systems)
-    (import widget.systems-aggregate)
+    (import screen.system.detail)
     (import widget.heating-regulator-system-card)
 
-    (def (heating props)
-        (wrap
-            :children (select-collection (heating-regulator-system-card props) props.thermostat)
-        )
+    (def (site-devices props)
+        (select-collection (heating-regulator-system-card props) props.thermostat)
     )
 
     (def (system-heating-screen props)
-        (systems-aggregate
-            :id props.id
-            :systems ("thermostat")
-            :build (systems i18n-heating heating)
-        )
+        (system-screen props heating site-devices)
     )
 )

@@ -1,11 +1,9 @@
-(module  screen.project.systems
+(module screen.project.systems
     (export project-systems-screen)
 
-    (import lib.data)
-    (import lib.indexed-screens)
-    
-    (import layout.systems)
+    (import lib.navigation)
 
+    (import screen.system.index)
     (import screen.system.light)
     (import screen.system.curtains)
     (import screen.system.cameras)
@@ -16,39 +14,27 @@
     (import screen.system.ventilation)
     (import screen.system.water)
 
-    (def (select-screen current)
-        (\ ()
-            (systems-screens.select-screen current)
+    (def (system-route props screen args)
+        (route
+            :screen (screen props)
         )
-    )
-
-    (def (systems props current-screen)
-        (def props
-            (merge (
-                    :current-screen current-screen
-                    :select-screen select-screen
-                ) props
-            )
-        )
-        (def body (indexed-stack
-                :index current-screen
-                :children (
-                    (system-light-screen props)
-                    (system-curtains-screen props)
-                    (system-cameras-screen props)
-                    (system-multiroom-screen props)
-                    (system-heating-screen props)
-                    (system-cooling-screen props)
-                    (system-wetting-screen props)
-                    (system-ventilation-screen props)
-                    (system-water-screen props)
-                )
-            )
-        )
-        (select (systems-layout body props) props.id)
     )
 
     (def (project-systems-screen props)
-        (listen (systems props) systems-screens.current-screen)
+        (navigator
+            :navigator-key systems-navigator
+            :routes (
+                :index (system-route props systems-index-screen)
+                :light (system-route props system-light-screen)
+                :curtains (system-route props system-curtains-screen)
+                :cameras (system-route props system-cameras-screen)
+                :multiroom (system-route props system-multiroom-screen)
+                :heating (system-route props system-heating-screen)
+                :cooling (system-route props system-cooling-screen)
+                :wetting (system-route props system-wetting-screen)
+                :ventilation (system-route props system-ventilation-screen)
+                :water (system-route props system-water-screen)
+            )
+        )
     )
 )

@@ -1,34 +1,24 @@
 (module screen.system.cameras
     (export system-cameras-screen)
 
-    (import i18n.system)
-
     (import lib.data)
+    (import lib.system)
 
-    (import widget.systems)
-    (import widget.systems-aggregate)
+    (import screen.system.detail)
     (import widget.camera-card)
 
-    (def (camera-card props)
+    (def (preview props)
         (camera-card _
             (merge (:width 320 :height 180) props
             )
         )
     )
 
-    (def (cameras props)
-        (wrap
-            :spacing 8
-            :run-spacing 8
-            :children (select-collection camera-card props.camera)
-        )
+    (def (site-devices props)
+        (select-collection preview props.camera)
     )
 
     (def (system-cameras-screen props)
-        (systems-aggregate
-            :id props.id
-            :systems ("camera")
-            :build (systems i18n-cameras cameras)
-        )
+        (system-screen props cameras site-devices)
     )
 )

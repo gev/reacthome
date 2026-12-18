@@ -2,6 +2,7 @@
     (export
         applet-navigator
         project-navigator
+        systems-navigator
         back
         back-root
         go
@@ -13,6 +14,7 @@
 
     (def applet-navigator global-key)
     (def project-navigator global-key)
+    (def systems-navigator global-key)
 
     (def back
         (\ ()
