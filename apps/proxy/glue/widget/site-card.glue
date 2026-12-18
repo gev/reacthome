@@ -1,6 +1,8 @@
 (module widget.site-card
     (export site-card)
 
+    (import lib.layout)
+
     (import lib.data)
     (import lib.navigation)
 
@@ -60,6 +62,7 @@
         (sized-box
             :width (?? props.width 360)
             :child (card
+                :margin (edge-insets-all card-margin)
                 :key props.id
                 :clip-behavior clip.anti-alias
                 :child (if (exists? props.image)

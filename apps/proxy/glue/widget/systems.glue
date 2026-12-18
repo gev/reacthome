@@ -1,16 +1,17 @@
 (module widget.systems
     (export systems-overview)
 
+    (import lib.layout)
     (import i18n.system)
     (import lib.data)
     (import lib.i18n)
 
     (def (systems-overview props show)
         (single-child-scroll-view
-            :padding (edge-insets-symmetric :horizontal 16)
+            :padding (edge-insets-symmetric :horizontal screen-padding)
             :child (column
                 :cross-axis-alignment cross-axis-alignment.start
-                :spacing 16
+                :spacing card-spacing
                 :children (
                     (text
                         :text (title props.project)

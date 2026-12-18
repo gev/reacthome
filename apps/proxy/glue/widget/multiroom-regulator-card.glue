@@ -1,6 +1,7 @@
 (module widget.multiroom-regulator-card
     (export multiroom-regulator-card)
 
+    (import lib.layout)
     (import i18n.status)
 
     (import lib.action)
@@ -45,7 +46,7 @@
             :elevation 1
             :card-color current-theme.color-scheme.surface
             :child (column
-                :spacing 8
+                :spacing control-spacing
                 :children (
                     (multiroom-title
                         :label (@ titles index)
@@ -114,7 +115,7 @@
         (grid
             :min-width 196
             :max-width 240
-            :spacing 8
+            :spacing card-spacing
             :children (filter exists? sources)
         )
     )

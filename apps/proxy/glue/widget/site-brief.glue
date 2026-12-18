@@ -1,6 +1,8 @@
 (module widget.site-brief
     (export site-brief)
 
+    (import lib.layout)
+
     (import widget.grid)
     (import widget.site-aggregate)
 
@@ -32,7 +34,7 @@
 
     (def (tile props)
         (row
-            :spacing 4
+            :spacing compact-spacing
             :main-axis-size main-axis-size.min
             :children (
                 (tile-icon props)
@@ -44,7 +46,7 @@
 
     (def (info props)
         (grid
-            :spacing 16
+            :spacing card-spacing
             :children props.children
         )
     )

@@ -26,9 +26,8 @@
         (single-child-scroll-view
             :child (container
                 :width props.width
-                :margin (edge-insets-all md-cards.padding)
                 :child (column
-                    :spacing md-cards.spacing
+                    :spacing card-spacing
                     :children props.children
                 )
             )
@@ -36,16 +35,13 @@
     )
 
     (def (site-title props)
-        (padding
-            :padding (edge-insets-symmetric :horizontal 16)
-            :child (text
-                :text (title props)
-                :max-lines 1
-                :overflow text-overflow.ellipsis
-                :style (text-style
-                    :font-size current-theme.text-theme.headline-large.font-size
-                    :color current-theme.color-scheme.on-tertiary-container
-                )
+        (text
+            :text (title props)
+            :max-lines 1
+            :overflow text-overflow.ellipsis
+            :style (text-style
+                :font-size current-theme.text-theme.headline-large.font-size
+                :color current-theme.color-scheme.on-tertiary-container
             )
         )
     )
@@ -56,11 +52,13 @@
         )
         (single-child-scroll-view
             :scroll-direction axis.horizontal
+            :padding (edge-insets-symmetric :horizontal screen-padding)
             :child (row
-                :spacing 32
+                :spacing category-spacing
                 :children (
                     (row
                         :main-axis-size main-axis-size.min
+                        :spacing card-spacing
                         :children (
                             (container
                                 :constraints (box-constraints :max-width 320)
@@ -75,7 +73,7 @@
                     )
                     (if (exists? scenes)
                         (row
-                            :spacing 4
+                            :spacing card-spacing
                             :main-axis-size main-axis-size.min
                             :children scenes
                         )
@@ -122,7 +120,9 @@
 
         (single-child-scroll-view
             :scroll-direction axis.horizontal
+            :padding (edge-insets-symmetric :horizontal screen-padding)
             :child (row
+                :spacing category-spacing
                 :cross-axis-alignment cross-axis-alignment.start
                 :children (
                     (if (exists? cameras)
@@ -185,9 +185,14 @@
     
     (def (md-site-layout palette props constraints)
         (md-screen-layout
-            :top 48
-            :header (head props)
-            :body (body palette props)
+            :body (column
+                :spacing card-spacing
+                :cross-axis-alignment cross-axis-alignment.stretch
+                :children (#
+                    (head props)
+                    (expanded :child (body palette props))
+                )
+            )
         )
     )
 )

@@ -3,7 +3,7 @@
 
     (import lib.data)
 
-    (import widget.grid)
+    (import screen.system.detail)
     (import widget.heater-regulator-active-card)
 
     (def (temperature-devices regulator-card cards site)
@@ -16,9 +16,6 @@
                 (select-collection heater-regulator-active-card site.warm_floor)
             )
         )
-        (if (exists? heaters)
-            (concat regulators (# (card-grid cards.heater heaters)))
-            regulators
-        )
+        (regulator-device-groups regulators cards.heater heaters)
     )
 )

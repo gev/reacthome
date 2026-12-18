@@ -11,9 +11,9 @@
             :bottom 128
             :footer (sized-box :height 80)
             :body (single-child-scroll-view
-                :padding (edge-insets-all xs-cards.padding)
+                :padding (edge-insets-symmetric :horizontal screen-padding)
                 :child (column
-                    :spacing xs-cards.spacing
+                    :spacing card-spacing
                     :cross-axis-alignment cross-axis-alignment.start
                     :children (
                         (site-header props.site)

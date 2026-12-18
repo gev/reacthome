@@ -1,6 +1,8 @@
 (module widget.camera-card
     (export camera-card)
 
+    (import lib.layout)
+
     (import lib.data)
     (import lib.navigation)
     (import widget.ink-well-overlay)
@@ -14,6 +16,7 @@
                 :child (sized-box
                     :width size.width
                     :child (card
+                        :margin (edge-insets-all card-margin)
                         :clip-behavior clip.anti-alias
                         :child (stack
                             :children (

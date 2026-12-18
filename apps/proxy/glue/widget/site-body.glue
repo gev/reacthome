@@ -27,7 +27,7 @@
     (def (select-in container go items)
         (if (exists? items)
             (container
-                :spacing xs-cards.spacing
+                :spacing card-spacing
                 :children (select-collection go items)
             )
         )
@@ -40,8 +40,15 @@
     )
 
     (def (site-body palette props)
+        (def regulators
+            (filter exists? (#
+                (select-in row (temperature-regulator-card props) props.thermostat)
+                (select-in row (humidity-regulator-card props) props.hygrostat)
+                (select-in row (ventilation-regulator-card props) props.co2_stat)
+            ))
+        )
         (column
-            :spacing xs-cards.spacing
+            :spacing category-spacing
             :cross-axis-alignment cross-axis-alignment.start
             :children (
                 (select-in scroll-row scene-card props.scene)
@@ -49,13 +56,8 @@
                 (select-grid xs-cards.light light-regulator-active-card
                     (concat props.light_220 props.light_LED)
                 )
-                (scroll-row
-                    :spacing xs-cards.spacing
-                    :children (
-                        (select-in row (temperature-regulator-card props) props.thermostat)
-                        (select-in row (humidity-regulator-card props) props.hygrostat)
-                        (select-in row (ventilation-regulator-card props) props.co2_stat)
-                    )
+                (if (not (empty? regulators))
+                    (scroll-row :spacing category-spacing :children regulators)
                 )
                 (select-grid xs-cards.fan (fan-regulator-card palette) props.fan)
                 (select-grid xs-cards.heater (heater-regulator-card palette)

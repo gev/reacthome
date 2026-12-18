@@ -1,6 +1,8 @@
 (module widget.curtain-regulator-active-card
     (export curtain-regulator-active-card)
 
+    (import lib.layout)
+
     (import i18n.status)
 
     (import lib.data)
@@ -17,7 +19,7 @@
             :tag props.id
             :card-color current-theme.color-scheme.surface
             :child (column
-                :spacing 8
+                :spacing control-spacing
                 :children (
                     (curtain-heading (title props))
                     (curtain-controls props.id)

@@ -9,18 +9,15 @@
     (import widget.site-breadcrumbs)
 
     (def (site-title props)
-        (padding
-            :padding (edge-insets-symmetric :horizontal 16)
-            :child (text
-                :text (title props)
-                :style current-theme.text-theme.headline-large
-            )
+        (text
+            :text (title props)
+            :style current-theme.text-theme.headline-large
         )
     )
 
     (def (site-header props)
         (column
-            :spacing xs-cards.spacing
+            :spacing card-spacing
             :main-axis-size main-axis-size.max
             :main-axis-alignment main-axis-alignment.end
             :cross-axis-alignment cross-axis-alignment.start

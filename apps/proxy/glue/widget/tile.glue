@@ -7,6 +7,8 @@
         tile-details
     )
 
+    (import lib.layout)
+
     (def (tile-leading props)
         (icon
             :icon props.symbol
@@ -59,7 +61,7 @@
                 :children (
                     (tile-label props.label)
                     (row
-                        :spacing 4
+                        :spacing compact-spacing
                         :children (
                             (tile-status props.status)
                             (? (exists? props.details)
@@ -71,7 +73,7 @@
         )
         (row
             :main-axis-size main-axis-size.min
-            :spacing 4
+            :spacing compact-spacing
             :children (
                 (tile-leading props.icon)
                 (if (?? props.compact false)

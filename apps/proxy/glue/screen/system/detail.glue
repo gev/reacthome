@@ -1,8 +1,32 @@
 (module screen.system.detail
-    (export system-screen)
+    (export system-screen regulator-device-groups)
+
+    (import lib.layout)
 
     (import layout.system)
+    (import widget.grid)
     (import widget.systems-aggregate)
+
+    (def (regulator-device-groups regulators grid-params devices)
+        (#
+            (column
+                :spacing category-spacing
+                :cross-axis-alignment cross-axis-alignment.start
+                :children (
+                    (if (exists? regulators)
+                        (column
+                            :spacing card-spacing
+                            :cross-axis-alignment cross-axis-alignment.start
+                            :children regulators
+                        )
+                    )
+                    (if (exists? devices)
+                        (card-grid grid-params devices)
+                    )
+                )
+            )
+        )
+    )
 
     (def (detail system devices sites)
         (system-layout

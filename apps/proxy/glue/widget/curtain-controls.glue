@@ -1,6 +1,8 @@
 (module widget.curtain-controls
     (export curtain-heading curtain-controls)
 
+    (import lib.layout)
+
     (import i18n.action)
     (import lib.action)
     (import lib.i18n)
@@ -8,7 +10,7 @@
 
     (def (curtain-heading label)
         (row
-            :spacing 4
+            :spacing compact-spacing
             :children (
                 (icon :icon curtains.icon :size 24 :color current-theme.color-scheme.tertiary)
                 (expanded
@@ -41,7 +43,7 @@
 
     (def (curtain-controls id)
         (row
-            :spacing 4
+            :spacing compact-spacing
             :children (
                 (command i18n-open (open id))
                 (command i18n-stop (stop id))

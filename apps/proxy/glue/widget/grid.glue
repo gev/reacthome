@@ -22,7 +22,6 @@
         )
         (wrap
             (merge (
-                    :run-spacing (?? props.run-spacing props.spacing)
                     :children (map cell props.children)
                 ) props
             )
@@ -34,11 +33,16 @@
     )
 
     (def (grid props)
-        (if (exists? props.cell-width)
-            (cells props props.cell-width)
-            (if (exists? props.min-width)
-                (layout (build props))
-                (wrap props)
+        (def options (merge
+                (:run-spacing (?? props.run-spacing (?? props.spacing 0)))
+                props
+            )
+        )
+        (if (exists? options.cell-width)
+            (cells options options.cell-width)
+            (if (exists? options.min-width)
+                (layout (build options))
+                (wrap options)
             )
         )
     )

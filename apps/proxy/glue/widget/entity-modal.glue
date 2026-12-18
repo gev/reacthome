@@ -1,6 +1,8 @@
 (module widget.entity-modal
     (export entity-modal)
 
+    (import lib.layout)
+
     (import widget.modal)
     (import widget.site-breadcrumbs)
 
@@ -31,13 +33,13 @@
             :color (?? props.background-color
                 current-theme.color-scheme.surface-container)
             :child (column
-                :spacing 16
+                :spacing card-spacing
                 :main-axis-size main-axis-size.min
                 :children (
                     (title props.title)
                     (site-breadcrumbs :site props.site)
                     (row
-                        :spacing 8
+                        :spacing control-spacing
                         :main-axis-size main-axis-size.min
                         :children (
                             (?> display props.display)

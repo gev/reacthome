@@ -1,9 +1,11 @@
 (module widget.regulator-control
     (export regulator-control)
 
+    (import lib.layout)
+
     (def (regulator-control props)
         (list-tile
-            :content-padding (edge-insets-symmetric :horizontal 16)
+            :content-padding (edge-insets-symmetric :horizontal screen-padding)
             :min-leading-width 24
             :horizontal-title-gap 12
             :leading props.leading

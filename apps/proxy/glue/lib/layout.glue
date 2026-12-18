@@ -1,11 +1,23 @@
 (module lib.layout
-    (export select-layout xs-cards md-cards)
+    (export
+        select-layout xs-cards md-cards
+        screen-padding card-spacing category-spacing
+        site-header-spacing site-spacing
+        compact-spacing control-spacing card-margin card-padding
+    )
 
-    (def xs-spacing 16)
-    (def xs-grid (:min-width 144 :max-width 196 :spacing xs-spacing))
+    (def screen-padding 16)
+    (def card-spacing 16)
+    (def category-spacing 24)
+    (def site-header-spacing 16)
+    (def site-spacing 32)
+    (def compact-spacing 4)
+    (def control-spacing 8)
+    (def card-margin 4)
+    (def card-padding 4)
+
+    (def xs-grid (:min-width 144 :max-width 196 :spacing card-spacing))
     (def xs-cards (
-            :padding 0
-            :spacing xs-spacing
             :light xs-grid
             :fan xs-grid
             :heater xs-grid
@@ -14,14 +26,11 @@
         )
     )
 
-    (def md-spacing 8)
     (def (md-grid width)
-        (:cell-width width :spacing md-spacing)
+        (:cell-width width :spacing card-spacing)
     )
 
     (def md-cards (
-            :padding 16
-            :spacing md-spacing
             :light (md-grid 180)
             :fan (md-grid 180)
             :heater (md-grid 180)

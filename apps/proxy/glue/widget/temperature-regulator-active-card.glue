@@ -1,6 +1,8 @@
 (module widget.temperature-regulator-active-card
     (export temperature-regulator-active-card)
 
+    (import lib.layout)
+
     (import lib.parameter)
 
     (import widget.regulator-title)
@@ -33,6 +35,7 @@
                     (hero
                         :tag regulator.id
                         :child (card
+                            :margin (edge-insets-all card-margin)
                             :clip-behavior clip.anti-alias
                             :child (container
                                 :padding (edge-insets-all 8)

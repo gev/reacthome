@@ -1,6 +1,7 @@
 (module widget.system-card
     (export system-card)
 
+    (import lib.layout)
     (import lib.i18n)
 
     (def (system-card compact system)
@@ -19,21 +20,22 @@
             )
         )
         (filled-card
+            :margin (edge-insets-all card-margin)
             :clip-behavior clip.anti-alias
             :color current-theme.color-scheme.surface-container
             :child (ink-well
                 :on-tap system.open
                 :child (padding
-                    :padding (edge-insets-all 16)
+                    :padding (edge-insets-all screen-padding)
                     :child (if compact
                         (row
-                            :spacing 16
+                            :spacing card-spacing
                             :children (# symbol (expanded :child label))
                         )
                         (column
                             :main-axis-size main-axis-size.min
                             :cross-axis-alignment cross-axis-alignment.start
-                            :spacing 24
+                            :spacing card-spacing
                             :children (# symbol label)
                         )
                     )

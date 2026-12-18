@@ -9,7 +9,7 @@
 
     (def (system-grid systems)
         (grid
-            :spacing 16
+            :spacing card-spacing
             :min-width 240
             :max-width 360
             :children (map (system-card false) systems)
@@ -24,19 +24,18 @@
 
     (def (md-devices children)
         (grid
-            :spacing md-cards.spacing
-            :run-spacing md-cards.spacing
+            :spacing card-spacing
             :children children
         )
     )
 
     (def (md-sections sections)
         (single-child-scroll-view
-            :padding (edge-insets-all md-cards.padding)
+            :padding (edge-insets-symmetric :horizontal screen-padding)
             :child (grid
                 :min-width 368
                 :max-width 560
-                :spacing 24
+                :spacing site-spacing
                 :children sections
             )
         )
@@ -44,9 +43,14 @@
 
     (def (md-system-layout header body)
         (md-screen-layout
-            :top 48
-            :header header
-            :body body
+            :body (column
+                :spacing card-spacing
+                :cross-axis-alignment cross-axis-alignment.stretch
+                :children (#
+                    header
+                    (expanded :child body)
+                )
+            )
         )
     )
 )

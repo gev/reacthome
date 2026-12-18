@@ -4,6 +4,8 @@
         regulator-modal
     )
 
+    (import lib.layout)
+
     (import lib.conversion)
     (import lib.i18n)
     (import widget.modal)
@@ -23,11 +25,11 @@
         (modal
             :color color-scheme.surface
             :child (column
-                :spacing 16
+                :spacing card-spacing
                 :main-axis-size main-axis-size.min
                 :children (
                     (row
-                        :spacing 8
+                        :spacing control-spacing
                         :main-axis-size main-axis-size.min
                         :children (
                             (text

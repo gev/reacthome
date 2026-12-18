@@ -7,6 +7,7 @@
         unbound-card
     )
 
+    (import lib.layout)
     (import i18n.status)
     (import lib.data)
     (import lib.i18n)
@@ -14,7 +15,7 @@
 
     (def (adopt child)
         (padding
-            :padding (edge-insets-symmetric :horizontal 4 :vertical 4)
+            :padding (edge-insets-all card-padding)
             :child child
         )
     )
@@ -24,6 +25,7 @@
             :key props.key
             :tag props.tag
             :child (card
+                :margin (edge-insets-all card-margin)
                 :clip-behavior clip.anti-alias
                 :color props.card-color
                 :elevation props.elevation
@@ -38,6 +40,7 @@
             :key props.key
             :tag props.tag
             :child (card
+                :margin (edge-insets-all card-margin)
                 :clip-behavior clip.anti-alias
                 :color props.card-color
                 :elevation props.elevation
@@ -90,7 +93,7 @@
             :shape (if (! props.value) (toggle-frame 0.32))
             :elevation (? props.value 2 0)
             :child (if (exists? props.slider)
-                (column :spacing 8 :children (# header props.slider))
+                (column :spacing control-spacing :children (# header props.slider))
                 header
             )
         )

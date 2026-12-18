@@ -1,6 +1,8 @@
 (module widget.heater-tile
     (export heater-icon heater-card)
 
+    (import lib.layout)
+
     (import lib.action)
     (import lib.data)
     (import lib.conversion)
@@ -20,7 +22,7 @@
     (def (heater-readings header props)
         (grid
             :alignment wrap-alignment.space-between
-            :spacing 4
+            :spacing compact-spacing
             :children (
                 (sized-box :width 84 :child header)
                 (entity-tile

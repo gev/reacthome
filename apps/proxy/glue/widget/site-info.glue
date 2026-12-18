@@ -1,6 +1,8 @@
 (module widget.site-info
     (export site-info)
 
+    (import lib.layout)
+
     (import lib.i18n)
     (import widget.site-aggregate)
 
@@ -48,7 +50,7 @@
 
     (def (tile-info props)
         (row
-            :spacing 4
+            :spacing compact-spacing
             :main-axis-size main-axis-size.min
             :children (
                 (?> tile-value props.value)
@@ -67,6 +69,7 @@
 
     (def (info props)
         (card
+            :margin (edge-insets-all card-margin)
             :child (column
                 :children props.children
             )

@@ -10,7 +10,7 @@
 
     (def (header system)
         (padding
-            :padding (edge-insets-symmetric :horizontal 16)
+            :padding (edge-insets-symmetric :horizontal screen-padding)
             :child (text
                 :text (select-locale system.label)
                 :max-lines 1
@@ -20,9 +20,9 @@
         )
     )
 
-    (def (section devices arrange spacing site)
+    (def (section devices arrange site)
         (column
-            :spacing spacing
+            :spacing site-header-spacing
             :cross-axis-alignment cross-axis-alignment.start
             :children (
                 (single-child-scroll-view
@@ -34,11 +34,11 @@
         )
     )
 
-    (def (section-list cards sections)
+    (def (section-list sections)
         (single-child-scroll-view
-            :padding (edge-insets-all cards.padding)
+            :padding (edge-insets-symmetric :horizontal screen-padding)
             :child (column
-                :spacing 32
+                :spacing site-spacing
                 :cross-axis-alignment cross-axis-alignment.stretch
                 :children sections
             )
@@ -55,7 +55,7 @@
                         arrange
                     )
                 )
-                (layout (map (section (props.devices cards) arrange-devices cards.spacing) props.sites))
+                (layout (map (section (props.devices cards) arrange-devices) props.sites))
             )
         )
     )
@@ -64,7 +64,7 @@
         (import layout.systems-xs)
         (xs-system-layout
             (header props.system)
-            (sections (section-list xs-cards) xs-devices xs-cards props)
+            (sections section-list xs-devices xs-cards props)
         )
     )
 
@@ -72,7 +72,7 @@
         (import layout.systems-md)
         (def arrange-sites
             (if props.system.full-width-sections?
-                (section-list md-cards)
+                section-list
                 md-sections
             )
         )

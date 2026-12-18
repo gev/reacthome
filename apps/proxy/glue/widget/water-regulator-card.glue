@@ -1,6 +1,7 @@
 (module widget.water-regulator-card
     (export water-regulator-card)
 
+    (import lib.layout)
     (import lib.data)
 
     (import widget.grid)
@@ -13,7 +14,7 @@
             (grid
                 :min-width 160
                 :max-width 196
-                :spacing 8
+                :spacing card-spacing
                 :children (select-collection card ids)
             )
         )
@@ -23,7 +24,7 @@
         (animated-size
             :duration (duration :milliseconds 300)
             :child (column
-                :spacing 8
+                :spacing category-spacing
                 :main-axis-size main-axis-size.min
                 :cross-axis-alignment cross-axis-alignment.start
                 :children (
