@@ -6,100 +6,19 @@
     (import lib.data)
     (import lib.i18n)
     (import lib.navigation)
-    (import lib.parameter)
     (import lib.system)
 
     (import widget.card)
     (import widget.entity-tile)
-    (import widget.iconic)
+    (import widget.curtain-controls)
 
-    (def elevation-unbound 0)
-    (def elevation-off 1)
-    (def elevation-on 2)
-
-    (def (curtain-tile props)
-        (entity-tile
-            :icon (
-                :symbol (? props.value curtains.icons.closed curtains.icons.opened)
-                :color current-theme.color-scheme.tertiary
-                :fill 1
-            )
-            :label (:text props.label)
-            :status (:text props.status)
-        )
-    )
-    
-
-    (def (positioned-curtain-regulator-card props)
-        (if (props.value)
-            (active-card
-                :key props.id
-                :tag props.id
-                :on-pressed (go :target applet-navigator :route 'positioned-curtain-regulator :id props.id :palette props.palette)
-                :card-color current-theme.color-scheme.surface-dim
-                :elevation elevation-on
-                :child (curtain-tile
-                    :value props.value
-                    :label props.label
-                    :status (select-locale i18n-closed)
-                )
-            )
-            (active-card
-                :key props.id
-                :tag props.id
-                :on-pressed (go :target applet-navigator :route 'positioned-curtain-regulator :id props.id :palette props.palette)
-                :card-color current-theme.color-scheme.surface-bright
-                :elevation elevation-off
-                :child (curtain-tile
-                    :value props.value
-                    :label props.label
-                    :status (select-locale i18n-opened)
-                )
-            )
-        )
-    )
-
-    (def (non-positioned-curtain-regulator-card props)
-        (if (props.value)
-            (active-card
-                :key props.id
-                :tag props.id
-                :on-pressed (go :target applet-navigator :route 'non-positioned-curtain-regulator :id props.id :palette props.palette)
-                :card-color current-theme.color-scheme.surface-dim
-                :elevation elevation-on
-                :child (curtain-tile
-                    :value props.value
-                    :label props.label
-                    :status (select-locale i18n-closed)
-                )
-            )
-            (active-card
-                :key props.id
-                :tag props.id
-                :on-pressed (go :target applet-navigator :route 'non-positioned-curtain-regulator :id props.id :palette props.palette)
-                :card-color current-theme.color-scheme.surface-bright
-                :elevation elevation-off
-                :child (curtain-tile
-                    :value props.value
-                    :label props.label
-                    :status (select-locale i18n-opened)
-                )
-            )
-        )
-    )
-
-    (def (bound-curtain-regulator-card palette props bind)
-        (def card
-            (if bind.positioned
-                positioned-curtain-regulator-card
-                non-positioned-curtain-regulator-card
-            )
-        )
-        (card
-            :id props.id
-            :label (title props)
-            :value props.value
-            :palette palette
+    (def (bound-curtain-regulator-card palette props)
+        (active-card
+            :key props.id
+            :tag props.id
+            :on-pressed (go :target applet-navigator :route 'non-positioned-curtain-regulator :id props.id :palette palette)
+            :card-color current-theme.color-scheme.surface
+            :child (curtain-heading (title props))
         )
     )
 
@@ -108,7 +27,7 @@
             :key props.id
             :tag props.id
             :card-color current-theme.color-scheme.surface-variant
-            :elevation elevation-unbound
+            :elevation 0
             :child (disabled-entity-tile
                 :icon (:symbol (curtains.icons.opened))
                 :label (:text (title props))
@@ -119,7 +38,7 @@
 
     (def (curtain-regulator-card palette props)
         (if (exists? props.bind)
-            (select (bound-curtain-regulator-card palette props) props.bind)
+            (bound-curtain-regulator-card palette props)
             (unbound-curtain-regulator-card props)
         )
     )

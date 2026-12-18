@@ -15,6 +15,8 @@ actions =
         [ ("turn-on", simpleAction "ACTION_ON")
         , ("turn-off", simpleAction "ACTION_OFF")
         , ("dim", valueAction "ACTION_DIM" "value")
+        , ("open", simpleAction "ACTION_OPEN")
+        , ("close", simpleAction "ACTION_CLOSE")
         , ("set-min-max-setpoint", minMaxAction "ACTION_SETPOINT_MIN_MAX")
         , ("set-temperature-setpoint", valueAction "ACTION_SETPOINT" "temperature")
         , ("set-humidity-setpoint", valueAction "ACTION_SETPOINT" "humidity")

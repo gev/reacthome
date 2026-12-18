@@ -154,6 +154,7 @@ processKey "preview_URL" = processKeyString
 processKey "enabled" = processKeyBoolean
 processKey "disabled" = processKeyBoolean
 processKey "dimmable" = processKeyBoolean
+processKey "positioned" = processKeyBoolean
 processKey "cool" = processKeyBoolean
 processKey "heat" = processKeyBoolean
 processKey "dry" = processKeyBoolean

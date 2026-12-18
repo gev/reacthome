@@ -1,0 +1,52 @@
+(module widget.curtain-controls
+    (export curtain-heading curtain-controls)
+
+    (import i18n.action)
+    (import lib.action)
+    (import lib.i18n)
+    (import lib.system)
+
+    (def (curtain-heading label)
+        (row
+            :spacing 4
+            :children (
+                (icon :icon curtains.icon :size 24 :color current-theme.color-scheme.tertiary)
+                (expanded
+                    :child (text
+                        :text label
+                        :max-lines 1
+                        :overflow text-overflow.ellipsis
+                        :style current-theme.text-theme.label-large
+                    )
+                )
+            )
+        )
+    )
+
+    (def (command label callback)
+        (expanded
+            :child (text-button
+                :style (button-style
+                    :foreground-color current-theme.color-scheme.tertiary
+                    :padding (edge-insets-symmetric :horizontal 2)
+                )
+                :on-pressed callback
+                :child (fitted-box
+                    :fit box-fit.scale-down
+                    :child (text :text (select-locale label))
+                )
+            )
+        )
+    )
+
+    (def (curtain-controls id)
+        (row
+            :spacing 4
+            :children (
+                (command i18n-open (open id))
+                (command i18n-stop (stop id))
+                (command i18n-close (close id))
+            )
+        )
+    )
+)

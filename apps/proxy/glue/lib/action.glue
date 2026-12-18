@@ -4,6 +4,8 @@
         turn-off
         toggle-on-off
         dim
+        open
+        close
         set-temperature-setpoint
         set-humidity-setpoint
         set-co2-setpoint
@@ -74,6 +76,8 @@
     (def toggle-on-off (toggle-callback 'turn-on 'turn-off))
 
     (def dim (value-callback 'dim))
+    (def open (simple-callback 'open))
+    (def close (simple-callback 'close))
     
     (def set-temperature-setpoint (value-callback 'set-temperature-setpoint))
     (def set-humidity-setpoint (value-callback 'set-humidity-setpoint))
