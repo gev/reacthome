@@ -1,133 +1,31 @@
 (module widget.heater-regulator-card
     (export heater-regulator-card)
 
-    (import i18n.status)
-
-    (import lib.action)
     (import lib.data)
-    (import lib.i18n)
     (import lib.navigation)
 
     (import widget.card)
-    (import widget.entity-tile)
     (import widget.heater-tile)
 
-    (def elevation-unbound 0)
-    (def elevation-off 1)
-    (def elevation-on 2)
-
-    (def (regulator props setpoint sensor)
-        (if (props.value)
-            (active-card
-                :key props.id
-                :tag props.id
-                :on-pressed (props.turn-off props.id)
-                :on-long-press (go :target applet-navigator :route 'heater-regulator :id props.id :palette props.palette)
-                :card-color current-theme.color-scheme.surface-bright
-                :elevation elevation-on
-                :child (heater-readings
-                    :sensor sensor
-                    :value props.value
-                    :label props.label
-                    :setpoint setpoint
-                    :icon props.icon
-                    :status (select-locale i18n-on)
-                )
-            )
-            (active-card
-                :key props.id
-                :tag props.id
-                :on-pressed (props.turn-on props.id)
-                :on-long-press (go :target applet-navigator :route 'heater-regulator :id props.id :palette props.palette)
-                :card-color current-theme.color-scheme.surface-dim
-                :elevation elevation-off
-                :child (heater-readings
-                    :sensor sensor
-                    :value props.value
-                    :label props.label
-                    :setpoint setpoint
-                    :icon props.icon
-                    :status (select-locale i18n-off)
-                )
-            )
-        )
-    )
-    
-    (def (dimmable-heater-regulator-card props)
-        (def setpoint (/ (+ (?? props.min 5) (?? props.max 5)) 2))
-        (select (regulator props setpoint) props.sensor)
-    )
-
-    (def (non-dimmable-heater-regulator-card props)
-        (if (props.value)
-            (active-card
-                :key props.id
-                :tag props.id
-                :on-pressed (props.turn-off props.id)
-                :card-color current-theme.color-scheme.surface-bright
-                :elevation elevation-on
-                :child (heater-tile
-                    :value props.value
-                    :label props.label
-                    :icon props.icon
-                    :status (select-locale i18n-on)
-                )
-            )
-            (active-card
-                :key props.id
-                :tag props.id
-                :on-pressed (props.turn-on props.id)
-                :card-color current-theme.color-scheme.surface-dim
-                :elevation elevation-off
-                :child (heater-tile
-                    :value props.value
-                    :label props.label
-                    :icon props.icon
-                    :status (select-locale i18n-off)
-                )
-            )
-        )
+    (def (regulator palette props bind sensor)
+        (heater-card props bind (
+            :sensor sensor
+            :setpoint (/ (+ (?? props.min 5) (?? props.max 5)) 2)
+            :on-long-press (go :target applet-navigator :route 'heater-regulator :id props.id :palette palette)
+        ))
     )
 
     (def (bound-heater-regulator-card palette props bind)
-        (def card
-            (if props.sensor
-                dimmable-heater-regulator-card
-                non-dimmable-heater-regulator-card
-            )
-        )
-        (card
-            :id props.id
-            :label (title props)
-            :min props.min
-            :max props.max
-            :sensor props.sensor
-            :icon (heater-icon props)
-            :value (? props.inverse (! bind.value) bind.value)
-            :turn-off (? props.inverse turn-on turn-off)
-            :turn-on (? props.inverse turn-off turn-on)
-            :palette palette
-        )
-    )
-
-    (def (unbound-heater-regulator-card props)
-        (inactive-card
-            :key props.id
-            :tag props.id
-            :card-color current-theme.color-scheme.surface-variant
-            :elevation elevation-unbound
-            :child (disabled-entity-tile
-                :label (:text (title props))
-                :icon (:symbol (heater-icon props))
-                :status (:text (select-locale i18n-not-available))
-            )
+        (if props.sensor
+            (select (regulator palette props bind) props.sensor)
+            (heater-card props bind _)
         )
     )
 
     (def (heater-regulator-card palette props)
         (if (exists? props.bind)
             (select (bound-heater-regulator-card palette props) props.bind)
-            (unbound-heater-regulator-card props)
+            (unbound-card (heater-icon props) props)
         )
     )
 )

@@ -1,10 +1,13 @@
 (module widget.heater-tile
-    (export heater-icon heater-tile heater-readings)
+    (export heater-icon heater-card)
 
+    (import lib.action)
+    (import lib.data)
     (import lib.conversion)
     (import lib.parameter)
     (import lib.system)
 
+    (import widget.card)
     (import widget.entity-tile)
     (import widget.grid)
 
@@ -14,24 +17,12 @@
         )
     )
 
-    (def (heater-tile props)
-        (entity-tile
-            :icon (
-                :symbol props.icon
-                :color current-theme.color-scheme.secondary
-                :fill (? props.value 1 0)
-            )
-            :label (:text props.label)
-            :status (:text props.status)
-        )
-    )
-
-    (def (heater-readings props)
+    (def (heater-readings header props)
         (grid
             :alignment wrap-alignment.space-between
             :spacing 4
             :children (
-                (sized-box :width 84 :child (heater-tile props))
+                (sized-box :width 84 :child header)
                 (entity-tile
                     :compact true
                     :icon (
@@ -48,6 +39,24 @@
                     )
                 )
             )
+        )
+    )
+
+    (def (heater-card props bind controls)
+        (def value (? props.inverse (! bind.value) bind.value))
+        (def action (? bind.value turn-off turn-on))
+        (def header (toggle-tile
+            :value value
+            :icon (heater-icon props)
+            :label (title props)
+        ))
+        (toggle-card
+            :id props.id
+            :value value
+            :on-pressed (action props.id)
+            :on-long-press controls.on-long-press
+            :child (if props.sensor (heater-readings header controls) header)
+            :slider controls.slider
         )
     )
 )
