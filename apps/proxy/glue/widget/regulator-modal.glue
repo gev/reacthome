@@ -15,6 +15,11 @@
     (import widget.site-breadcrumbs)
 
     (def slider-track-inset 24)
+    (def supports-side?
+        (try circular-slider-supports-side?
+            (catch unbound-variable (\ (name) false))
+        )
+    )
 
     (def (header props color-scheme)
         (def value (@ props.site props.param.property))
@@ -77,7 +82,7 @@
                         (header props color-scheme)
                         (padding
                             :padding (edge-insets-only :left inset)
-                            :child (if (&& horizontal? props.body.dial-with-controls)
+                            :child (if (&& horizontal? (&& supports-side? props.body.dial-with-controls))
                                 (props.body.dial-with-controls controls modal-dial-diameter)
                                 (regulator-detail-controls
                                     (props.body.dial modal-dial-diameter)
