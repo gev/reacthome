@@ -9,7 +9,7 @@
 
     (def (regulator-active-card props)
         (sized-box
-            :width wide-card-width
+            :width climate-card-width
             :child (regulator-card
                 :site props.site
                 :regulator props.regulator
@@ -19,6 +19,7 @@
                     :cross-axis-alignment cross-axis-alignment.stretch
                     :children (
                         (setpoint-slider
+                            :show-unit true
                             :trim-empty-space true
                             :value props.regulator.setpoint
                             :param props.param

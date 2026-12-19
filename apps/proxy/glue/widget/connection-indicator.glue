@@ -1,6 +1,7 @@
 (module widget.connection-indicator
     (export connection-indicator)
 
+    (import lib.layout)
     (def (indicator props)
         (animated-positioned
             :top props.position
@@ -37,7 +38,7 @@
                     :position props.disconnected-position
                     :color current-theme.color-scheme.error
                     :child (row
-                        :spacing 16
+                        :spacing control-spacing
                         :main-axis-size main-axis-size.min
                         :children (
                             (text

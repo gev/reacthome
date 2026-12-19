@@ -2,6 +2,7 @@
     (export
         regulator-color-scheme
         regulator-modal
+        slider-track-inset
     )
 
     (import lib.layout)
@@ -13,9 +14,23 @@
     (import widget.regulator-theme)
     (import widget.site-breadcrumbs)
 
-    (def (regulator-modal props)
-        (def horizontal? (md-layout-width? media-query.size.width))
-        (def color-scheme (regulator-color-scheme current-theme))
+    (def slider-track-inset 24)
+    (def slider-thumb-radius 10)
+    (def cos-45 0.70710678)
+
+    (def (match-dial-height controls constraints)
+        (def diameter (min constraints.width modal-dial-diameter))
+        (def radius (/ (- diameter dial-thickness) 2))
+        (def arc-bottom-gap (* radius (- 1 cos-45)))
+        (def thumb-bottom-gap (- slider-track-inset slider-thumb-radius))
+        (def arc-height (- diameter arc-bottom-gap))
+        (container
+            :constraints (box-constraints :min-height (+ arc-height thumb-bottom-gap))
+            :child controls
+        )
+    )
+
+    (def (header props color-scheme)
         (def value (@ props.site props.param.property))
         (def title-style
             (text-style
@@ -24,37 +39,69 @@
                 :font-weight font-weight.w400
             )
         )
+        (column
+            :spacing item-spacing
+            :main-axis-size main-axis-size.min
+            :children (
+                (row
+                    :spacing control-spacing
+                    :main-axis-size main-axis-size.min
+                    :children (
+                        (text
+                            :text (select-locale props.param.label)
+                            :style title-style
+                        )
+                        (text
+                            :text (round-to-resolution value props.param.resolution)
+                            :style title-style
+                        )
+                        (text
+                            :text props.param.unit
+                            :style title-style
+                        )
+                    )
+                )
+                (site-breadcrumbs
+                    :site props.site.id
+                    :color color-scheme.variant
+                )
+            )
+        )
+    )
+
+    (def (regulator-modal props)
+        (def horizontal? (md-layout-width? media-query.size.width))
+        (def gutter (if horizontal? section-spacing 0))
+        (def inset (min gutter slider-track-inset))
+        (def controls
+            (padding
+                :padding (edge-insets-only :left (- gutter inset))
+                :child (props.body.controls inset)
+            )
+        )
+        (def color-scheme (regulator-color-scheme current-theme))
         (modal
             :color color-scheme.surface
             :gradient props.gradient
             :child (single-child-scroll-view
                 :child (column
-                    :spacing card-spacing
+                    :spacing section-spacing
                     :main-axis-size main-axis-size.min
                     :children (
-                        (row
-                            :spacing control-spacing
-                            :main-axis-size main-axis-size.min
-                            :children (
-                                (text
-                                    :text (select-locale props.param.label)
-                                    :style title-style
+                        (header props color-scheme)
+                        (padding
+                            :padding (edge-insets-only :left inset)
+                            :child (regulator-detail-controls
+                                (props.body.dial modal-dial-diameter)
+                                (if (&& horizontal? props.stretch-controls)
+                                    (layout (match-dial-height controls))
+                                    controls
                                 )
-                                (text
-                                    :text (round-to-resolution value props.param.resolution)
-                                    :style title-style
-                                )
-                                (text
-                                    :text props.param.unit
-                                    :style title-style
-                                )
+                                horizontal?
+                                section-spacing
+                                (if props.stretch-controls cross-axis-alignment.start cross-axis-alignment.center)
                             )
                         )
-                        (site-breadcrumbs
-                            :site props.site.id
-                            :color color-scheme.variant
-                        )
-                        (regulator-detail-controls props.body horizontal?)
                     )
                 )
             )

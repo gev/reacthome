@@ -11,7 +11,7 @@
             :padding (edge-insets-symmetric :horizontal screen-padding)
             :child (column
                 :cross-axis-alignment cross-axis-alignment.start
-                :spacing card-spacing
+                :spacing section-spacing
                 :children (
                     (text
                         :text (title props.project)

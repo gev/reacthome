@@ -1,8 +1,10 @@
 (module widget.grid
     (export grid card-grid)
 
+    (import lib.layout)
+
     (def (grid-cell-width props constraints)
-        (def spacing (?? props.spacing 0))
+        (def spacing props.spacing)
         (def min-width (max 1 props.min-width))
         (if constraints.has-bounded-width
             (do
@@ -46,8 +48,9 @@
     )
 
     (def (grid props)
+        (def spacing (?? props.spacing item-spacing))
         (def options (merge
-                (:run-spacing (?? props.run-spacing (?? props.spacing 0)))
+                (:spacing spacing :run-spacing (?? props.run-spacing spacing))
                 props
             )
         )

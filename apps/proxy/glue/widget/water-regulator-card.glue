@@ -19,7 +19,7 @@
         (animated-size
             :duration (duration :milliseconds 300)
             :child (column
-                :spacing category-spacing
+                :spacing section-spacing
                 :main-axis-size main-axis-size.min
                 :cross-axis-alignment cross-axis-alignment.start
                 :children (

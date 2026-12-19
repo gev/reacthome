@@ -1,6 +1,7 @@
 (module widget.compact-nav-bar
     (export nav-bar)
 
+    (import lib.layout)
     (import lib.navigation)
 
     (import widget.floating-bar)
@@ -9,13 +10,13 @@
     (def (nav-bar props)
         (row
             :main-axis-alignment main-axis-alignment.center
-            :spacing 16
+            :spacing item-spacing
             :children (
                 (floating-bar
                     :child (padding
                         :padding (edge-insets-all 8)
                         :child (row
-                            :spacing 16
+                            :spacing control-spacing
                             :children (
                                 (selected-button
                                     :icon (symbol 'weather.mix)

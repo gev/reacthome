@@ -6,7 +6,6 @@
     )
 
     (import lib.action)
-    (import lib.layout)
     (import lib.parameter)
 
     (import widget.regulator-modal)
@@ -15,17 +14,18 @@
 
     (def humidity-regulator-color colors.cyan)
 
-    (def (setpoint regulator)
+    (def (setpoint regulator diameter)
         (setpoint-slider
-            :diameter detail-dial-diameter
+            :diameter diameter
             :value regulator.setpoint
             :param humidity
             :action (set-humidity-setpoint regulator.id)
         )
     )
 
-    (def (toggle regulator)
+    (def (toggle regulator inset)
         (regulator-toggle
+            :inset inset
             :value regulator.wet
             :on-changed (toggle-wet regulator.id)
         )

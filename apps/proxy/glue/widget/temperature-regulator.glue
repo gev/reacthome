@@ -7,7 +7,6 @@
     )
 
     (import lib.action)
-    (import lib.layout)
     (import lib.mode)
     (import lib.parameter)
 
@@ -33,31 +32,40 @@
     )
 
     (def (select-mode regulator mode on-changed)
-        (regulator-mode
-            :mode mode
-            :modes (# cooling-mode heating-mode)
-            :on-changed on-changed
+        (padding
+            :padding (edge-insets-only
+                :left slider-track-inset
+                :right slider-track-inset
+                :bottom 16
+            )
+            :child (regulator-mode
+                :mode mode
+                :modes (# cooling-mode heating-mode)
+                :on-changed on-changed
+            )
         )
     )
 
-    (def (setpoint regulator)
+    (def (setpoint regulator diameter)
         (setpoint-slider
-            :diameter detail-dial-diameter
+            :diameter diameter
             :value regulator.setpoint
             :param temperature
             :action (set-temperature-setpoint regulator.id)
         )
     )
 
-    (def (toggle regulator mode)
+    (def (toggle regulator mode inset)
         (regulator-toggle
+            :inset inset
             :value (@ regulator mode.value)
             :on-changed (mode.toggle regulator.id)
         )
     )
 
-    (def (intensity regulator mode)
+    (def (intensity regulator mode inset)
         (regulator-intensity
+            :inset inset
             :value (@ regulator mode.intensity)
             :min 0
             :max (length (@ regulator mode.on-intensity))
@@ -68,11 +76,15 @@
     (def (temperature-regulator-details mode regulator mode-selector)
         (
             :dial (setpoint regulator)
-            :controls (column
-                :children (#
-                    mode-selector
-                    (toggle regulator mode)
-                    (intensity regulator mode)
+            :controls (\ (inset)
+                (column
+                    :cross-axis-alignment cross-axis-alignment.stretch
+                    :main-axis-alignment main-axis-alignment.space-between
+                    :children (#
+                        mode-selector
+                        (toggle regulator mode inset)
+                        (intensity regulator mode inset)
+                    )
                 )
             )
         )
@@ -98,6 +110,7 @@
                         :site site
                         :regulator regulator
                         :param temperature
+                        :stretch-controls true
                         :gradient (regulator-gradient start-color)
                         :body (temperature-regulator-details mode regulator
                             (select-mode regulator mode on-changed)

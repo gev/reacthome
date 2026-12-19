@@ -1,6 +1,7 @@
 (module widget.app-bar
     (export app-bar)
 
+    (import lib.layout)
     (import lib.navigation)
     (import widget.app-bar-back-button)
     (import widget.app-bar-close-button)
@@ -23,7 +24,7 @@
 
     (def (app-bar props)
         (row
-            :spacing 16
+            :spacing item-spacing
             :cross-axis-alignment cross-axis-alignment.center
             :main-axis-alignment main-axis-alignment.space-between
             :children (flatten

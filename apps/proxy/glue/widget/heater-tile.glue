@@ -22,7 +22,7 @@
     (def (heater-readings header props)
         (grid
             :alignment wrap-alignment.space-between
-            :spacing compact-spacing
+            :spacing control-spacing
             :children (
                 (sized-box :width 84 :child header)
                 (entity-tile

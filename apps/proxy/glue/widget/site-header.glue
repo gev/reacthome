@@ -17,7 +17,7 @@
 
     (def (site-header props)
         (column
-            :spacing card-spacing
+            :spacing item-spacing
             :main-axis-size main-axis-size.max
             :main-axis-alignment main-axis-alignment.end
             :cross-axis-alignment cross-axis-alignment.start

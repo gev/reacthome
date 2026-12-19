@@ -34,7 +34,7 @@
 
     (def (tile props)
         (row
-            :spacing compact-spacing
+            :spacing control-spacing
             :main-axis-size main-axis-size.min
             :children (
                 (tile-icon props)
@@ -46,7 +46,6 @@
 
     (def (info props)
         (grid
-            :spacing card-spacing
             :children props.children
         )
     )

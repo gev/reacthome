@@ -27,7 +27,7 @@
         ))
         (if props.single-line
             (row
-                :spacing compact-spacing
+                :spacing control-spacing
                 :children (
                     (tile-leading caption.icon)
                     (expanded :child (tile-label caption.label))

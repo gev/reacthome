@@ -1,10 +1,11 @@
 (module widget.screen-size
     (export screen-size)
 
+    (import lib.layout)
     (def (screen-size props)
         (def size (media-query.size))
         (row
-            :spacing 4
+            :spacing control-spacing
             :children (
                 (text :text (round size.width))
                 (text :text "x")

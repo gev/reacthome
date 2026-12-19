@@ -2,6 +2,7 @@
     (export setpoint-slider)
 
     (import lib.conversion)
+    (import lib.layout)
     (import lib.optimistic)
 
     (import widget.modal)
@@ -10,6 +11,13 @@
 
     (def (slider on-changed props value)
         (def param props.param)
+        (def modal-dial? (== props.diameter modal-dial-diameter))
+        (def value-font-size
+            (if modal-dial?
+                56
+                (if props.show-unit 48 current-theme.text-theme.headline-large.font-size)
+            )
+        )
         (def color-scheme (regulator-color-scheme current-theme))
         (stack
             :alignment alignment.center
@@ -19,18 +27,32 @@
                     :min param.min
                     :max param.max
                     :diameter props.diameter
-                    :trim-empty-space props.trim-empty-space
-                    :thickness 20
+                    :trim-empty-space (|| modal-dial? props.trim-empty-space)
+                    :thickness dial-thickness
                     :focused-thickness 32
                     :active-color color-scheme.on-surface
                     :inactive-color color-scheme.dimmed
                     :on-changed on-changed
                 )
-                (text
-                    :text (round-to-resolution value param.resolution)
-                    :style (text-style
-                        :font-size current-theme.text-theme.headline-large.font-size
-                        :color color-scheme.on-surface
+                (column
+                    :main-axis-size main-axis-size.min
+                    :children (
+                        (text
+                            :text (round-to-resolution value param.resolution)
+                            :style (text-style
+                                :font-size value-font-size
+                                :color color-scheme.on-surface
+                            )
+                        )
+                        (if (|| modal-dial? props.show-unit)
+                            (text
+                                :text param.unit
+                                :style (text-style
+                                    :font-size 22
+                                    :color color-scheme.on-surface
+                                )
+                            )
+                        )
                     )
                 )
             )

@@ -25,7 +25,7 @@
             :child (container
                 :width props.width
                 :child (column
-                    :spacing card-spacing
+                    :spacing item-spacing
                     :children props.children
                 )
             )
@@ -52,11 +52,11 @@
             :scroll-direction axis.horizontal
             :padding (edge-insets-symmetric :horizontal screen-padding)
             :child (row
-                :spacing category-spacing
+                :spacing section-spacing
                 :children (
                     (row
                         :main-axis-size main-axis-size.min
-                        :spacing card-spacing
+                        :spacing item-spacing
                         :children (
                             (container
                                 :constraints (box-constraints :max-width 320)
@@ -71,7 +71,7 @@
                     )
                     (if (exists? scenes)
                         (row
-                            :spacing card-spacing
+                            :spacing item-spacing
                             :main-axis-size main-axis-size.min
                             :children scenes
                         )
@@ -120,7 +120,7 @@
             :scroll-direction axis.horizontal
             :padding (edge-insets-symmetric :horizontal screen-padding)
             :child (row
-                :spacing category-spacing
+                :spacing section-spacing
                 :cross-axis-alignment cross-axis-alignment.start
                 :children (
                     (if (exists? cameras)
@@ -181,7 +181,7 @@
     (def (md-site-layout palette props constraints)
         (md-screen-layout
             :body (column
-                :spacing card-spacing
+                :spacing section-spacing
                 :cross-axis-alignment cross-axis-alignment.stretch
                 :children (#
                     (head props)

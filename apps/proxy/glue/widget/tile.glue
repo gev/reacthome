@@ -61,7 +61,7 @@
                 :children (
                     (tile-label props.label)
                     (row
-                        :spacing compact-spacing
+                        :spacing control-spacing
                         :children (
                             (tile-status props.status)
                             (? (exists? props.details)
@@ -73,7 +73,7 @@
         )
         (row
             :main-axis-size main-axis-size.min
-            :spacing compact-spacing
+            :spacing control-spacing
             :children (
                 (tile-leading props.icon)
                 (if (?? props.compact false)

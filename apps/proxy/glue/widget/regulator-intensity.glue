@@ -33,6 +33,7 @@
             (column
                 :children (
                     (regulator-control
+                        :inset props.inset
                         :leading (icon
                             :icon fan.icon
                             :color color-scheme.on-surface

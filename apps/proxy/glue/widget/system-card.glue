@@ -29,13 +29,13 @@
                     :padding (edge-insets-all screen-padding)
                     :child (if compact
                         (row
-                            :spacing card-spacing
+                            :spacing control-spacing
                             :children (# symbol (expanded :child label))
                         )
                         (column
                             :main-axis-size main-axis-size.min
                             :cross-axis-alignment cross-axis-alignment.start
-                            :spacing card-spacing
+                            :spacing control-spacing
                             :children (# symbol label)
                         )
                     )

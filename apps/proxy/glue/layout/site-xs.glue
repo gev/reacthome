@@ -13,7 +13,7 @@
             :body (single-child-scroll-view
                 :padding (edge-insets-symmetric :horizontal screen-padding)
                 :child (column
-                    :spacing card-spacing
+                    :spacing section-spacing
                     :cross-axis-alignment cross-axis-alignment.start
                     :children (
                         (site-header props.site)

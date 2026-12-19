@@ -62,8 +62,7 @@
     (def (combine items)
         (grid
             :alignment wrap-alignment.center
-            :spacing compact-spacing
-            :run-spacing control-spacing
+            :spacing control-spacing
             :children (map bounded-segment items)
         )
     )

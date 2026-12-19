@@ -10,6 +10,7 @@
     )
 
     (import lib.data)
+    (import lib.layout)
     (import lib.ring)
     (import lib.action)
 
@@ -87,7 +88,7 @@
             :child (padding
                 :padding (edge-insets-only :left 8 :top 4 :bottom 4 :right 32)
                 :child (row
-                    :spacing 16
+                    :spacing control-spacing
                     :children(
                         (icon
                             :icon props.icon

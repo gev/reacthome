@@ -22,7 +22,7 @@
 
     (def (section devices arrange site)
         (column
-            :spacing site-header-spacing
+            :spacing item-spacing
             :cross-axis-alignment cross-axis-alignment.start
             :children (
                 (single-child-scroll-view
@@ -38,7 +38,7 @@
         (single-child-scroll-view
             :padding (edge-insets-symmetric :horizontal screen-padding)
             :child (column
-                :spacing site-spacing
+                :spacing section-spacing
                 :cross-axis-alignment cross-axis-alignment.stretch
                 :children sections
             )

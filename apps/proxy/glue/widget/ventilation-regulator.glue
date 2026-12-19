@@ -6,7 +6,6 @@
     )
 
     (import lib.action)
-    (import lib.layout)
     (import lib.parameter)
 
     (import widget.regulator-modal)
@@ -16,24 +15,26 @@
 
     (def ventilation-regulator-color colors.light-green)
 
-    (def (setpoint regulator)
+    (def (setpoint regulator diameter)
         (setpoint-slider
-            :diameter detail-dial-diameter
+            :diameter diameter
             :value regulator.setpoint
             :param CO2
             :action (set-co2-setpoint regulator.id)
         )
     )
 
-    (def (toggle regulator)
+    (def (toggle regulator inset)
         (regulator-toggle
+            :inset inset
             :value regulator.ventilation
             :on-changed (toggle-ventilation regulator.id)
         )
     )
 
-    (def (intensity regulator)
+    (def (intensity regulator inset)
         (regulator-intensity
+            :inset inset
             :value regulator.ventilation_intensity
             :min 0
             :max (length regulator.onVentilationIntensity)
@@ -44,10 +45,12 @@
     (def (ventilation-regulator-system regulator)
         (
             :dial (setpoint regulator)
-            :controls (column
-                :children (
-                    (toggle regulator)
-                    (intensity regulator)
+            :controls (\ (inset)
+                (column
+                    :children (
+                        (toggle regulator inset)
+                        (intensity regulator inset)
+                    )
                 )
             )
         )

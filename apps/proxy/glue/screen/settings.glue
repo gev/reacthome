@@ -1,6 +1,7 @@
 (module  screen.settings
     (export settings-screen)
 
+    (import lib.layout)
     (import lib.i18n)
     (import lib.navigation)
 
@@ -13,7 +14,7 @@
         (screen
             :app-bar (app-bar :back? true)
             :body (column
-                :spacing 32
+                :spacing section-spacing
                 :cross-axis-alignment cross-axis-alignment.start
                 :children (
                     (sized-box :height 80)

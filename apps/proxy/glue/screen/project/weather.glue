@@ -1,6 +1,7 @@
 (module  screen.project.weather
     (export project-weather-screen)
 
+    (import lib.layout)
     (import i18n.weather)
     (import i18n.parameter)
     
@@ -94,7 +95,7 @@
         (def title-style (title-style props))
         (def subtitle-style (subtitle-style props))
         (column
-            :spacing 32
+            :spacing section-spacing
             :main-axis-alignment main-axis-alignment.center
             :children (
                 (if (exists? location)

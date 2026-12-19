@@ -1,6 +1,7 @@
 (module widget.selected-button
     (export selected-button)
 
+    (import lib.layout)
     (def (selected-style props)
         (button-style
             :elevation 1
@@ -27,7 +28,7 @@
             :style (style props)
             :child (if (exists? props.label)
                 (row
-                    :spacing 8
+                    :spacing control-spacing
                     :main-axis-size main-axis-size.min
                     :cross-axis-alignment cross-axis-alignment.center
                     :children (

@@ -20,6 +20,7 @@
         )
         (def (tile value)
             (regulator-control
+                :inset props.inset
                 :leading (icon
                     :icon power.icon
                     :color color-scheme.on-surface

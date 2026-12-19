@@ -10,12 +10,12 @@
     (def (regulator-device-groups regulators grid-params devices)
         (#
             (column
-                :spacing category-spacing
+                :spacing section-spacing
                 :cross-axis-alignment cross-axis-alignment.start
                 :children (
                     (if (exists? regulators)
                         (column
-                            :spacing card-spacing
+                            :spacing item-spacing
                             :cross-axis-alignment cross-axis-alignment.start
                             :children regulators
                         )

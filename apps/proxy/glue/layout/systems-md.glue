@@ -9,7 +9,6 @@
 
     (def (system-grid systems)
         (grid
-            :spacing card-spacing
             :fit-items? true
             :min-width 240
             :max-width 360
@@ -25,7 +24,6 @@
 
     (def (md-devices children)
         (grid
-            :spacing card-spacing
             :children children
         )
     )
@@ -35,9 +33,9 @@
             :padding (edge-insets-symmetric :horizontal screen-padding)
             :child (grid
                 :fit-items? true
+                :spacing section-spacing
                 :min-width 368
                 :max-width 560
-                :spacing site-spacing
                 :children sections
             )
         )
@@ -46,7 +44,7 @@
     (def (md-system-layout header body)
         (md-screen-layout
             :body (column
-                :spacing card-spacing
+                :spacing section-spacing
                 :cross-axis-alignment cross-axis-alignment.stretch
                 :children (#
                     header

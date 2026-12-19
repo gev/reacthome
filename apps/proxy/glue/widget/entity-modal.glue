@@ -33,7 +33,7 @@
             :color (?? props.background-color
                 current-theme.color-scheme.surface-container)
             :child (column
-                :spacing card-spacing
+                :spacing item-spacing
                 :main-axis-size main-axis-size.min
                 :children (
                     (title props.title)

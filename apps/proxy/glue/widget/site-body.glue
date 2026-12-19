@@ -5,7 +5,6 @@
     (import lib.layout)
 
     (import widget.grid)
-    (import widget.site-breadcrumbs)
     (import widget.site-card)
     (import widget.scene-card)
     (import widget.light-regulator-active-card)
@@ -15,21 +14,18 @@
     (import widget.humidity-regulator-active-card)
     (import widget.ventilation-regulator-active-card)
     (import widget.fan-regulator-card)
-    (import widget.heater-regulator-card)
+    (import widget.heater-regulator-active-card)
 
-    (def (scroll-row props)
+    (def (scroll-row children)
         (single-child-scroll-view
             :scroll-direction axis.horizontal
-            :child (row props)
+            :child (row :spacing item-spacing :children children)
         )
     )
 
-    (def (select-in container go items)
+    (def (select-row go items)
         (if (exists? items)
-            (container
-                :spacing card-spacing
-                :children (select-collection go items)
-            )
+            (scroll-row (select-collection go items))
         )
     )
 
@@ -40,22 +36,24 @@
     )
 
     (def (media-row width widget items constraints)
-        (select-in scroll-row (widget (fit-card-width width constraints)) items)
+        (select-row (widget (fit-card-width width constraints)) items)
     )
 
     (def (site-body palette props)
         (def regulators
-            (filter exists? (#
-                (select-in row (temperature-regulator-active-card props) props.thermostat)
-                (select-in row (humidity-regulator-active-card props) props.hygrostat)
-                (select-in row (ventilation-regulator-active-card props) props.co2_stat)
-            ))
+            (concat
+                (select-collection (temperature-regulator-active-card props) props.thermostat)
+                (concat
+                    (select-collection (humidity-regulator-active-card props) props.hygrostat)
+                    (select-collection (ventilation-regulator-active-card props) props.co2_stat)
+                )
+            )
         )
         (column
-            :spacing category-spacing
+            :spacing section-spacing
             :cross-axis-alignment cross-axis-alignment.start
             :children (
-                (select-in scroll-row scene-card props.scene)
+                (select-row scene-card props.scene)
                 (if (exists? props.camera)
                     (layout (media-row camera-preview-width (camera-card palette) props.camera))
                 )
@@ -63,10 +61,10 @@
                     (concat props.light_220 props.light_LED)
                 )
                 (if (not (empty? regulators))
-                    (scroll-row :spacing category-spacing :children regulators)
+                    (scroll-row regulators)
                 )
-                (select-grid device-card-grid (fan-regulator-card palette) props.fan)
-                (select-grid device-card-grid (heater-regulator-card palette)
+                (select-grid device-card-grid fan-regulator-active-card props.fan)
+                (select-grid device-card-grid heater-regulator-active-card
                     (concat props.valve_heating props.warm_floor)
                 )
                 (select-grid wide-card-grid curtain-regulator-active-card props.curtains)

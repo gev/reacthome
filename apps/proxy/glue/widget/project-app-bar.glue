@@ -1,6 +1,7 @@
 (module widget.project-app-bar
     (export project-app-bar)
 
+    (import lib.layout)
     (import i18n.dict)
     (import i18n.system)
     (import i18n.weather)
@@ -19,7 +20,7 @@
                 :padding (edge-insets-all 4)
                 :child (row
                     :main-axis-size main-axis-size.min
-                    :spacing 4
+                    :spacing control-spacing
                     :children (
                         (selected-button
                             :icon (symbol 'weather.mix)
