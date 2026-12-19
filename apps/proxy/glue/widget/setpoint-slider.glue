@@ -1,5 +1,5 @@
 (module widget.setpoint-slider
-    (export setpoint-slider)
+    (export setpoint-slider climate-dial)
 
     (import lib.conversion)
     (import lib.layout)
@@ -8,6 +8,22 @@
     (import widget.modal)
     (import widget.regulator-theme)
     (import widget.site-breadcrumbs)
+
+    (def (build-dial props constraints)
+        (def width (if (exists? props.side)
+            (max 0 (/ (- constraints.width props.spacing) 2))
+            constraints.width
+        ))
+        (def diameter (min props.diameter (min width constraints.height)))
+        (circular-slider (merge props (
+            :thickness (dial-thickness diameter)
+            :focused-thickness (dial-focused-thickness diameter)
+        )))
+    )
+
+    (def (climate-dial props)
+        (layout (build-dial props))
+    )
 
     (def (slider on-changed props value)
         (def param props.param)
@@ -43,7 +59,7 @@
             )
         )
         (def dial
-            (circular-slider
+            (climate-dial
                 :value value
                 :min param.min
                 :max param.max
@@ -51,8 +67,6 @@
                 :start-angle props.start-angle
                 :end-angle props.end-angle
                 :trim-empty-space (|| modal-dial? props.trim-empty-space)
-                :thickness dial-thickness
-                :focused-thickness 32
                 :active-color color-scheme.on-surface
                 :inactive-color color-scheme.dimmed
                 :on-changed on-changed

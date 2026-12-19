@@ -2,6 +2,7 @@
     (export regulator-tile)
 
     (import lib.conversion)
+    (import widget.setpoint-slider)
     (import widget.regulator-title)
 
     (def dial-diameter 128)
@@ -10,15 +11,13 @@
         (stack
             :alignment alignment.center
             :children (
-                (circular-slider
+                (climate-dial
                     :min (?? props.min 0)
                     :max (?? props.max 100)
                     :value props.value
                     :active-color (props.color.with :a 0.5)
                     :inactive-color (props.color.with :a 0.25)
                     :diameter dial-diameter
-                    :thickness 4
-                    :focused-thickness 4
                 )
                 (column
                     :children(

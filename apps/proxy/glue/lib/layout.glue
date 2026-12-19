@@ -6,7 +6,8 @@
         camera-preview-width site-card-width media-aspect-ratio
         inline-slider-thickness
         vertical-slider-length vertical-slider-thickness vertical-slider-focused-thickness
-        detail-control-width detail-dial-diameter modal-dial-diameter dial-thickness modal-max-width
+        detail-control-width detail-dial-diameter modal-dial-diameter modal-max-width
+        dial-thickness dial-focused-thickness
         screen-padding section-spacing item-spacing control-spacing
         card-margin card-padding
     )
@@ -44,7 +45,8 @@
     (def detail-control-width 400)
     (def detail-dial-diameter 240)
     (def modal-dial-diameter 320)
-    (def dial-thickness 20)
+    (def (dial-thickness diameter) (/ diameter 12))
+    (def (dial-focused-thickness diameter) (* diameter (/ 32 240)))
     (def modal-max-width 600)
 
     (def (fit-card-width width constraints)

@@ -8,6 +8,7 @@
     (import widget.setpoint-slider)
 
     (def (regulator-active-card props)
+        (def dial-inset (+ card-padding item-spacing))
         (sized-box
             :width climate-card-width
             :child (regulator-card
@@ -18,12 +19,16 @@
                 :child (column
                     :cross-axis-alignment cross-axis-alignment.stretch
                     :children (
-                        (setpoint-slider
-                            :show-unit true
-                            :trim-empty-space true
-                            :value props.regulator.setpoint
-                            :param props.param
-                            :action props.action
+                        (padding
+                            :padding (edge-insets-all item-spacing)
+                            :child (setpoint-slider
+                                :diameter (- climate-card-width (* 2 dial-inset))
+                                :show-unit true
+                                :trim-empty-space true
+                                :value props.regulator.setpoint
+                                :param props.param
+                                :action props.action
+                            )
                         )
                         (regulator-title
                             :single-line true
