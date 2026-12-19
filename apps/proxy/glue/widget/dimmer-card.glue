@@ -1,7 +1,6 @@
 (module widget.dimmer-card
     (export dimmer-card dimmer-active-card)
 
-    (import lib.layout)
     (import lib.action)
     (import lib.conversion)
     (import lib.data)
@@ -10,33 +9,6 @@
     (import lib.parameter)
 
     (import widget.card)
-
-    (def (level-slider value on-changed)
-        (def radius 8)
-        (def off (! value))
-        (container
-            :foreground-decoration (box-decoration
-                :border-radius (border-radius-circular radius)
-                :border (if off
-                    (border-all
-                        :width 1
-                        :color (current-theme.color-scheme.on-surface.with :a 0.15)
-                    )
-                )
-            )
-            :child (horizontal-slider
-                :value value
-                :min 0
-                :max 100
-                :thickness inline-slider-thickness
-                :focused-thickness inline-slider-focused-thickness
-                :border-radius radius
-                :active-color current-theme.color-scheme.primary
-                :inactive-color (if off colors.transparent)
-                :on-changed on-changed
-            )
-        )
-    )
 
     (def (regulator icon-symbol props on-changed value)
         (def action (? value turn-off turn-on))
@@ -47,7 +19,12 @@
             :label (title props)
             :status (if value (round-to-resolution value brightness.resolution))
             :on-pressed (action props.id)
-            :slider (level-slider value on-changed)
+            :slider (card-slider
+                :value value
+                :min 0
+                :max 100
+                :on-changed on-changed
+            )
         )
     )
 

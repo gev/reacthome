@@ -46,9 +46,13 @@
         )
     )
 
-    (def (setpoint regulator diameter)
+    (def speed-thumb-radius 10)
+
+    (def (setpoint regulator side diameter)
         (setpoint-slider
             :diameter diameter
+            :side side
+            :side-bottom-inset (- slider-track-inset speed-thumb-radius)
             :value regulator.setpoint
             :param temperature
             :action (set-temperature-setpoint regulator.id)
@@ -75,7 +79,8 @@
 
     (def (temperature-regulator-details mode regulator mode-selector)
         (
-            :dial (setpoint regulator)
+            :dial (setpoint regulator _)
+            :dial-with-controls (setpoint regulator)
             :controls (\ (inset)
                 (column
                     :cross-axis-alignment cross-axis-alignment.stretch
@@ -110,7 +115,6 @@
                         :site site
                         :regulator regulator
                         :param temperature
-                        :stretch-controls true
                         :gradient (regulator-gradient start-color)
                         :body (temperature-regulator-details mode regulator
                             (select-mode regulator mode on-changed)

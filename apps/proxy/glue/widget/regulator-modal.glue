@@ -15,20 +15,6 @@
     (import widget.site-breadcrumbs)
 
     (def slider-track-inset 24)
-    (def slider-thumb-radius 10)
-    (def cos-45 0.70710678)
-
-    (def (match-dial-height controls constraints)
-        (def diameter (min constraints.width modal-dial-diameter))
-        (def radius (/ (- diameter dial-thickness) 2))
-        (def arc-bottom-gap (* radius (- 1 cos-45)))
-        (def thumb-bottom-gap (- slider-track-inset slider-thumb-radius))
-        (def arc-height (- diameter arc-bottom-gap))
-        (container
-            :constraints (box-constraints :min-height (+ arc-height thumb-bottom-gap))
-            :child controls
-        )
-    )
 
     (def (header props color-scheme)
         (def value (@ props.site props.param.property))
@@ -91,15 +77,14 @@
                         (header props color-scheme)
                         (padding
                             :padding (edge-insets-only :left inset)
-                            :child (regulator-detail-controls
-                                (props.body.dial modal-dial-diameter)
-                                (if (&& horizontal? props.stretch-controls)
-                                    (layout (match-dial-height controls))
+                            :child (if (&& horizontal? props.body.dial-with-controls)
+                                (props.body.dial-with-controls controls modal-dial-diameter)
+                                (regulator-detail-controls
+                                    (props.body.dial modal-dial-diameter)
                                     controls
+                                    horizontal?
+                                    section-spacing
                                 )
-                                horizontal?
-                                section-spacing
-                                (if props.stretch-controls cross-axis-alignment.start cross-axis-alignment.center)
                             )
                         )
                     )

@@ -3,6 +3,7 @@
         active-card
         inactive-card
         toggle-card
+        card-slider
         toggle-tile
         unbound-card
     )
@@ -77,6 +78,33 @@
                 :text (?? props.status (select-locale (? props.value i18n-on i18n-off)))
                 :color (foreground.with :a 0.75)
                 :font-weight (? props.value font-weight.w700 font-weight.w400)
+            )
+        )
+    )
+
+    (def (card-slider props)
+        (def radius 8)
+        (def off (<= props.value props.min))
+        (container
+            :height inline-slider-thickness
+            :foreground-decoration (box-decoration
+                :border-radius (border-radius-circular radius)
+                :border (if off
+                    (border-all
+                        :width 1
+                        :color (current-theme.color-scheme.on-surface.with :a 0.15)
+                    )
+                )
+            )
+            :child (horizontal-slider
+                :value props.value
+                :min props.min
+                :max props.max
+                :thickness inline-slider-thickness
+                :border-radius radius
+                :active-color current-theme.color-scheme.on-surface
+                :inactive-color (if off colors.transparent)
+                :on-changed props.on-changed
             )
         )
     )

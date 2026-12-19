@@ -30,7 +30,7 @@
         (entity-tile
             :icon (
                 :symbol multiroom.icon
-                :color current-theme.color-scheme.primary
+                :color current-theme.color-scheme.on-surface
                 :fill (? props.volume 1 0)
             )
             :label (:text props.label)
@@ -52,14 +52,10 @@
                         :label (@ titles index)
                         :status volume
                     )
-                    (horizontal-slider
+                    (card-slider
                         :value volume
                         :min 0
                         :max 100
-                        :thickness inline-slider-thickness
-                        :focused-thickness inline-slider-focused-thickness
-                        :border-radius 8
-                        :active-color current-theme.color-scheme.primary
                         :on-changed on-changed
                     )
                 )

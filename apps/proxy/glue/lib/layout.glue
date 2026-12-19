@@ -4,7 +4,7 @@
         device-card-width device-card-grid
         wide-card-width wide-card-grid climate-card-width
         camera-preview-width site-card-width media-aspect-ratio
-        inline-slider-thickness inline-slider-focused-thickness
+        inline-slider-thickness
         vertical-slider-length vertical-slider-thickness vertical-slider-focused-thickness
         detail-control-width detail-dial-diameter modal-dial-diameter dial-thickness modal-max-width
         screen-padding section-spacing item-spacing control-spacing
@@ -38,7 +38,6 @@
     (def media-aspect-ratio (/ 16 9))
 
     (def inline-slider-thickness 24)
-    (def inline-slider-focused-thickness 48)
     (def vertical-slider-length 200)
     (def vertical-slider-thickness 60)
     (def vertical-slider-focused-thickness 90)

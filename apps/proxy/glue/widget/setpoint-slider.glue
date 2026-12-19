@@ -19,42 +19,54 @@
             )
         )
         (def color-scheme (regulator-color-scheme current-theme))
-        (stack
-            :alignment alignment.center
-            :children (
-                (circular-slider
-                    :value value
-                    :min param.min
-                    :max param.max
-                    :diameter props.diameter
-                    :trim-empty-space (|| modal-dial? props.trim-empty-space)
-                    :thickness dial-thickness
-                    :focused-thickness 32
-                    :active-color color-scheme.on-surface
-                    :inactive-color color-scheme.dimmed
-                    :on-changed on-changed
-                )
-                (column
-                    :main-axis-size main-axis-size.min
-                    :children (
-                        (text
-                            :text (round-to-resolution value param.resolution)
-                            :style (text-style
-                                :font-size value-font-size
-                                :color color-scheme.on-surface
-                            )
+        (def label
+            (column
+                :main-axis-size main-axis-size.min
+                :children (
+                    (text
+                        :text (round-to-resolution value param.resolution)
+                        :style (text-style
+                            :font-size value-font-size
+                            :color color-scheme.on-surface
                         )
-                        (if (|| modal-dial? props.show-unit)
-                            (text
-                                :text param.unit
-                                :style (text-style
-                                    :font-size 22
-                                    :color color-scheme.on-surface
-                                )
+                    )
+                    (if (|| modal-dial? props.show-unit)
+                        (text
+                            :text param.unit
+                            :style (text-style
+                                :font-size 22
+                                :color color-scheme.on-surface
                             )
                         )
                     )
                 )
+            )
+        )
+        (def dial
+            (circular-slider
+                :value value
+                :min param.min
+                :max param.max
+                :diameter props.diameter
+                :start-angle props.start-angle
+                :end-angle props.end-angle
+                :trim-empty-space (|| modal-dial? props.trim-empty-space)
+                :thickness dial-thickness
+                :focused-thickness 32
+                :active-color color-scheme.on-surface
+                :inactive-color color-scheme.dimmed
+                :on-changed on-changed
+                :side props.side
+                :spacing control-spacing
+                :side-bottom-inset props.side-bottom-inset
+                :child (if (exists? props.side) label)
+            )
+        )
+        (if (exists? props.side)
+            dial
+            (stack
+                :alignment alignment.center
+                :children (# dial label)
             )
         )
     )

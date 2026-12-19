@@ -3,10 +3,10 @@
 
     (import lib.layout)
 
-    (def (regulator-detail-controls dial controls horizontal? vertical-spacing alignment)
+    (def (regulator-detail-controls dial controls horizontal? vertical-spacing)
         (if horizontal?
             (row
-                :cross-axis-alignment alignment
+                :cross-axis-alignment cross-axis-alignment.center
                 :spacing control-spacing
                 :children (
                     (expanded :child dial)
@@ -23,7 +23,6 @@
             (body.controls 0)
             (&& constraints.has-bounded-width (>= constraints.width detail-control-width))
             control-spacing
-            cross-axis-alignment.center
         )
     )
 
