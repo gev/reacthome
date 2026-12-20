@@ -25,7 +25,6 @@
             )
             :site site
             :regulator regulator
-            :route 'humidity-regulator
             :param humidity
             :action (set-humidity-setpoint regulator.id)
         )

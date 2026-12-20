@@ -5,38 +5,20 @@
     )
 
     (import lib.action)
-    (import lib.conversion)
     (import lib.layout)
-    (import lib.optimistic)
     (import lib.parameter)
+    (import lib.range)
 
     (import widget.regulator-theme)
     (import widget.tile)
 
-    (def (heater-setpoint value)
-        (round-to-resolution (max temperature.min (min temperature.max value)) temperature.resolution)
-    )
-
-    (def (heater-range props)
-        (def lower (heater-setpoint (?? props.min temperature.min)))
-        (def upper (heater-setpoint (?? props.max temperature.max)))
-        (# (min lower upper) (max lower upper))
-    )
-
-    (def (temperature-text value)
-        (number-to-string (round-to-resolution value temperature.resolution))
-    )
-
-    (def (heater-temperature-label value)
-        (if (exists? value)
-            (concat (temperature-text value) (concat " " temperature.unit))
-        )
-    )
+    (def heater-range (parameter-range heater-temperature))
+    (def heater-temperature-label (parameter-label heater-temperature))
 
     (def (heater-range-readings values text-color)
         (def (reading value)
             (tile-status
-                :text (temperature-text value)
+                :text (parameter-text heater-temperature value)
                 :color text-color
                 :font-size current-theme.text-theme.title-large.font-size
             )
@@ -49,8 +31,8 @@
 
     (def (heater-range-slider values enabled? on-changed)
         (horizontal-range-slider
-            :min temperature.min
-            :max temperature.max
+            :min heater-temperature.min
+            :max heater-temperature.max
             :start (head values)
             :end (head (tail values))
             :thickness inline-slider-thickness
@@ -73,15 +55,13 @@
                         :child (fitted-box
                             :fit box-fit.scale-down
                             :child (text
-                                :text (concat (temperature-text (head values))
-                                    (concat " ... " (temperature-text (head (tail values))))
-                                )
+                                :text (parameter-range-label heater-temperature values)
                                 :style (text-style :font-size 56 :color colors.on-surface)
                             )
                         )
                     )
                     (text
-                        :text temperature.unit
+                        :text heater-temperature.unit
                         :style (text-style :font-size 22 :color colors.on-surface)
                     )
                 )
@@ -89,8 +69,8 @@
         )
         (try
             (circular-range-slider
-                :min temperature.min
-                :max temperature.max
+                :min heater-temperature.min
+                :max heater-temperature.max
                 :start (head values)
                 :end (head (tail values))
                 :diameter diameter
@@ -117,16 +97,6 @@
     )
 
     (def (heater-range-state props)
-        (def throttle-update (throttle (duration :milliseconds 200)))
-        (def state (optimistic
-            :value (heater-range props)
-            :on-changed (\ (values)
-                (throttle-update (set-min-max-setpoint props.id (head values) (head (tail values))))
-            )
-        ))
-        (
-            :value state.value
-            :set-value (\ (values) (state.set-value (map heater-setpoint values)))
-        )
+        (parameter-range-state heater-temperature props (set-min-max-setpoint props.id))
     )
 )

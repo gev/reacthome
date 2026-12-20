@@ -15,7 +15,6 @@
             :toggle-value (?? regulator.wet false)
             :site site
             :regulator regulator
-            :route 'humidity-regulator
             :param humidity
         )
     )

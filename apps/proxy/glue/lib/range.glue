@@ -1,0 +1,37 @@
+(module lib.range
+    (export parameter-range parameter-range-label parameter-range-state)
+
+    (import lib.conversion)
+    (import lib.optimistic)
+    (import lib.parameter)
+
+    (def (range-value param value)
+        (round-to-resolution (max param.min (min param.max value)) param.resolution)
+    )
+
+    (def (parameter-range param bounds)
+        (def lower (range-value param (?? bounds.min param.min)))
+        (def upper (range-value param (?? bounds.max param.max)))
+        (# (min lower upper) (max lower upper))
+    )
+
+    (def (parameter-range-label param values)
+        (concat (parameter-text param (head values))
+            (concat " .. " (parameter-text param (head (tail values))))
+        )
+    )
+
+    (def (parameter-range-state param bounds on-changed)
+        (def throttle-update (throttle (duration :milliseconds 200)))
+        (def state (optimistic
+            :value (parameter-range param bounds)
+            :on-changed (\ (values)
+                (throttle-update (on-changed (head values) (head (tail values))))
+            )
+        ))
+        (
+            :value state.value
+            :set-value (\ (values) (state.set-value (map (range-value param) values)))
+        )
+    )
+)

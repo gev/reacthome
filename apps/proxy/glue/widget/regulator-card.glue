@@ -16,12 +16,14 @@
         (active-card (merge style (
             :key props.key
             :tag props.regulator.id
-            :on-pressed (go
-                :target applet-navigator
-                :route props.route
-                :id props.regulator.id
-                :site props.site.id
-                :mode props.regulator.mode
+            :on-pressed (if (exists? props.route)
+                (go
+                    :target applet-navigator
+                    :route props.route
+                    :id props.regulator.id
+                    :site props.site.id
+                    :mode props.regulator.mode
+                )
             )
             :child (if (exists? props.child)
                 props.child

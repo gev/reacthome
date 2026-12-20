@@ -3,12 +3,15 @@
         brightness
         position
         temperature
+        heater-temperature
         humidity
         CO2
+        parameter-text
+        parameter-label
     )
 
     (import i18n.parameter)
-    (import lib.action)
+    (import lib.conversion)
 
     (def brightness (
             :property 'value
@@ -36,6 +39,8 @@
             :unit "°C"
         ))
 
+    (def heater-temperature (merge (:resolution 1) temperature))
+
     (def humidity (
             :property 'humidity
             :label i18n-humidity
@@ -57,5 +62,15 @@
             :resolution 10
             :unit "ppm"
         ))
+
+    (def (parameter-text param value)
+        (number-to-string (round-to-resolution value param.resolution))
+    )
+
+    (def (parameter-label param value)
+        (if (exists? value)
+            (concat (parameter-text param value) (concat " " param.unit))
+        )
+    )
 
 )

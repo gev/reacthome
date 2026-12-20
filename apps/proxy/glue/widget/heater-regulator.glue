@@ -2,10 +2,8 @@
     (export heater-regulator)
 
     (import lib.action)
-    (import lib.conversion)
     (import lib.data)
     (import lib.layout)
-    (import lib.parameter)
 
     (import widget.entity-modal)
     (import widget.heater-range)
@@ -21,14 +19,15 @@
             )
         )
         (def set-power (toggle-on-off props.id))
+        (def sensor-label (heater-temperature-label sensor.temperature))
         (single-child-scroll-view
             :child (entity-modal
                 :site props.site
                 :background-color background-color
-                :title (concat (title props) (concat "  " (concat
-                            (maybe number-to-string (round-to-resolution sensor.temperature temperature.resolution))
-                            (concat " " temperature.unit)
-                        )))
+                :title (if (exists? sensor-label)
+                    (concat (title props) (concat "  " sensor-label))
+                    (title props)
+                )
                 :body (column
                     :main-axis-size main-axis-size.min
                     :spacing item-spacing
