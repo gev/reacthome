@@ -5,7 +5,6 @@
 
     (import lib.action)
     (import lib.data)
-    (import lib.conversion)
     (import lib.parameter)
     (import lib.system)
 
@@ -23,22 +22,21 @@
         (column
             :cross-axis-alignment cross-axis-alignment.stretch
             :spacing control-spacing
-            :children (
+            :children (#
                 (row
                     :spacing control-spacing
-                    :children (
+                    :children (#
                         (expanded :child header)
                         (row
                             :main-axis-size main-axis-size.min
                             :spacing control-spacing
-                            :children (
+                            :children (#
                                 (tile-leading
                                     :symbol temperature.icon
                                     :color current-theme.color-scheme.outline
                                 )
                                 (tile-status
-                                    :text (round-to-resolution
-                                        props.sensor.temperature temperature.resolution)
+                                    :text (heater-temperature-label props.sensor.temperature)
                                     :color current-theme.color-scheme.on-surface
                                 )
                             )

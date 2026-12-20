@@ -5,8 +5,6 @@
         i18n-humidity
         i18n-pressure
         i18n-temperature
-        i18n-minimum
-        i18n-maximum
         i18n-setpoint
         i18n-CO2
         i18n-VOC
@@ -38,9 +36,6 @@
             :en "Temperature"
             :ru "Температура"
         ))
-
-    (def i18n-minimum (:en "Min" :ru "Мин."))
-    (def i18n-maximum (:en "Max" :ru "Макс."))
 
     (def i18n-CO2 (
             :en "CO₂"

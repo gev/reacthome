@@ -1,10 +1,8 @@
 (module widget.heater-range
-    (export heater-range heater-range-readings heater-range-slider heater-range-state)
+    (export heater-range heater-range-readings heater-range-slider heater-range-state heater-temperature-label)
 
-    (import i18n.parameter)
     (import lib.action)
     (import lib.conversion)
-    (import lib.i18n)
     (import lib.layout)
     (import lib.optimistic)
     (import lib.parameter)
@@ -18,31 +16,26 @@
         (# (min lower upper) (max lower upper))
     )
 
-    (def (range-reading label value alignment)
-        (column
-            :cross-axis-alignment alignment
-            :children (
-                (tile-label
-                    :text (select-locale label)
-                    :color current-theme.color-scheme.on-surface-variant
-                )
-                (tile-status
-                    :text (concat (number-to-string (round-to-resolution value temperature.resolution))
-                        (concat " " temperature.unit)
-                    )
-                    :color current-theme.color-scheme.on-surface
-                )
-            )
+    (def (temperature-text value)
+        (number-to-string (round-to-resolution value temperature.resolution))
+    )
+
+    (def (heater-temperature-label value)
+        (if (exists? value)
+            (concat (temperature-text value) (concat " " temperature.unit))
         )
     )
 
     (def (heater-range-readings values)
+        (def (reading value)
+            (tile-status
+                :text (temperature-text value)
+                :color current-theme.color-scheme.on-surface
+            )
+        )
         (row
             :main-axis-alignment main-axis-alignment.space-between
-            :children (
-                (range-reading i18n-minimum (head values) cross-axis-alignment.start)
-                (range-reading i18n-maximum (head (tail values)) cross-axis-alignment.end)
-            )
+            :children (# (reading (head values)) (reading (head (tail values))))
         )
     )
 
