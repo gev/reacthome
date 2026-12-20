@@ -22,7 +22,7 @@
 
     (def (section devices arrange site)
         (column
-            :spacing item-spacing
+            :spacing section-spacing
             :cross-axis-alignment cross-axis-alignment.start
             :children (
                 (single-child-scroll-view

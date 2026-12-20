@@ -33,7 +33,10 @@
                     :children (#
                         caption
                         (padding
-                            :padding (edge-insets-all item-spacing)
+                            :padding (edge-insets-symmetric
+                                :horizontal item-spacing
+                                :vertical (* 2 item-spacing)
+                            )
                             :child (setpoint-slider
                                 :device-on? props.toggle-value
                                 :colors props.colors

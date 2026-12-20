@@ -19,7 +19,10 @@
 
     (def (build body constraints)
         (def horizontal? (&& constraints.has-bounded-width (>= constraints.width detail-control-width)))
-        (def dial (body.dial climate-dial-diameter))
+        (def dial (padding
+            :padding (edge-insets-symmetric :vertical (* 2 item-spacing))
+            :child (body.dial climate-dial-diameter)
+        ))
         (if horizontal?
             (do
                 (def inset 24)
