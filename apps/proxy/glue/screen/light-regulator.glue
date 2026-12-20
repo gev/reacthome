@@ -5,6 +5,6 @@
     (import widget.dimmer-regulator)
 
     (def (light-regulator-screen args)
-        (dimmer-regulator light _ args)
+        (dimmer-regulator light (:power-toggle? true) args)
     )
 )

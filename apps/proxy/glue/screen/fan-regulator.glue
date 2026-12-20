@@ -7,6 +7,6 @@
     (import widget.dimmer-regulator)
 
     (def (fan-regulator-screen args)
-        (dimmer-regulator fan (select-locale i18n-speed) args)
+        (dimmer-regulator fan (:display (select-locale i18n-speed)) args)
     )
 )
