@@ -5,6 +5,6 @@
     (import widget.dimmer-card)
 
     (def (light-regulator-active-card props)
-        (dimmer-active-card light props)
+        (dimmer-active-card light 'light-regulator props)
     )
 )

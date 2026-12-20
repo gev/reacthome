@@ -11,7 +11,11 @@
     (import widget.card)
     (import widget.regulator-theme)
 
-    (def (regulator device props on-changed value)
+    (def (brightness-label value)
+        (concat (number-to-string (round-to-resolution value brightness.resolution)) brightness.unit)
+    )
+
+    (def (regulator device modal-route props on-changed value)
         (def action (? value turn-off turn-on))
         (def accent current-theme.color-scheme.primary)
         (toggle-card
@@ -20,8 +24,11 @@
             :icon device.icon
             :icon-color (if value accent)
             :label (title props)
-            :status (if value (round-to-resolution value brightness.resolution))
+            :status (if value (brightness-label value))
             :on-pressed (action props.id)
+            :on-long-press (if (exists? modal-route)
+                (go :target applet-navigator :route modal-route :id props.id)
+            )
             :slider (card-slider
                 :device-on? (if value true false)
                 :value value
@@ -33,7 +40,7 @@
         )
     )
 
-    (def (dimmable-card device props bind)
+    (def (dimmable-card device modal-route props bind)
         (def set-level (dim props.id))
         (def throttle-200 (throttle (duration :milliseconds 200)))
         (def state
@@ -44,7 +51,7 @@
                 )
             )
         )
-        (listen (regulator device props state.set-value) state.value)
+        (listen (regulator device modal-route props state.set-value) state.value)
     )
 
     (def (compact-card device modal-route props bind)
@@ -60,7 +67,7 @@
             :icon device.icon
             :icon-color (if value accent)
             :label (title props)
-            :status (if (&& bind.dimmable value) value)
+            :status (if (&& bind.dimmable value) (brightness-label value))
             :on-pressed (action props.id)
             :on-long-press (if bind.dimmable
                 (go :target applet-navigator :route modal-route :id props.id)
@@ -68,9 +75,9 @@
         )
     )
 
-    (def (active-card-body device props bind)
+    (def (active-card-body device modal-route props bind)
         (if bind.dimmable
-            (dimmable-card device props bind)
+            (dimmable-card device modal-route props bind)
             (compact-card device _ props bind)
         )
     )
@@ -82,9 +89,9 @@
         )
     )
 
-    (def (dimmer-active-card device props)
+    (def (dimmer-active-card device modal-route props)
         (with-regulator-theme device.seed-color
-            (\ (_) (device-card device (active-card-body device) props))
+            (\ (_) (device-card device (active-card-body device modal-route) props))
         )
     )
 

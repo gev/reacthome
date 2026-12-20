@@ -9,6 +9,6 @@
     )
 
     (def (fan-regulator-active-card props)
-        (dimmer-active-card fan props)
+        (dimmer-active-card fan _ props)
     )
 )

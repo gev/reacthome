@@ -3,6 +3,7 @@
 
     (import lib.data)
     (import lib.mode)
+    (import lib.navigation)
 
     (import widget.card)
     (import widget.heater-range)
@@ -14,6 +15,7 @@
         (heater-card props bind (
             :sensor sensor
             :range values
+            :on-long-press (go :target applet-navigator :route 'heater-regulator :id props.id)
             :slider (card-slider-track enabled?
                 (heater-range-slider values enabled? on-changed)
             )
