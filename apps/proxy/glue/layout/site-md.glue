@@ -97,20 +97,22 @@
         (def temperature-regulator
             (select-collection (temperature-regulator-active-card site) site.thermostat)
         )
+        (def heating
+            (concat temperature-regulator
+                (concat
+                    (select-collection heater-regulator-active-card site.valve_heating)
+                    (select-collection heater-regulator-active-card site.warm_floor)
+                )
+            )
+        )
         (def humidity-regulator
             (select-collection (humidity-regulator-active-card site) site.hygrostat)
         )
-        (def ventilation-regulator
-            (select-collection (ventilation-regulator-active-card site) site.co2_stat)
-        )
-        (def fans
-            (select-collection fan-regulator-active-card site.fan)
-        )
-        (def valve-heating
-            (select-collection heater-regulator-active-card site.valve_heating)
-        )
-        (def warm-floor
-            (select-collection heater-regulator-active-card site.warm_floor)
+        (def ventilation
+            (concat
+                (select-collection (ventilation-regulator-active-card site) site.co2_stat)
+                (select-collection fan-regulator-active-card site.fan)
+            )
         )
         (def sites
             (select-collection (site-card site-card-width) site.site)
@@ -141,9 +143,10 @@
                             :children curtains
                         )
                     )
-                    (if (exists? temperature-regulator)
+                    (if (not (empty? heating))
                         (scrolled-column
-                            :children temperature-regulator
+                            :width regulator-card-width
+                            :children heating
                         )
                     )
                     (if (exists? humidity-regulator)
@@ -151,21 +154,10 @@
                             :children humidity-regulator
                         )
                     )
-                    (if (exists? ventilation-regulator)
-                        (scrolled-column
-                            :children ventilation-regulator
-                        )
-                    )
-                    (if (exists? fans)
+                    (if (not (empty? ventilation))
                         (scrolled-column
                             :width regulator-card-width
-                            :children fans
-                        )
-                    )
-                    (if (|| (exists? valve-heating) (exists? warm-floor))
-                        (scrolled-column
-                            :width regulator-card-width
-                            :children (concat valve-heating warm-floor)
+                            :children ventilation
                         )
                     )
                     (if (exists? sites)
