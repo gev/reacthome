@@ -19,20 +19,25 @@
 
     (def (build body constraints)
         (def horizontal? (&& constraints.has-bounded-width (>= constraints.width detail-control-width)))
-        (def dial (body.dial detail-dial-diameter))
+        (def dial (body.dial climate-dial-diameter))
         (if horizontal?
             (do
                 (def inset 24)
                 (def edge (- section-spacing card-padding))
                 (padding
                     :padding (edge-insets-only :left edge :right (- edge inset))
-                    :child (regulator-detail-controls
-                        (align :alignment alignment.center-left :child dial)
-                        (padding
-                            :padding (edge-insets-only :left (- section-spacing inset))
-                            :child (body.controls inset)
+                    :child (row
+                        :cross-axis-alignment cross-axis-alignment.center
+                        :spacing control-spacing
+                        :children (
+                            (sized-box :width climate-dial-diameter :child dial)
+                            (expanded
+                                :child (padding
+                                    :padding (edge-insets-only :left (- section-spacing inset))
+                                    :child (body.controls inset)
+                                )
+                            )
                         )
-                        true control-spacing
                     )
                 )
             )

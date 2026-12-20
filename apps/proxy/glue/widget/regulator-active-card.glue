@@ -8,7 +8,6 @@
     (import widget.setpoint-slider)
 
     (def (regulator-active-card props)
-        (def dial-inset (+ card-padding item-spacing))
         (def caption
             (regulator-title
                 :colors props.colors
@@ -30,30 +29,20 @@
                 :route props.route
                 :child (column
                     :cross-axis-alignment cross-axis-alignment.stretch
-                    :children (
+                    :children (#
+                        caption
                         (padding
                             :padding (edge-insets-all item-spacing)
                             :child (setpoint-slider
                                 :device-on? props.toggle-value
                                 :colors props.colors
-                                :diameter (- climate-card-width (* 2 dial-inset))
-                                :show-unit true
-                                :trim-empty-space true
+                                :diameter climate-dial-diameter
                                 :value props.regulator.setpoint
                                 :param props.param
                                 :action props.action
                             )
                         )
-                        (if (exists? props.power-switch)
-                            (row
-                                :spacing control-spacing
-                                :children (
-                                    (expanded :child caption)
-                                    props.power-switch
-                                )
-                            )
-                            caption
-                        )
+                        props.power-control
                     )
                 )
             )

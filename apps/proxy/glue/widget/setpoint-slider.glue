@@ -35,12 +35,7 @@
     (def (slider on-changed props value)
         (def param props.param)
         (def modal-dial? (== props.diameter modal-dial-diameter))
-        (def value-font-size
-            (if modal-dial?
-                56
-                (if props.show-unit 48 current-theme.text-theme.headline-large.font-size)
-            )
-        )
+        (def value-font-size (? modal-dial? 56 48))
         (def color-scheme (?? props.colors (regulator-color-scheme current-theme)))
         (def label
             (column
@@ -53,13 +48,11 @@
                             :color color-scheme.on-surface
                         )
                     )
-                    (if (|| modal-dial? props.show-unit)
-                        (text
-                            :text param.unit
-                            :style (text-style
-                                :font-size 22
-                                :color color-scheme.on-surface
-                            )
+                    (text
+                        :text param.unit
+                        :style (text-style
+                            :font-size 22
+                            :color color-scheme.on-surface
                         )
                     )
                 )
@@ -75,7 +68,7 @@
                 :diameter props.diameter
                 :start-angle props.start-angle
                 :end-angle props.end-angle
-                :trim-empty-space (|| modal-dial? props.trim-empty-space)
+                :trim-empty-space true
                 :active-color (?? color-scheme.accent color-scheme.on-surface)
                 :on-changed on-changed
                 :side props.side

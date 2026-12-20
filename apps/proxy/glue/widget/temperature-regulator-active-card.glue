@@ -24,7 +24,7 @@
                     :route 'temperature-regulator
                     :param temperature
                     :single-line-title false
-                    :power-switch (temperature-regulator-toggle regulator mode (:switch-only true :colors colors))
+                    :power-control (temperature-regulator-toggle regulator mode (:compact true :colors colors))
                     :action (set-temperature-setpoint regulator.id)
                 )
             )

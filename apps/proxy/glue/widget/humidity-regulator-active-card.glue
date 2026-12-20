@@ -17,8 +17,8 @@
             :colors colors
             :single-line-title false
             :toggle-value enabled
-            :power-switch (regulator-toggle
-                :switch-only true
+            :power-control (regulator-toggle
+                :compact true
                 :colors colors
                 :value enabled
                 :on-changed (toggle-wet regulator.id)
