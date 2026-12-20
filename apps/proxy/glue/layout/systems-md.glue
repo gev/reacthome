@@ -41,16 +41,10 @@
         )
     )
 
-    (def (md-system-layout header body)
+    (def (md-system-layout body)
         (screen-layout
-            :body (column
-                :spacing section-spacing
-                :cross-axis-alignment cross-axis-alignment.stretch
-                :children (#
-                    header
-                    (expanded :child body)
-                )
-            )
+            :header (sized-box :height 0)
+            :body body
         )
     )
 )

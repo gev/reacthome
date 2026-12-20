@@ -30,18 +30,12 @@
         )
     )
 
-    (def (xs-system-layout header body)
+    (def (xs-system-layout body)
         (screen-layout
+            :header (sized-box :height 0)
             :bottom 128
             :footer (sized-box :height 80)
-            :body (column
-                :spacing section-spacing
-                :cross-axis-alignment cross-axis-alignment.stretch
-                :children (#
-                    header
-                    (expanded :child body)
-                )
-            )
+            :body body
         )
     )
 )

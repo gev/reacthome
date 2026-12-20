@@ -22,6 +22,7 @@
     (import i18n.system)
     (import lib.navigation)
     (import lib.layout)
+    (import lib.mode)
 
     (def (open-system name)
         (go :target systems-navigator :route name)
@@ -61,6 +62,8 @@
     (def temperature-fields ("thermostat" "valve_heating" "warm_floor"))
 
     (def cooling (
+            :seed-color cooling-mode.color
+            :full-width-sections? true
             :open (open-system 'cooling)
             :fields temperature-fields
             :label i18n-cooling
@@ -69,6 +72,8 @@
         ))
 
     (def heating (
+            :seed-color heating-mode.color
+            :full-width-sections? true
             :open (open-system 'heating)
             :fields temperature-fields
             :label i18n-heating
@@ -86,6 +91,7 @@
 
     (def ventilation (
             :seed-color airflow-seed
+            :full-width-sections? true
             :open (open-system 'ventilation)
             :fields ("co2_stat" "fan")
             :label i18n-ventilation
@@ -110,6 +116,7 @@
         ))
 
     (def water (
+            :seed-color (seed-color 93 219 219)
             :open (open-system 'water)
             :fields ("leakage")
             :full-width-sections? true

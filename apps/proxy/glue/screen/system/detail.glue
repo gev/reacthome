@@ -8,27 +8,24 @@
     (import widget.systems-aggregate)
 
     (def (regulator-device-groups md? regulators devices)
-        (def grid-params (if md? regulator-card-grid device-card-grid))
-        (def (regulator-cell card)
-            (sized-box :width regulator-card-width :child card)
-        )
-        (#
-            (column
-                :spacing section-spacing
-                :cross-axis-alignment cross-axis-alignment.start
-                :children (
-                    (if (exists? regulators)
-                        (column
-                            :spacing item-spacing
-                            :cross-axis-alignment cross-axis-alignment.start
-                            :children (if md? (map regulator-cell regulators) regulators)
+        (if md?
+            (# (card-grid regulator-card-grid (concat regulators devices)))
+            (# (column
+                    :spacing section-spacing
+                    :cross-axis-alignment cross-axis-alignment.start
+                    :children (
+                        (if (exists? regulators)
+                            (column
+                                :spacing item-spacing
+                                :cross-axis-alignment cross-axis-alignment.start
+                                :children regulators
+                            )
+                        )
+                        (if (exists? devices)
+                            (card-grid device-card-grid devices)
                         )
                     )
-                    (if (exists? devices)
-                        (card-grid grid-params devices)
-                    )
-                )
-            )
+                ))
         )
     )
 

@@ -34,20 +34,37 @@
         )
     )
 
-    (def (section-list sections)
+    (def (section-list title sections)
         (single-child-scroll-view
             :padding (edge-insets-symmetric :horizontal screen-padding)
             :child (column
                 :spacing section-spacing
                 :cross-axis-alignment cross-axis-alignment.stretch
-                :children sections
+                :children (concat (# title) sections)
+            )
+        )
+    )
+
+    (def (section-grid title sections)
+        (single-child-scroll-view
+            :padding (edge-insets-symmetric :horizontal screen-padding)
+            :child (column
+                :spacing section-spacing
+                :cross-axis-alignment cross-axis-alignment.stretch
+                :children (# title (grid
+                    :fit-items? true
+                    :spacing section-spacing
+                    :min-width 368
+                    :max-width 560
+                    :children sections
+                ))
             )
         )
     )
 
     (def (sections layout arrange md? props)
         (if (empty? props.sites)
-            (center :child (text :text (select-locale i18n-no-systems)))
+            (layout (# (center :child (text :text (select-locale i18n-no-systems)))))
             (do
                 (def grid-params
                     (if md? (?? props.system.md-grid props.system.grid) props.system.grid)
@@ -67,8 +84,7 @@
     (def (xs-layout props constraints)
         (import layout.systems-xs)
         (xs-system-layout
-            (header props.system)
-            (sections section-list xs-devices false props)
+            (sections (section-list (header props.system)) xs-devices false props)
         )
     )
 
@@ -76,12 +92,11 @@
         (import layout.systems-md)
         (def arrange-sites
             (if props.system.full-width-sections?
-                section-list
-                md-sections
+                (section-list (header props.system))
+                (section-grid (header props.system))
             )
         )
         (md-system-layout
-            (header props.system)
             (sections arrange-sites md-devices true props)
         )
     )

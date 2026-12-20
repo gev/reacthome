@@ -3,8 +3,9 @@
 
     (import lib.layout)
     (import lib.i18n)
+    (import widget.regulator-theme)
 
-    (def (system-card compact system)
+    (def (card-content compact system)
         (def symbol (icon
                 :icon system.icon
                 :size (? compact 24 32)
@@ -26,7 +27,7 @@
             :child (ink-well
                 :on-tap system.open
                 :child (padding
-                    :padding (edge-insets-all screen-padding)
+                    :padding (edge-insets-all card-padding)
                     :child (if compact
                         (row
                             :spacing control-spacing
@@ -41,6 +42,13 @@
                     )
                 )
             )
+        )
+    )
+
+    (def (system-card compact system)
+        (if (exists? system.seed-color)
+            (with-regulator-theme system.seed-color (\ (_) (card-content compact system)))
+            (card-content compact system)
         )
     )
 )
