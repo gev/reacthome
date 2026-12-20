@@ -71,8 +71,8 @@
             :heating (concat
                 (select-collection (temperature-regulator-active-card site) site.thermostat)
                 (concat
-                    (select-collection heater-regulator-active-card site.valve_heating)
                     (select-collection heater-regulator-active-card site.warm_floor)
+                    (select-collection heater-regulator-active-card site.valve_heating)
                 )
             )
             :humidity (select-collection (humidity-regulator-active-card site) site.hygrostat)

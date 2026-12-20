@@ -12,8 +12,8 @@
         )
         (def heaters
             (concat
-                (select-collection heater-regulator-active-card site.valve_heating)
                 (select-collection heater-regulator-active-card site.warm_floor)
+                (select-collection heater-regulator-active-card site.valve_heating)
             )
         )
         (regulator-device-groups md? regulators heaters)

@@ -101,8 +101,8 @@
         (def heating
             (concat temperature-regulator
                 (concat
-                    (select-collection heater-regulator-active-card site.valve_heating)
                     (select-collection heater-regulator-active-card site.warm_floor)
+                    (select-collection heater-regulator-active-card site.valve_heating)
                 )
             )
         )
