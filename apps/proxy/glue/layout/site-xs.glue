@@ -1,13 +1,109 @@
 (module layout.site-xs
     (export xs-site-layout)
 
+    (import lib.data)
     (import lib.layout)
-    (import layout.screen-xs)
-    (import widget.site-header)
-    (import widget.site-body)
-    
+    (import lib.navigation)
+
+    (import layout.screen)
+
+    (import widget.site-breadcrumbs)
+    (import widget.grid)
+    (import widget.site-card)
+    (import widget.scene-card)
+    (import widget.light-regulator-active-card)
+    (import widget.curtain-regulator-active-card)
+    (import widget.camera-card)
+    (import widget.temperature-regulator-active-card)
+    (import widget.humidity-regulator-active-card)
+    (import widget.ventilation-regulator-active-card)
+    (import widget.fan-regulator-card)
+    (import widget.heater-regulator-active-card)
+
+    (def (site-title props)
+        (text
+            :text (title props)
+            :style current-theme.text-theme.headline-large
+        )
+    )
+
+    (def (head props)
+        (column
+            :spacing item-spacing
+            :main-axis-size main-axis-size.max
+            :main-axis-alignment main-axis-alignment.end
+            :cross-axis-alignment cross-axis-alignment.start
+            :children (
+                (site-title props)
+                (site-breadcrumbs
+                    :site props.parent
+                    :action go-site
+                )
+            )
+        )
+    )
+
+    (def (scroll-row children)
+        (single-child-scroll-view
+            :scroll-direction axis.horizontal
+            :child (row :spacing item-spacing :children children)
+        )
+    )
+
+    (def (select-row go items)
+        (if (exists? items)
+            (scroll-row (select-collection go items))
+        )
+    )
+
+    (def (select-grid params go items)
+        (if (exists? items)
+            (card-grid params (select-collection go items))
+        )
+    )
+
+    (def (media-row width widget items constraints)
+        (select-row (widget (fit-card-width width constraints)) items)
+    )
+
+    (def (body palette props)
+        (def regulators
+            (concat
+                (select-collection (temperature-regulator-active-card props) props.thermostat)
+                (concat
+                    (select-collection (humidity-regulator-active-card props) props.hygrostat)
+                    (select-collection (ventilation-regulator-active-card props) props.co2_stat)
+                )
+            )
+        )
+        (column
+            :spacing section-spacing
+            :cross-axis-alignment cross-axis-alignment.start
+            :children (
+                (select-row scene-card props.scene)
+                (if (exists? props.camera)
+                    (layout (media-row camera-preview-width (camera-card palette) props.camera))
+                )
+                (select-grid device-card-grid light-regulator-active-card
+                    (concat props.light_220 props.light_LED)
+                )
+                (if (not (empty? regulators))
+                    (scroll-row regulators)
+                )
+                (select-grid device-card-grid fan-regulator-active-card props.fan)
+                (select-grid device-card-grid heater-regulator-active-card
+                    (concat props.valve_heating props.warm_floor)
+                )
+                (select-grid wide-card-grid curtain-regulator-active-card props.curtains)
+                (if (exists? props.site)
+                    (layout (media-row site-card-width site-card props.site))
+                )
+            )
+        )
+    )
+
     (def (xs-site-layout palette props constraints)
-        (xs-screen-layout
+        (screen-layout
             :bottom 128
             :footer (sized-box :height 80)
             :body (single-child-scroll-view
@@ -16,8 +112,8 @@
                     :spacing section-spacing
                     :cross-axis-alignment cross-axis-alignment.start
                     :children (
-                        (site-header props.site)
-                        (site-body palette props.site)
+                        (head props.site)
+                        (body palette props.site)
                     )
                 )
             )

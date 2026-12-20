@@ -1,5 +1,5 @@
-(module layout.screen-md
-    (export md-screen-layout)
+(module layout.screen
+    (export screen-layout)
 
     (import widget.app-bar)
     (import widget.background)
@@ -66,7 +66,7 @@
         )
     )
 
-    (def (md-screen-layout props)
+    (def (screen-layout props)
         (screen
             :app-bar (app-bar :back? true)
             :background (background _)

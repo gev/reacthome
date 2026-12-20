@@ -2,7 +2,7 @@
     (export xs-systems-layout xs-system-layout xs-devices)
 
     (import lib.layout)
-    (import layout.screen-xs)
+    (import layout.screen)
     (import widget.systems)
     (import widget.system-card)
 
@@ -23,7 +23,7 @@
     )
 
     (def (xs-systems-layout props constraints)
-        (xs-screen-layout
+        (screen-layout
             :bottom 128
             :footer (sized-box :height 80)
             :body (systems-overview props system-list)
@@ -31,7 +31,7 @@
     )
 
     (def (xs-system-layout header body)
-        (xs-screen-layout
+        (screen-layout
             :bottom 128
             :footer (sized-box :height 80)
             :body (column

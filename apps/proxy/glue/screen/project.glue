@@ -26,6 +26,7 @@
         )
         (def body (indexed-stack
                 :index current-screen
+                :active-child-heroes-only true
                 :children (
                     (project-weather-screen props)
                     (project-home-screen props)

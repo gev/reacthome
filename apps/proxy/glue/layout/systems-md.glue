@@ -2,7 +2,7 @@
     (export md-systems-layout md-system-layout md-sections md-devices)
 
     (import lib.layout)
-    (import layout.screen-md)
+    (import layout.screen)
     (import widget.systems)
     (import widget.system-card)
     (import widget.grid)
@@ -17,7 +17,7 @@
     )
 
     (def (md-systems-layout props constraints)
-        (md-screen-layout
+        (screen-layout
             :body (systems-overview props system-grid)
         )
     )
@@ -42,7 +42,7 @@
     )
 
     (def (md-system-layout header body)
-        (md-screen-layout
+        (screen-layout
             :body (column
                 :spacing section-spacing
                 :cross-axis-alignment cross-axis-alignment.stretch

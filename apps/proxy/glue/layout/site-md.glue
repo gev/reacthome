@@ -6,7 +6,7 @@
     (import lib.layout)
     (import lib.navigation)
 
-    (import layout.screen-md)
+    (import layout.screen)
 
     (import widget.site-breadcrumbs)
     (import widget.site-card)
@@ -179,7 +179,7 @@
     )
     
     (def (md-site-layout palette props constraints)
-        (md-screen-layout
+        (screen-layout
             :body (column
                 :spacing section-spacing
                 :cross-axis-alignment cross-axis-alignment.stretch
