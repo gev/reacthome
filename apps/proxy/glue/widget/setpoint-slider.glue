@@ -15,10 +15,17 @@
             constraints.width
         ))
         (def diameter (min props.diameter (min width constraints.height)))
-        (circular-slider (merge props (
+        (def outlined? (&& (== props.device-on? false) (not props.solid-surface?)))
+        (circular-slider (merge (
+            :active-color (slider-state-color props.active-color props.device-on?)
             :thickness (dial-thickness diameter)
             :focused-thickness (dial-focused-thickness diameter)
-        )))
+            :inactive-color (slider-track-color current-theme props.device-on?)
+            :show-minimum-marker true
+            :outline-color (if outlined?
+                (current-theme.color-scheme.on-surface.with :a 0.15)
+            )
+        ) props))
     )
 
     (def (climate-dial props)
@@ -60,6 +67,8 @@
         )
         (def dial
             (climate-dial
+                :device-on? props.device-on?
+                :solid-surface? modal-dial?
                 :value value
                 :min param.min
                 :max param.max
@@ -68,7 +77,6 @@
                 :end-angle props.end-angle
                 :trim-empty-space (|| modal-dial? props.trim-empty-space)
                 :active-color (?? color-scheme.accent color-scheme.on-surface)
-                :inactive-color color-scheme.dimmed
                 :on-changed on-changed
                 :side props.side
                 :spacing control-spacing

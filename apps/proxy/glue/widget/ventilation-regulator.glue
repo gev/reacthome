@@ -16,6 +16,7 @@
 
     (def (setpoint regulator colors diameter)
         (setpoint-slider
+            :device-on? (?? regulator.ventilation false)
             :colors colors
             :diameter diameter
             :value regulator.setpoint
@@ -35,6 +36,7 @@
 
     (def (intensity regulator colors inset)
         (regulator-intensity
+            :device-on? (?? regulator.ventilation false)
             :colors colors
             :inset inset
             :value regulator.ventilation_intensity

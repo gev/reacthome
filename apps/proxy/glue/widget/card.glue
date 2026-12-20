@@ -14,6 +14,7 @@
     (import lib.data)
     (import lib.i18n)
     (import widget.tile)
+    (import widget.regulator-theme)
 
     (def (adopt child)
         (padding
@@ -85,13 +86,14 @@
 
     (def (card-slider props)
         (def radius 8)
-        (def off (<= props.value props.min))
+        (def adjustable? (exists? props.on-changed))
+        (def outlined? (== props.device-on? false))
         (container
             :height inline-slider-thickness
-            :foreground-decoration (box-decoration
-                :border-radius (border-radius-circular radius)
-                :border (if off
-                    (border-all
+            :foreground-decoration (if outlined?
+                (box-decoration
+                    :border-radius (border-radius-circular radius)
+                    :border (border-all
                         :width 1
                         :color (current-theme.color-scheme.on-surface.with :a 0.15)
                     )
@@ -103,8 +105,15 @@
                 :max props.max
                 :thickness inline-slider-thickness
                 :border-radius radius
-                :active-color (?? props.active-color current-theme.color-scheme.on-surface)
-                :inactive-color (if off colors.transparent)
+                :active-color (if adjustable?
+                    (slider-state-color
+                        (?? props.active-color current-theme.color-scheme.on-surface)
+                        props.device-on?
+                    )
+                    colors.transparent
+                )
+                :inactive-color (slider-track-color current-theme props.device-on?)
+                :show-minimum-marker adjustable?
                 :on-changed props.on-changed
             )
         )

@@ -19,6 +19,7 @@
             :sensor sensor
             :setpoint setpoint
             :slider (card-slider
+                :device-on? (heater-enabled? props bind)
                 :active-color current-theme.color-scheme.primary
                 :value setpoint
                 :min 10

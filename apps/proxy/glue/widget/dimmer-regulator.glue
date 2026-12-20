@@ -12,6 +12,7 @@
     (import widget.regulator-theme)
 
     (def (regulator-modal display props on-changed value)
+        (def device-on? (if value true false))
         (def background-color
             (if value
                 current-theme.color-scheme.surface-bright
@@ -33,7 +34,9 @@
                 :height vertical-slider-length
                 :focused-thickness vertical-slider-focused-thickness
                 :border-radius 30
-                :active-color current-theme.color-scheme.primary
+                :active-color (slider-state-color current-theme.color-scheme.primary device-on?)
+                :inactive-color (slider-track-color current-theme device-on?)
+                :show-minimum-marker true
                 :on-changed on-changed
             )
         )

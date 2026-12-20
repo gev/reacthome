@@ -15,6 +15,7 @@
 
     (def (setpoint regulator colors diameter)
         (setpoint-slider
+            :device-on? (?? regulator.wet false)
             :colors colors
             :diameter diameter
             :value regulator.setpoint

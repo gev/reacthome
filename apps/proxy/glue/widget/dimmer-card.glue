@@ -23,6 +23,7 @@
             :status (if value (round-to-resolution value brightness.resolution))
             :on-pressed (action props.id)
             :slider (card-slider
+                :device-on? (if value true false)
                 :value value
                 :active-color accent
                 :min 0

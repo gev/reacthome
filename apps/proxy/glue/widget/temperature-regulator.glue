@@ -56,8 +56,9 @@
 
     (def speed-thumb-radius 10)
 
-    (def (setpoint regulator colors side diameter)
+    (def (setpoint regulator colors enabled? side diameter)
         (setpoint-slider
+            :device-on? enabled?
             :colors colors
             :diameter diameter
             :side side
@@ -98,6 +99,7 @@
                 (def options (length (@ regulator mode.on-intensity)))
                 (if (> options 1)
                     (regulator-intensity
+                        :device-on? (temperature-regulator-enabled? regulator mode)
                         :colors colors
                         :inset inset
                         :value (@ regulator mode.intensity)
@@ -111,9 +113,10 @@
     )
 
     (def (temperature-regulator-details mode regulator colors mode-selector)
+        (def enabled? (temperature-regulator-enabled? regulator mode))
         (
-            :dial (setpoint regulator colors _)
-            :dial-with-controls (setpoint regulator colors)
+            :dial (setpoint regulator colors enabled? _)
+            :dial-with-controls (setpoint regulator colors enabled?)
             :controls (\ (inset)
                 (column
                     :cross-axis-alignment cross-axis-alignment.stretch

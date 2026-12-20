@@ -27,6 +27,7 @@
                 props.child
                 (regulator-tile
                     :colors props.colors
+                    :device-on? props.toggle-value
                     :icon-color (if props.toggle-value props.colors.accent)
                     :param props.param
                     :value (@ props.site props.param.property)

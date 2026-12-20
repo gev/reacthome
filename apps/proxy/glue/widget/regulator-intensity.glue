@@ -23,6 +23,10 @@
 
     (def (regulator-intensity props)
         (def color-scheme (?? props.colors (regulator-color-scheme current-theme)))
+        (def accent (slider-state-color
+            (?? color-scheme.accent color-scheme.on-surface)
+            props.device-on?
+        ))
         (def state
             (optimistic
                 :value props.value
@@ -58,9 +62,9 @@
                         :divisions (- props.max 1)
                         :value value
                         :on-changed state.set-value
-                        :thumb-color (?? color-scheme.accent color-scheme.on-surface)
-                        :active-color (?? color-scheme.accent color-scheme.on-surface)
-                        :inactive-color color-scheme.dimmed
+                        :thumb-color accent
+                        :active-color accent
+                        :inactive-color (slider-track-color current-theme props.device-on?)
 
                     )
                 )

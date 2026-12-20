@@ -1,5 +1,5 @@
 (module widget.heater-tile
-    (export heater-icon heater-card)
+    (export heater-icon heater-card heater-enabled?)
 
     (import lib.layout)
 
@@ -44,8 +44,12 @@
         )
     )
 
+    (def (heater-enabled? props bind)
+        (if props.inverse (! bind.value) (if bind.value true false))
+    )
+
     (def (heater-card props bind controls)
-        (def value (? props.inverse (! bind.value) bind.value))
+        (def value (heater-enabled? props bind))
         (def action (? bind.value turn-off turn-on))
         (def header (toggle-tile
             :value value

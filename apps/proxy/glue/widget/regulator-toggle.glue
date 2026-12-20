@@ -26,7 +26,10 @@
                 :active-thumb-color (?? color-scheme.on-accent color-scheme.on-surface)
                 :inactive-thumb-color color-scheme.on-surface
                 :active-track-color (?? color-scheme.accent color-scheme.variant)
-                :inactive-track-color color-scheme.dimmed
+                :inactive-track-color (if props.switch-only
+                    (color-scheme.on-surface.with :a 0.16)
+                    color-scheme.dimmed
+                )
                 :focus-color color-scheme.variant
                 :track-outline-color colors.transparent
             )

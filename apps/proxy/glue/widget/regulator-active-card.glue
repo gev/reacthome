@@ -34,6 +34,7 @@
                         (padding
                             :padding (edge-insets-all item-spacing)
                             :child (setpoint-slider
+                                :device-on? props.toggle-value
                                 :colors props.colors
                                 :diameter (- climate-card-width (* 2 dial-inset))
                                 :show-unit true

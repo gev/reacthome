@@ -1,5 +1,5 @@
 (module widget.regulator-theme
-    (export regulator-color-scheme device-regulator-colors with-regulator-theme)
+    (export regulator-color-scheme device-regulator-colors with-regulator-theme slider-track-color slider-state-color)
 
     (def (with-regulator-theme seed build)
         (with-seed-color
@@ -7,6 +7,17 @@
             :dynamic-scheme-variant dynamic-scheme-variant.content
             :child (build _)
         )
+    )
+
+    (def (slider-state-color color device-on?)
+        (if (== device-on? false)
+            (color.with :a (* color.alpha 0.25))
+            color
+        )
+    )
+
+    (def (slider-track-color theme device-on?)
+        (slider-state-color theme.color-scheme.outline-variant device-on?)
     )
 
     (def (regulator-color-scheme theme)
