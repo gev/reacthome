@@ -12,7 +12,7 @@
         card-margin card-padding
     )
 
-    (def screen-padding 0)
+    (def screen-padding 8)
     (def section-spacing 32)
     (def item-spacing 8)
     (def control-spacing 4)
