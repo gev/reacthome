@@ -106,14 +106,14 @@
                 )
             )
         )
-        (def humidity-regulator
-            (select-collection (humidity-regulator-active-card site) site.hygrostat)
-        )
         (def ventilation
             (concat
                 (select-collection (ventilation-regulator-active-card site) site.co2_stat)
                 (select-collection fan-regulator-active-card site.fan)
             )
+        )
+        (def humidity-regulator
+            (select-collection (humidity-regulator-active-card site) site.hygrostat)
         )
         (def sites
             (select-collection (site-card site-card-width) site.site)
@@ -150,15 +150,15 @@
                             :children heating
                         )
                     )
-                    (if (exists? humidity-regulator)
-                        (scrolled-column
-                            :children humidity-regulator
-                        )
-                    )
                     (if (not (empty? ventilation))
                         (scrolled-column
                             :width regulator-card-width
                             :children ventilation
+                        )
+                    )
+                    (if (exists? humidity-regulator)
+                        (scrolled-column
+                            :children humidity-regulator
                         )
                     )
                     (if (exists? sites)
