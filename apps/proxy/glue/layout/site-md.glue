@@ -82,6 +82,9 @@
     )
 
     (def (body palette site)
+        (def cameras
+            (select-collection (camera-card palette camera-preview-width) site.camera)
+        )
         (def light-220
             (select-collection light-regulator-active-card site.light_220)
         )
@@ -90,9 +93,6 @@
         )
         (def curtains
             (select-collection curtain-regulator-active-card site.curtains)
-        )
-        (def cameras
-            (select-collection (camera-card palette camera-preview-width) site.camera)
         )
         (def temperature-regulator
             (select-collection (temperature-regulator-active-card site) site.thermostat)
@@ -135,15 +135,15 @@
                             :children (concat light-220 light-led)
                         )
                     )
+                    (if (exists? curtains)
+                        (scrolled-column
+                            :width regulator-card-width
+                            :children curtains
+                        )
+                    )
                     (if (exists? temperature-regulator)
                         (scrolled-column
                             :children temperature-regulator
-                        )
-                    )
-                    (if (|| (exists? valve-heating) (exists? warm-floor))
-                        (scrolled-column
-                            :width regulator-card-width
-                            :children (concat valve-heating warm-floor)
                         )
                     )
                     (if (exists? humidity-regulator)
@@ -162,10 +162,10 @@
                             :children fans
                         )
                     )
-                    (if (exists? curtains)
+                    (if (|| (exists? valve-heating) (exists? warm-floor))
                         (scrolled-column
                             :width regulator-card-width
-                            :children curtains
+                            :children (concat valve-heating warm-floor)
                         )
                     )
                     (if (exists? sites)

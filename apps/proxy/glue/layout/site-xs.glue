@@ -87,6 +87,7 @@
                 (select-grid device-card-grid light-regulator-active-card
                     (concat site.light_220 site.light_LED)
                 )
+                (select-grid wide-card-grid curtain-regulator-active-card site.curtains)
                 (if (not (empty? regulators))
                     (scroll-row regulators)
                 )
@@ -94,7 +95,6 @@
                 (select-grid device-card-grid heater-regulator-active-card
                     (concat site.valve_heating site.warm_floor)
                 )
-                (select-grid wide-card-grid curtain-regulator-active-card site.curtains)
                 (if (exists? site.site)
                     (layout (media-row site-card-width site-card site.site))
                 )
