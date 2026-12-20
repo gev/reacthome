@@ -1,6 +1,7 @@
 (module widget.heater-regulator
     (export heater-regulator)
 
+    (import lib.action)
     (import lib.conversion)
     (import lib.data)
     (import lib.layout)
@@ -9,6 +10,8 @@
     (import widget.entity-modal)
     (import widget.heater-range)
     (import widget.heater-tile)
+    (import widget.regulator-theme)
+    (import widget.regulator-toggle)
 
     (def (regulator-modal props on? on-changed values sensor)
         (def background-color
@@ -17,18 +20,29 @@
                 current-theme.color-scheme.surface-dim
             )
         )
-        (entity-modal
-            :site props.site
-            :background-color background-color
-            :title (concat (title props) (concat "  " (concat
-                        (maybe number-to-string (round-to-resolution sensor.temperature temperature.resolution))
-                        (concat " " temperature.unit)
-                    )))
-            :body (column
-                :spacing control-spacing
-                :children (
-                    (heater-range-readings values current-theme.color-scheme.on-surface)
-                    (heater-range-slider values on? on-changed)
+        (def set-power (toggle-on-off props.id))
+        (single-child-scroll-view
+            :child (entity-modal
+                :site props.site
+                :background-color background-color
+                :title (concat (title props) (concat "  " (concat
+                            (maybe number-to-string (round-to-resolution sensor.temperature temperature.resolution))
+                            (concat " " temperature.unit)
+                        )))
+                :body (column
+                    :main-axis-size main-axis-size.min
+                    :spacing item-spacing
+                    :children (#
+                        (heater-circular-range-slider values on? on-changed)
+                        (regulator-toggle
+                            :inset item-spacing
+                            :colors (device-regulator-colors current-theme 'primary)
+                            :value on?
+                            :on-changed (\ (enabled?)
+                                (set-power (if props.inverse (! enabled?) enabled?))
+                            )
+                        )
+                    )
                 )
             )
         )

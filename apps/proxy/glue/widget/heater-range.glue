@@ -1,5 +1,8 @@
 (module widget.heater-range
-    (export heater-range heater-range-readings heater-range-slider heater-range-state heater-temperature-label)
+    (export
+        heater-range heater-range-readings heater-range-slider heater-circular-range-slider
+        heater-range-state heater-temperature-label
+    )
 
     (import lib.action)
     (import lib.conversion)
@@ -10,9 +13,13 @@
     (import widget.regulator-theme)
     (import widget.tile)
 
+    (def (heater-setpoint value)
+        (round-to-resolution (max temperature.min (min temperature.max value)) temperature.resolution)
+    )
+
     (def (heater-range props)
-        (def lower (max temperature.min (min temperature.max (?? props.min temperature.min))))
-        (def upper (max temperature.min (min temperature.max (?? props.max temperature.max))))
+        (def lower (heater-setpoint (?? props.min temperature.min)))
+        (def upper (heater-setpoint (?? props.max temperature.max)))
         (# (min lower upper) (max lower upper))
     )
 
@@ -54,13 +61,72 @@
         )
     )
 
+    (def (build-circular-range values enabled? on-changed constraints)
+        (def diameter (min modal-dial-diameter constraints.width))
+        (def colors current-theme.color-scheme)
+        (def label
+            (column
+                :main-axis-size main-axis-size.min
+                :children (
+                    (sized-box
+                        :width (* diameter 0.65)
+                        :child (fitted-box
+                            :fit box-fit.scale-down
+                            :child (text
+                                :text (concat (temperature-text (head values))
+                                    (concat " ... " (temperature-text (head (tail values))))
+                                )
+                                :style (text-style :font-size 56 :color colors.on-surface)
+                            )
+                        )
+                    )
+                    (text
+                        :text temperature.unit
+                        :style (text-style :font-size 22 :color colors.on-surface)
+                    )
+                )
+            )
+        )
+        (try
+            (circular-range-slider
+                :min temperature.min
+                :max temperature.max
+                :start (head values)
+                :end (head (tail values))
+                :diameter diameter
+                :trim-empty-space true
+                :thickness (dial-thickness diameter)
+                :focused-thickness (dial-focused-thickness diameter)
+                :active-color (slider-state-color colors.primary enabled?)
+                :inactive-color (slider-track-color current-theme enabled?)
+                :on-changed on-changed
+                :child label
+            )
+            (catch unbound-variable (\ (name)
+                (column
+                    :main-axis-size main-axis-size.min
+                    :spacing control-spacing
+                    :children (# label (heater-range-slider values enabled? on-changed))
+                )
+            ))
+        )
+    )
+
+    (def (heater-circular-range-slider values enabled? on-changed)
+        (layout (build-circular-range values enabled? on-changed))
+    )
+
     (def (heater-range-state props)
         (def throttle-update (throttle (duration :milliseconds 200)))
-        (optimistic
+        (def state (optimistic
             :value (heater-range props)
             :on-changed (\ (values)
                 (throttle-update (set-min-max-setpoint props.id (head values) (head (tail values))))
             )
+        ))
+        (
+            :value state.value
+            :set-value (\ (values) (state.set-value (map heater-setpoint values)))
         )
     )
 )

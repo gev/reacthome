@@ -10,8 +10,9 @@
 
     (import widget.entity-modal)
     (import widget.regulator-theme)
+    (import widget.regulator-toggle)
 
-    (def (regulator-modal display props on-changed value)
+    (def (regulator-modal options props on-changed value)
         (def device-on? (if value true false))
         (def background-color
             (if value
@@ -19,14 +20,8 @@
                 current-theme.color-scheme.surface-dim
             )
         )
-        (entity-modal
-            :site props.site
-            :background-color background-color
-            :title (title props)
-            :display display
-            :value (round-to-resolution value brightness.resolution)
-            :unit brightness.unit
-            :body (vertical-slider
+        (def slider
+            (vertical-slider
                 :value value
                 :min 0
                 :max 100
@@ -40,9 +35,36 @@
                 :on-changed on-changed
             )
         )
+        (def modal
+            (entity-modal
+                :site props.site
+                :background-color background-color
+                :title (title props)
+                :display options.display
+                :value (round-to-resolution value brightness.resolution)
+                :unit brightness.unit
+                :body (if options.power-toggle?
+                    (column
+                        :main-axis-size main-axis-size.min
+                        :spacing item-spacing
+                        :children (#
+                            slider
+                            (regulator-toggle
+                                :inset item-spacing
+                                :colors (device-regulator-colors current-theme 'primary)
+                                :value device-on?
+                                :on-changed (toggle-on-off props.id)
+                            )
+                        )
+                    )
+                    slider
+                )
+            )
+        )
+        (if options.power-toggle? (single-child-scroll-view :child modal) modal)
     )
 
-    (def (bound-regulator display props bind)
+    (def (bound-regulator options props bind)
         (def throttle-200 (throttle (duration :milliseconds 200)))
         (def set-level (dim props.id))
         (def state
@@ -53,14 +75,14 @@
                 )
             )
         )
-        (listen (regulator-modal display props state.set-value) state.value)
+        (listen (regulator-modal options props state.set-value) state.value)
     )
 
-    (def (regulator display props)
-        (select (bound-regulator display props) props.bind)
+    (def (regulator options props)
+        (select (bound-regulator options props) props.bind)
     )
 
-    (def (dimmer-regulator device display args)
-        (with-regulator-theme device.seed-color (\ (_) (select (regulator display) args.id)))
+    (def (dimmer-regulator device options args)
+        (with-regulator-theme device.seed-color (\ (_) (select (regulator options) args.id)))
     )
 )
