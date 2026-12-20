@@ -44,9 +44,9 @@
         )
     )
 
-    (def (head props)
+    (def (head site)
         (def scenes
-            (select-collection scene-card props.site.scene)
+            (select-collection scene-card site.scene)
         )
         (single-child-scroll-view
             :scroll-direction axis.horizontal
@@ -60,11 +60,11 @@
                         :children (
                             (container
                                 :constraints (box-constraints :max-width 320)
-                                :child (site-title props.site)
+                                :child (site-title site)
                             )
                             (site-breadcrumbs
                                 :color current-theme.color-scheme.on-tertiary-container
-                                :site props.site.parent
+                                :site site.parent
                                 :action go-site
                             )
                         )
@@ -81,39 +81,39 @@
         )
     )
 
-    (def (body palette props)
+    (def (body palette site)
         (def light-220
-            (select-collection light-regulator-active-card props.site.light_220)
+            (select-collection light-regulator-active-card site.light_220)
         )
         (def light-led
-            (select-collection light-regulator-active-card props.site.light_LED)
+            (select-collection light-regulator-active-card site.light_LED)
         )
         (def curtains
-            (select-collection curtain-regulator-active-card props.site.curtains)
+            (select-collection curtain-regulator-active-card site.curtains)
         )
         (def cameras
-            (select-collection (camera-card palette camera-preview-width) props.site.camera)
+            (select-collection (camera-card palette camera-preview-width) site.camera)
         )
         (def temperature-regulator
-            (select-collection (temperature-regulator-active-card props.site) props.site.thermostat)
+            (select-collection (temperature-regulator-active-card site) site.thermostat)
         )
         (def humidity-regulator
-            (select-collection (humidity-regulator-active-card props.site) props.site.hygrostat)
+            (select-collection (humidity-regulator-active-card site) site.hygrostat)
         )
         (def ventilation-regulator
-            (select-collection (ventilation-regulator-active-card props.site) props.site.co2_stat)
+            (select-collection (ventilation-regulator-active-card site) site.co2_stat)
         )
         (def fans
-            (select-collection fan-regulator-active-card props.site.fan)
+            (select-collection fan-regulator-active-card site.fan)
         )
         (def valve-heating
-            (select-collection heater-regulator-active-card props.site.valve_heating)
+            (select-collection heater-regulator-active-card site.valve_heating)
         )
         (def warm-floor
-            (select-collection heater-regulator-active-card props.site.warm_floor)
+            (select-collection heater-regulator-active-card site.warm_floor)
         )
         (def sites
-            (select-collection (site-card site-card-width) props.site.site)
+            (select-collection (site-card site-card-width) site.site)
         )
 
         (single-child-scroll-view
@@ -184,8 +184,8 @@
                 :spacing section-spacing
                 :cross-axis-alignment cross-axis-alignment.stretch
                 :children (#
-                    (head props)
-                    (expanded :child (body palette props))
+                    (head props.site)
+                    (expanded :child (body palette props.site))
                 )
             )
         )
