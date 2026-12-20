@@ -40,7 +40,11 @@
             :child (column
                 :spacing section-spacing
                 :cross-axis-alignment cross-axis-alignment.stretch
-                :children (concat (# title) sections)
+                :children (# title (column
+                    :spacing (* 2 section-spacing)
+                    :cross-axis-alignment cross-axis-alignment.stretch
+                    :children sections
+                ))
             )
         )
     )
@@ -53,7 +57,7 @@
                 :cross-axis-alignment cross-axis-alignment.stretch
                 :children (# title (grid
                     :fit-items? true
-                    :spacing section-spacing
+                    :spacing (* 2 section-spacing)
                     :min-width 368
                     :max-width 560
                     :children sections
