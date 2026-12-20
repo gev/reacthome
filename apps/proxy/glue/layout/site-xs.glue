@@ -104,10 +104,13 @@
 
     (def (xs-site-layout palette props constraints)
         (screen-layout
-            :bottom 128
+            :header (sized-box :height 0)
             :footer (sized-box :height 80)
             :body (single-child-scroll-view
-                :padding (edge-insets-symmetric :horizontal screen-padding)
+                :padding (edge-insets-only
+                    :left screen-padding :right screen-padding
+                    :bottom 128
+                )
                 :child (column
                     :spacing section-spacing
                     :cross-axis-alignment cross-axis-alignment.start

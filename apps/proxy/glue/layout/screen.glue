@@ -5,23 +5,29 @@
     (import widget.background)
     (import widget.screen)
 
+    (def (body-top props)
+        (? props.top (+ props.top 80) 80)
+    )
+
     (def (header props)
-        (def color current-theme.color-scheme.tertiary-container)
-        (def begin (color.with :a 0.9))
-        (def end (color.with :a 0))
-        (positioned
-            :left 0 :right 0 :top 0
-            :child (container
-                :padding (edge-insets-only :top 80)
-                :decoration (box-decoration
-                    :gradient (linear-gradient
-                        :begin alignment.top-center
-                        :end alignment.bottom-center
-                        :colors (# begin end)
-                        :stops (0 1)
+        (if (exists? props.header)
+            (do
+                (def color current-theme.color-scheme.tertiary-container)
+                (positioned
+                    :left 0 :right 0 :top 0
+                    :child (container
+                        :padding (edge-insets-only :top 80 :bottom 16)
+                        :decoration (box-decoration
+                            :gradient (linear-gradient
+                                :begin alignment.top-center
+                                :end alignment.bottom-center
+                                :colors (# (color.with :a 0.9) (color.with :a 0))
+                                :stops (0 1)
+                            )
+                        )
+                        :child props.header
                     )
                 )
-                :child props.header
             )
         )
     )
@@ -30,8 +36,6 @@
         (if (exists? props.footer)
             (do
                 (def color current-theme.color-scheme.primary-container)
-                (def begin (color.with :a 0))
-                (def end (color.with :a 0.9))
                 (positioned
                     :left 0 :right 0 :bottom 0
                     :child (container
@@ -40,7 +44,7 @@
                             :gradient (linear-gradient
                                 :begin alignment.top-center
                                 :end alignment.bottom-center
-                                :colors (# begin end)
+                                :colors (# (color.with :a 0) (color.with :a 0.9))
                                 :stops (0 1)
                             )
                         )
@@ -57,7 +61,7 @@
                 :left 0 :right 0 :top 0 :bottom 0
                 :child   (padding
                     :padding (edge-insets-only
-                        :top (? props.top (+ props.top 80) 80)
+                        :top (body-top props)
                         :bottom props.bottom
                     )
                     :child props.body

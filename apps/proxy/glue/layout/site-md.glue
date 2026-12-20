@@ -22,6 +22,7 @@
 
     (def (scrolled-column props)
         (single-child-scroll-view
+            :padding (edge-insets-only :top (* 2 item-spacing) :bottom section-spacing)
             :child (container
                 :width props.width
                 :child (column
@@ -172,14 +173,9 @@
     
     (def (md-site-layout palette props constraints)
         (screen-layout
-            :body (column
-                :spacing section-spacing
-                :cross-axis-alignment cross-axis-alignment.stretch
-                :children (#
-                    (head props.site)
-                    (expanded :child (body palette props.site))
-                )
-            )
+            :top 48
+            :header (head props.site)
+            :body (body palette props.site)
         )
     )
 )
