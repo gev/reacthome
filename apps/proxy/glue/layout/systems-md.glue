@@ -1,5 +1,5 @@
 (module layout.systems-md
-    (export md-systems-layout md-system-layout md-sections md-devices)
+    (export md-systems-layout md-system-layout md-devices)
 
     (import lib.layout)
     (import layout.screen)
@@ -25,19 +25,6 @@
     (def (md-devices children)
         (grid
             :children children
-        )
-    )
-
-    (def (md-sections sections)
-        (single-child-scroll-view
-            :padding (edge-insets-symmetric :horizontal screen-padding)
-            :child (grid
-                :fit-items? true
-                :spacing section-spacing
-                :min-width 368
-                :max-width 560
-                :children sections
-            )
         )
     )
 

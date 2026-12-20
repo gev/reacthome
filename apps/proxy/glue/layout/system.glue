@@ -49,28 +49,6 @@
         )
     )
 
-    (def (site-grid sections constraints)
-        (grid
-            :fit-items? true
-            :spacing (* 2 section-spacing)
-            :min-width (+ (* 2 regulator-card-width) item-spacing)
-            :preferred-width (max (+ (* 2 regulator-card-width) item-spacing)
-                (/ (- constraints.width (* 2 section-spacing)) 2))
-            :children sections
-        )
-    )
-
-    (def (section-grid title sections)
-        (single-child-scroll-view
-            :padding (edge-insets-symmetric :horizontal screen-padding)
-            :child (column
-                :spacing section-spacing
-                :cross-axis-alignment cross-axis-alignment.stretch
-                :children (# title (layout (site-grid sections)))
-            )
-        )
-    )
-
     (def (sections layout arrange md? props)
         (if (empty? props.sites)
             (layout (# (center :child (text :text (select-locale i18n-no-systems)))))
@@ -99,9 +77,8 @@
 
     (def (md-layout props constraints)
         (import layout.systems-md)
-        (def arrange-sites (section-grid (header props.system)))
         (md-system-layout
-            (sections arrange-sites md-devices true props)
+            (sections (section-list (header props.system)) md-devices true props)
         )
     )
 

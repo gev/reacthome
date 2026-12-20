@@ -40,7 +40,6 @@
             :fields ("light_220" "light_LED")
             :grid device-card-grid
             :md-grid regulator-card-grid
-            :full-width-sections? true
             :label i18n-light
             :icon (symbol 'lightbulb.2)
         ))
@@ -63,9 +62,8 @@
 
     (def cooling (
             :seed-color cooling-mode.color
-            :full-width-sections? true
             :open (open-system 'cooling)
-            :fields temperature-fields
+            :fields ("thermostat")
             :label i18n-cooling
             :icon (symbol 'snowflake)
             
@@ -73,7 +71,6 @@
 
     (def heating (
             :seed-color heating-mode.color
-            :full-width-sections? true
             :open (open-system 'heating)
             :fields temperature-fields
             :label i18n-heating
@@ -91,7 +88,6 @@
 
     (def ventilation (
             :seed-color airflow-seed
-            :full-width-sections? true
             :open (open-system 'ventilation)
             :fields ("co2_stat" "fan")
             :label i18n-ventilation
@@ -101,7 +97,6 @@
     (def cameras (
             :open (open-system 'cameras)
             :fields ("camera")
-            :full-width-sections? true
             :label i18n-cameras
             :icon (symbol 'videocam)
         ))
@@ -110,7 +105,6 @@
             :seed-color (seed-color 242 165 203)
             :open (open-system 'multiroom)
             :fields ("multiroom")
-            :full-width-sections? true
             :label i18n-multiroom
             :icon (symbol 'music_note_2)
         ))
@@ -119,7 +113,6 @@
             :seed-color (seed-color 93 219 219)
             :open (open-system 'water)
             :fields ("leakage")
-            :full-width-sections? true
             :label i18n-water
             :icon (symbol 'water_drop)
         ))
