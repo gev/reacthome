@@ -13,6 +13,8 @@
     (import widget.entity-tile)
     (import widget.curtain-controls)
 
+    (import widget.regulator-theme)
+
     (def (bound-curtain-regulator-card props)
         (inactive-card
             :key props.id
@@ -42,10 +44,14 @@
         )
     )
 
-    (def (curtain-regulator-active-card props)
+    (def (card-content props)
         (if (exists? props.bind)
             (bound-curtain-regulator-card props)
             (unbound-curtain-regulator-card props)
         )
+    )
+
+    (def (curtain-regulator-active-card props)
+        (with-regulator-theme curtains.seed-color (\ (_) (card-content props)))
     )
 )

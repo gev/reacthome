@@ -2,21 +2,25 @@
     (export humidity-regulator-card)
 
     (import lib.parameter)
+    (import lib.system)
 
     (import widget.regulator-card)
-    (import widget.humidity-regulator)
+    (import widget.regulator-theme)
+
+    (def (card-content site regulator)
+        (def colors (device-regulator-colors current-theme humidity.color))
+        (regulator-card
+            :key regulator.id
+            :colors colors
+            :toggle-value (?? regulator.wet false)
+            :site site
+            :regulator regulator
+            :route 'humidity-regulator
+            :param humidity
+        )
+    )
 
     (def (humidity-regulator-card site regulator)
-        (with-seed-color
-            :key regulator.id
-            :seed-color humidity-regulator-color
-            :dynamic-scheme-variant dynamic-scheme-variant.content
-            :child (regulator-card
-                :site site
-                :regulator regulator
-                :route 'humidity-regulator
-                :param humidity
-            )
-        )
+        (with-regulator-theme wetting.seed-color (\ (_) (card-content site regulator)))
     )
 )

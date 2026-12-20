@@ -1,9 +1,10 @@
 (module screen.light-regulator
     (export light-regulator-screen)
 
+    (import lib.system)
     (import widget.dimmer-regulator)
 
     (def (light-regulator-screen args)
-        (dimmer-regulator _ args)
+        (dimmer-regulator light _ args)
     )
 )

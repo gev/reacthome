@@ -18,6 +18,8 @@
     (import widget.grid)
     (import widget.iconic)
 
+    (import widget.regulator-theme)
+
     (def elevation-unbound 0)
     (def elevation-off 1)
     (def elevation-on 2)
@@ -30,7 +32,7 @@
         (entity-tile
             :icon (
                 :symbol multiroom.icon
-                :color current-theme.color-scheme.on-surface
+                :color (? props.volume current-theme.color-scheme.primary current-theme.color-scheme.on-surface)
                 :fill (? props.volume 1 0)
             )
             :label (:text props.label)
@@ -51,9 +53,11 @@
                     (multiroom-title
                         :label (@ titles index)
                         :status volume
+                        :volume volume
                     )
                     (card-slider
                         :value volume
+                        :active-color current-theme.color-scheme.primary
                         :min 0
                         :max 100
                         :on-changed on-changed
@@ -125,7 +129,7 @@
         )
     )
 
-    (def (multiroom-regulator-card props)
+    (def (card-content props)
         (if (exists? props.bind)
             (do
                 (def zone (remote-persistent-state props.bind))
@@ -134,5 +138,9 @@
             )
             (card-grid device-card-grid (# (unbound-multiroom-regulator-card props)))
         )
+    )
+
+    (def (multiroom-regulator-card props)
+        (with-regulator-theme multiroom.seed-color (\ (_) (card-content props)))
     )
 )

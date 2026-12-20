@@ -1,25 +1,24 @@
 (module widget.site-theme
-    (export site-theme)
+    (export site-theme with-site-palette)
 
-    (def (apply-palette site palette props constraints)
-        (with-seed-color
-            :seed-color palette.seed-color
-            :dynamic-scheme-variant palette.dynamic-scheme-variant
-            :child (site palette props constraints)
+    (def (with-site-palette build site)
+        (if (exists? site.palette.vibrant)
+            (do
+                (def palette (
+                    :seed-color site.palette.vibrant
+                    :dynamic-scheme-variant dynamic-scheme-variant.expressive
+                ))
+                (with-seed-color
+                    :seed-color palette.seed-color
+                    :dynamic-scheme-variant palette.dynamic-scheme-variant
+                    :child (build palette)
+                )
+            )
+            (build _)
         )
     )
 
-    (def (site-theme site props constraints)
-        (if (exists? props.site.palette.vibrant)
-            (do
-                (def palette (
-                        :seed-color props.site.palette.vibrant
-                        :dynamic-scheme-variant dynamic-scheme-variant.expressive
-                    )
-                )
-                (apply-palette site palette props constraints)
-            )
-            (site _ props constraints)
-        )
+    (def (site-theme build props constraints)
+        (with-site-palette (\ (palette) (build palette props constraints)) props.site)
     )
 )

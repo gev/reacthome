@@ -9,18 +9,22 @@
     (import lib.parameter)
 
     (import widget.card)
+    (import widget.regulator-theme)
 
-    (def (regulator icon-symbol props on-changed value)
+    (def (regulator device props on-changed value)
         (def action (? value turn-off turn-on))
+        (def accent current-theme.color-scheme.primary)
         (toggle-card
             :id props.id
             :value value
-            :icon icon-symbol
+            :icon device.icon
+            :icon-color (if value accent)
             :label (title props)
             :status (if value (round-to-resolution value brightness.resolution))
             :on-pressed (action props.id)
             :slider (card-slider
                 :value value
+                :active-color accent
                 :min 0
                 :max 100
                 :on-changed on-changed
@@ -28,7 +32,7 @@
         )
     )
 
-    (def (dimmable-card icon-symbol props bind)
+    (def (dimmable-card device props bind)
         (def set-level (dim props.id))
         (def throttle-200 (throttle (duration :milliseconds 200)))
         (def state
@@ -39,47 +43,53 @@
                 )
             )
         )
-        (listen (regulator icon-symbol props state.set-value) state.value)
+        (listen (regulator device props state.set-value) state.value)
     )
 
-    (def (compact-card icon-symbol modal-route palette props bind)
+    (def (compact-card device modal-route props bind)
         (def value (if bind.dimmable
             (dimmer-percent bind)
             (?? props.value bind.value)
         ))
         (def action (? value turn-off turn-on))
+        (def accent current-theme.color-scheme.primary)
         (toggle-card
             :id props.id
             :value value
-            :icon icon-symbol
+            :icon device.icon
+            :icon-color (if value accent)
             :label (title props)
             :status (if (&& bind.dimmable value) value)
             :on-pressed (action props.id)
             :on-long-press (if bind.dimmable
-                (go :target applet-navigator :route modal-route :id props.id :palette palette)
+                (go :target applet-navigator :route modal-route :id props.id)
             )
         )
     )
 
-    (def (active-card-body icon-symbol props bind)
+    (def (active-card-body device props bind)
         (if bind.dimmable
-            (dimmable-card icon-symbol props bind)
-            (compact-card icon-symbol _ _ props bind)
+            (dimmable-card device props bind)
+            (compact-card device _ props bind)
         )
     )
 
-    (def (device-card icon-symbol build props)
+    (def (device-card device build props)
         (if (exists? props.bind)
             (select (build props) props.bind)
-            (unbound-card icon-symbol props)
+            (unbound-card device.icon props)
         )
     )
 
-    (def (dimmer-active-card icon-symbol props)
-        (device-card icon-symbol (active-card-body icon-symbol) props)
+    (def (dimmer-active-card device props)
+        (with-regulator-theme device.seed-color
+            (\ (_) (device-card device (active-card-body device) props))
+        )
     )
 
-    (def (dimmer-card icon-symbol modal-route palette props)
-        (device-card icon-symbol (compact-card icon-symbol modal-route palette) props)
+    (def (dimmer-card device modal-route _ props)
+        (with-regulator-theme device.seed-color
+            (\ (_) (device-card device (compact-card device modal-route) props))
+        )
     )
 )

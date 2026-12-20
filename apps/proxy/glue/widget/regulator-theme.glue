@@ -1,12 +1,11 @@
 (module widget.regulator-theme
-    (export regulator-color-scheme regulator-gradient)
+    (export regulator-color-scheme device-regulator-colors with-regulator-theme)
 
-    (def (regulator-gradient start-color)
-        (linear-gradient
-            :begin alignment.top-center
-            :end alignment.bottom-center
-            :colors (# start-color current-theme.color-scheme.primary)
-            :stops (0 1)
+    (def (with-regulator-theme seed build)
+        (with-seed-color
+            :seed-color seed
+            :dynamic-scheme-variant dynamic-scheme-variant.content
+            :child (build _)
         )
     )
 
@@ -17,6 +16,23 @@
             :on-surface color-scheme.on-primary
             :variant (color-scheme.on-primary.with :a 0.5)
             :dimmed (color-scheme.on-primary.with :a 0.25)
+        )
+    )
+
+    (def (device-regulator-colors theme accent)
+        (def colors (theme.color-scheme))
+        (def on-colors (
+            :primary 'on-primary
+            :secondary 'on-secondary
+            :tertiary 'on-tertiary
+        ))
+        (
+            :surface colors.surface
+            :on-surface colors.on-surface
+            :accent (@ colors accent)
+            :on-accent (@ colors (@ on-colors accent))
+            :variant (colors.on-surface.with :a 0.5)
+            :dimmed (colors.on-surface.with :a 0.25)
         )
     )
 )

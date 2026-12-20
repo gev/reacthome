@@ -9,6 +9,7 @@
     (import lib.parameter)
 
     (import widget.entity-modal)
+    (import widget.regulator-theme)
 
     (def (regulator-modal display props on-changed value)
         (def background-color
@@ -56,14 +57,7 @@
         (select (bound-regulator display props) props.bind)
     )
 
-    (def (dimmer-regulator display args)
-        (if (exists? args.palette.seed-color)
-            (with-seed-color
-                :seed-color args.palette.seed-color
-                :dynamic-scheme-variant args.palette.dynamic-scheme-variant
-                :child (select (regulator display) args.id)
-            )
-            (select (regulator display) args.id)
-        )
+    (def (dimmer-regulator device display args)
+        (with-regulator-theme device.seed-color (\ (_) (select (regulator display) args.id)))
     )
 )

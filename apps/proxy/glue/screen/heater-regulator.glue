@@ -2,17 +2,18 @@
     (export heater-regulator-screen)
 
     (import lib.data)
+    (import lib.mode)
     (import widget.heater-regulator)
+    (import widget.regulator-theme)
+
+    (def (screen-content args _)
+        (def (regulator props)
+            (select (heater-regulator props) props.bind)
+        )
+        (select regulator args.id)
+    )
 
     (def (heater-regulator-screen args)
-        (with-seed-color
-            :seed-color args.palette.seed-color
-            :dynamic-scheme-variant args.palette.dynamic-scheme-variant
-            :child (select
-                (\ (props)
-                    (select (heater-regulator props) props.bind)
-                ) args.id
-            )
-        )
+        (with-regulator-theme heating-mode.color (screen-content args))
     )
 )

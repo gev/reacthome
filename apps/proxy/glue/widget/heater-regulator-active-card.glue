@@ -3,10 +3,12 @@
 
     (import lib.action)
     (import lib.data)
+    (import lib.mode)
     (import lib.optimistic)
 
     (import widget.card)
     (import widget.heater-tile)
+    (import widget.regulator-theme)
 
     (def throttle-200
         (throttle (duration :milliseconds 200))
@@ -17,6 +19,7 @@
             :sensor sensor
             :setpoint setpoint
             :slider (card-slider
+                :active-color current-theme.color-scheme.primary
                 :value setpoint
                 :min 10
                 :max 35
@@ -47,10 +50,14 @@
         )
     )
 
-    (def (heater-regulator-active-card props)
+    (def (card-content props)
         (if (exists? props.bind)
             (select (bound-heater-regulator-card props) props.bind)
             (unbound-card (heater-icon props) props)
         )
+    )
+
+    (def (heater-regulator-active-card props)
+        (with-regulator-theme heating-mode.color (\ (_) (card-content props)))
     )
 )

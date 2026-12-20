@@ -70,10 +70,9 @@
                 :child (props.body.controls inset)
             )
         )
-        (def color-scheme (regulator-color-scheme current-theme))
+        (def color-scheme (?? props.colors (regulator-color-scheme current-theme)))
         (modal
-            :color color-scheme.surface
-            :gradient props.gradient
+            :color (?? props.background-color color-scheme.surface)
             :child (single-child-scroll-view
                 :child (column
                     :spacing section-spacing

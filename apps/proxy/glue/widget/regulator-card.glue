@@ -8,10 +8,14 @@
     (import widget.regulator-theme)
 
     (def (regulator-card props)
-        (def color-scheme (regulator-color-scheme current-theme))
-        (active-card
+        (def color-scheme (?? props.colors (regulator-color-scheme current-theme)))
+        (def style (if (exists? props.toggle-value)
+            (toggle-card-style props.toggle-value)
+            (:card-color color-scheme.surface)
+        ))
+        (active-card (merge style (
+            :key props.key
             :tag props.regulator.id
-            :card-color color-scheme.surface
             :on-pressed (go
                 :target applet-navigator
                 :route props.route
@@ -22,14 +26,17 @@
             :child (if (exists? props.child)
                 props.child
                 (regulator-tile
+                    :colors props.colors
+                    :icon-color (if props.toggle-value props.colors.accent)
                     :param props.param
                     :value (@ props.site props.param.property)
                     :setpoint (
                         :value props.regulator.setpoint
                         :color color-scheme.on-surface
+                        :accent color-scheme.accent
                     )
                 )
             )
-        )
+        )))
     )
 )

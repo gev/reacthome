@@ -3,9 +3,10 @@
 
     (import i18n.parameter)
     (import lib.i18n)
+    (import lib.system)
     (import widget.dimmer-regulator)
 
     (def (fan-regulator-screen args)
-        (dimmer-regulator (select-locale i18n-speed) args)
+        (dimmer-regulator fan (select-locale i18n-speed) args)
     )
 )

@@ -36,7 +36,7 @@
                 :height vertical-slider-length
                 :focused-thickness vertical-slider-focused-thickness
                 :border-radius 30
-                :active-color current-theme.color-scheme.secondary
+                :active-color current-theme.color-scheme.primary
                 :on-changed on-changed
             )
         )

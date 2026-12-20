@@ -3,22 +3,35 @@
 
     (import lib.action)
     (import lib.parameter)
+    (import lib.system)
 
     (import widget.regulator-active-card)
-    (import widget.ventilation-regulator)
+    (import widget.regulator-theme)
+    (import widget.regulator-toggle)
+
+    (def (card-content site regulator)
+        (def colors (device-regulator-colors current-theme CO2.color))
+        (def enabled (?? regulator.ventilation false))
+        (regulator-active-card
+            :key regulator.id
+            :colors colors
+            :single-line-title false
+            :toggle-value enabled
+            :power-switch (regulator-toggle
+                :switch-only true
+                :colors colors
+                :value enabled
+                :on-changed (toggle-ventilation regulator.id)
+            )
+            :site site
+            :regulator regulator
+            :route 'ventilation-regulator
+            :param CO2
+            :action (set-co2-setpoint regulator.id)
+        )
+    )
 
     (def (ventilation-regulator-active-card site regulator)
-        (with-seed-color
-            :key regulator.id
-            :seed-color ventilation-regulator-color
-            :dynamic-scheme-variant dynamic-scheme-variant.content
-            :child (regulator-active-card
-                :site site
-                :regulator regulator
-                :route 'ventilation-regulator
-                :param CO2
-                :action (set-co2-setpoint regulator.id)
-            )
-        )
+        (with-regulator-theme ventilation.seed-color (\ (_) (card-content site regulator)))
     )
 )

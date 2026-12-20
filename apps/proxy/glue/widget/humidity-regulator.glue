@@ -1,21 +1,21 @@
 (module widget.humidity-regulator
     (export
-        humidity-regulator-color
         humidity-regulator-modal
         humidity-regulator-system
     )
 
     (import lib.action)
     (import lib.parameter)
+    (import lib.system)
 
     (import widget.regulator-modal)
     (import widget.regulator-toggle)
     (import widget.setpoint-slider)
+    (import widget.regulator-theme)
 
-    (def humidity-regulator-color colors.cyan)
-
-    (def (setpoint regulator diameter)
+    (def (setpoint regulator colors diameter)
         (setpoint-slider
+            :colors colors
             :diameter diameter
             :value regulator.setpoint
             :param humidity
@@ -23,31 +23,36 @@
         )
     )
 
-    (def (toggle regulator inset)
+    (def (toggle regulator colors inset)
         (regulator-toggle
+            :colors colors
             :inset inset
             :value regulator.wet
             :on-changed (toggle-wet regulator.id)
         )
     )
     
-    (def (humidity-regulator-system regulator)
+    (def (humidity-regulator-system regulator colors)
         (
-            :dial (setpoint regulator)
-            :controls (toggle regulator)
+            :dial (setpoint regulator colors)
+            :controls (toggle regulator colors)
+        )
+    )
+
+    (def (modal-content site regulator _)
+        (def theme-colors current-theme.color-scheme)
+        (def colors (device-regulator-colors current-theme humidity.color))
+        (regulator-modal
+            :site site
+            :regulator regulator
+            :param humidity
+            :colors colors
+            :background-color (? regulator.wet theme-colors.surface-bright theme-colors.surface-dim)
+            :body (humidity-regulator-system regulator colors)
         )
     )
 
     (def (humidity-regulator-modal site regulator)
-        (with-seed-color
-            :seed-color humidity-regulator-color
-            :dynamic-scheme-variant dynamic-scheme-variant.content
-            :child (regulator-modal
-                :site site
-                :regulator regulator
-                :param humidity
-                :body (humidity-regulator-system regulator)
-            )
-        )
+        (with-regulator-theme wetting.seed-color (modal-content site regulator))
     )
 )

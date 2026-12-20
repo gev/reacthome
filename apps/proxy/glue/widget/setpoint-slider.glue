@@ -34,7 +34,7 @@
                 (if props.show-unit 48 current-theme.text-theme.headline-large.font-size)
             )
         )
-        (def color-scheme (regulator-color-scheme current-theme))
+        (def color-scheme (?? props.colors (regulator-color-scheme current-theme)))
         (def label
             (column
                 :main-axis-size main-axis-size.min
@@ -67,7 +67,7 @@
                 :start-angle props.start-angle
                 :end-angle props.end-angle
                 :trim-empty-space (|| modal-dial? props.trim-empty-space)
-                :active-color color-scheme.on-surface
+                :active-color (?? color-scheme.accent color-scheme.on-surface)
                 :inactive-color color-scheme.dimmed
                 :on-changed on-changed
                 :side props.side

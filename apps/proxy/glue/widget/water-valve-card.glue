@@ -10,6 +10,8 @@
 
     (import widget.card)
 
+    (import widget.regulator-theme)
+
     (def (bound-water-valve-card props bind)
         (def opened (! bind.value))
         (def action (? opened turn-on turn-off))
@@ -17,16 +19,21 @@
             :id props.id
             :value opened
             :icon water-valve.icon
+            :icon-color (if opened current-theme.color-scheme.primary)
             :label (title props)
             :status (select-locale (? opened i18n-opened i18n-closed))
             :on-pressed (action props.id)
         )
     )
 
-    (def (water-valve-card props)
+    (def (card-content props)
         (if (exists? props.bind)
             (select (bound-water-valve-card props) props.bind)
             (unbound-card water-valve.icon props)
         )
+    )
+
+    (def (water-valve-card props)
+        (with-regulator-theme water-valve.seed-color (\ (_) (card-content props)))
     )
 )

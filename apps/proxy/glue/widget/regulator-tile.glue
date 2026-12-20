@@ -15,7 +15,7 @@
                     :min (?? props.min 0)
                     :max (?? props.max 100)
                     :value props.value
-                    :active-color (props.color.with :a 0.5)
+                    :active-color (?? props.accent (props.color.with :a 0.5))
                     :inactive-color (props.color.with :a 0.25)
                     :diameter dial-diameter
                 )
@@ -49,6 +49,7 @@
                     :min props.param.min
                     :max props.param.max
                     :value (round-to-resolution props.setpoint.value props.param.resolution)
+                    :accent props.setpoint.accent
                     :color (?? props.setpoint.color
                         current-theme.color-scheme.on-surface-variant)
                     :unit props.param.unit

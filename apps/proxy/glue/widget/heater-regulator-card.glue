@@ -2,30 +2,36 @@
     (export heater-regulator-card)
 
     (import lib.data)
+    (import lib.mode)
     (import lib.navigation)
 
     (import widget.card)
     (import widget.heater-tile)
+    (import widget.regulator-theme)
 
-    (def (regulator palette props bind sensor)
+    (def (regulator props bind sensor)
         (heater-card props bind (
             :sensor sensor
             :setpoint (/ (+ (?? props.min 5) (?? props.max 5)) 2)
-            :on-long-press (go :target applet-navigator :route 'heater-regulator :id props.id :palette palette)
+            :on-long-press (go :target applet-navigator :route 'heater-regulator :id props.id)
         ))
     )
 
-    (def (bound-heater-regulator-card palette props bind)
+    (def (bound-heater-regulator-card props bind)
         (if props.sensor
-            (select (regulator palette props bind) props.sensor)
+            (select (regulator props bind) props.sensor)
             (heater-card props bind _)
         )
     )
 
-    (def (heater-regulator-card palette props)
+    (def (card-content props)
         (if (exists? props.bind)
-            (select (bound-heater-regulator-card palette props) props.bind)
+            (select (bound-heater-regulator-card props) props.bind)
             (unbound-card (heater-icon props) props)
         )
+    )
+
+    (def (heater-regulator-card _ props)
+        (with-regulator-theme heating-mode.color (\ (_) (card-content props)))
     )
 )

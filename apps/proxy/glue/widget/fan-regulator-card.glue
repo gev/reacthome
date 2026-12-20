@@ -4,6 +4,11 @@
     (import lib.system)
     (import widget.dimmer-card)
 
-    (def fan-regulator-card (dimmer-card fan.icon 'fan-regulator))
-    (def fan-regulator-active-card (dimmer-active-card fan.icon))
+    (def (fan-regulator-card palette props)
+        (dimmer-card fan 'fan-regulator palette props)
+    )
+
+    (def (fan-regulator-active-card props)
+        (dimmer-active-card fan props)
+    )
 )

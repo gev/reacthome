@@ -9,9 +9,21 @@
 
     (def (regulator-active-card props)
         (def dial-inset (+ card-padding item-spacing))
+        (def caption
+            (regulator-title
+                :colors props.colors
+                :icon-color (if props.toggle-value props.colors.accent)
+                :single-line (?? props.single-line-title true)
+                :param props.param
+                :value (@ props.site props.param.property)
+            )
+        )
         (sized-box
             :width climate-card-width
             :child (regulator-card
+                :key props.key
+                :colors props.colors
+                :toggle-value props.toggle-value
                 :site props.site
                 :regulator props.regulator
                 :param props.param
@@ -22,6 +34,7 @@
                         (padding
                             :padding (edge-insets-all item-spacing)
                             :child (setpoint-slider
+                                :colors props.colors
                                 :diameter (- climate-card-width (* 2 dial-inset))
                                 :show-unit true
                                 :trim-empty-space true
@@ -30,10 +43,15 @@
                                 :action props.action
                             )
                         )
-                        (regulator-title
-                            :single-line true
-                            :param props.param
-                            :value (@ props.site props.param.property)
+                        (if (exists? props.power-switch)
+                            (row
+                                :spacing control-spacing
+                                :children (
+                                    (expanded :child caption)
+                                    props.power-switch
+                                )
+                            )
+                            caption
                         )
                     )
                 )

@@ -2,8 +2,11 @@
     (export
         temperature-regulator-mode
         temperature-regulator-color
+        temperature-regulator-colors
+        temperature-regulator-enabled?
         temperature-regulator-modal
         temperature-regulator-system
+        temperature-regulator-toggle
     )
 
     (import lib.action)
@@ -31,7 +34,11 @@
         (?? mode.color colors.grey)
     )
 
-    (def (select-mode regulator mode on-changed)
+    (def (temperature-regulator-colors theme)
+        (device-regulator-colors theme 'primary)
+    )
+
+    (def (select-mode mode colors on-changed)
         (padding
             :padding (edge-insets-only
                 :left slider-track-inset
@@ -39,6 +46,7 @@
                 :bottom 16
             )
             :child (regulator-mode
+                :colors colors
                 :mode mode
                 :modes (# cooling-mode heating-mode)
                 :on-changed on-changed
@@ -48,8 +56,9 @@
 
     (def speed-thumb-radius 10)
 
-    (def (setpoint regulator side diameter)
+    (def (setpoint regulator colors side diameter)
         (setpoint-slider
+            :colors colors
             :diameter diameter
             :side side
             :side-bottom-inset (- slider-track-inset speed-thumb-radius)
@@ -59,74 +68,100 @@
         )
     )
 
-    (def (toggle regulator mode inset)
-        (regulator-toggle
-            :inset inset
-            :value (@ regulator mode.value)
-            :on-changed (mode.toggle regulator.id)
+    (def (toggle-both-modes regulator value)
+        (def toggle-heating (heating-mode.toggle regulator.id))
+        (def toggle-cooling (cooling-mode.toggle regulator.id))
+        (toggle-heating value)
+        (toggle-cooling value)
+    )
+
+    (def (temperature-regulator-enabled? regulator mode)
+        (if (exists? mode)
+            (?? (@ regulator mode.value) false)
+            (|| regulator.heat regulator.cool)
         )
     )
 
-    (def (intensity regulator mode inset)
-        (regulator-intensity
-            :inset inset
-            :value (@ regulator mode.intensity)
-            :min 0
-            :max (length (@ regulator mode.on-intensity))
-            :on-changed (mode.set-intensity regulator.id)
+    (def (temperature-regulator-toggle regulator mode props)
+        (regulator-toggle (merge props (
+            :value (temperature-regulator-enabled? regulator mode)
+            :on-changed (if (exists? mode)
+                (mode.toggle regulator.id)
+                (toggle-both-modes regulator)
+            )
+        )))
+    )
+
+    (def (intensity regulator mode colors inset)
+        (if (exists? mode)
+            (do
+                (def options (length (@ regulator mode.on-intensity)))
+                (if (> options 1)
+                    (regulator-intensity
+                        :colors colors
+                        :inset inset
+                        :value (@ regulator mode.intensity)
+                        :min 0
+                        :max options
+                        :on-changed (mode.set-intensity regulator.id)
+                    )
+                )
+            )
         )
     )
 
-    (def (temperature-regulator-details mode regulator mode-selector)
+    (def (temperature-regulator-details mode regulator colors mode-selector)
         (
-            :dial (setpoint regulator _)
-            :dial-with-controls (setpoint regulator)
+            :dial (setpoint regulator colors _)
+            :dial-with-controls (setpoint regulator colors)
             :controls (\ (inset)
                 (column
                     :cross-axis-alignment cross-axis-alignment.stretch
                     :main-axis-alignment main-axis-alignment.space-between
                     :children (#
                         mode-selector
-                        (toggle regulator mode inset)
-                        (intensity regulator mode inset)
+                        (temperature-regulator-toggle regulator mode (:inset inset :colors colors))
+                        (intensity regulator mode colors inset)
                     )
                 )
             )
         )
     )
 
-    (def (temperature-regulator-system mode regulator)
-        (temperature-regulator-details mode regulator _)
+    (def (temperature-regulator-system mode regulator colors)
+        (temperature-regulator-details mode regulator colors _)
+    )
+
+    (def (modal-content site regulator mode on-changed _)
+        (def theme-colors current-theme.color-scheme)
+        (def colors (temperature-regulator-colors current-theme))
+        (regulator-modal
+            :site site
+            :regulator regulator
+            :param temperature
+            :colors colors
+            :background-color (? (temperature-regulator-enabled? regulator mode)
+                theme-colors.surface-bright
+                theme-colors.surface-dim
+            )
+            :body (temperature-regulator-details mode regulator colors
+                (select-mode mode colors on-changed)
+            )
+        )
     )
 
     (def (temperature-regulator-modal initial-mode)
-        (def state
-            (local-state initial-mode)
-        )
+        (def state (local-state initial-mode))
         (def (on-changed mode)
             (write state mode)
         )
         (\ (site regulator)
-            (def (regulator-mode start-color mode)
-                (with-seed-color
-                    :seed-color (temperature-regulator-color mode)
-                    :dynamic-scheme-variant dynamic-scheme-variant.content
-                    :child (regulator-modal
-                        :site site
-                        :regulator regulator
-                        :param temperature
-                        :gradient (regulator-gradient start-color)
-                        :body (temperature-regulator-details mode regulator
-                            (select-mode regulator mode on-changed)
-                        )
-                    )
+            (def (view mode)
+                (with-regulator-theme (temperature-regulator-color mode)
+                    (modal-content site regulator mode on-changed)
                 )
             )
-            (with-seed-color
-                :seed-color (temperature-regulator-color initial-mode)
-                :dynamic-scheme-variant dynamic-scheme-variant.content
-                :child (listen (regulator-mode current-theme.color-scheme.primary) state)
-            )
+            (listen view state)
         )
     )
 )

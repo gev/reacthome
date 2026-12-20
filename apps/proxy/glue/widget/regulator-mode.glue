@@ -3,7 +3,6 @@
 
 
     (import lib.i18n)
-    (import widget.regulator-theme)
 
     (def (segment i)
         (button-segment
@@ -17,17 +16,20 @@
     )
 
     (def (regulator-mode props)
-        (def color-scheme (regulator-color-scheme current-theme))
+        (def color-scheme props.colors)
         (def (on-changed set) (props.on-changed (@ set 0)))
+        (def has-mode? (exists? props.mode))
         (segmented-button
-            :selected (# props.mode)
+            :selected (if has-mode? (# props.mode) (#))
             :segments (segments props)
             :show-selected-icon false
-            :empty-selection-allowed false
+            :empty-selection-allowed (not has-mode?)
             :on-selection-changed on-changed
             :style (segmented-button-style
                 :elevation 4
                 :foreground-color color-scheme.on-surface
+                :selected-background-color color-scheme.accent
+                :selected-foreground-color color-scheme.on-accent
                 :side (border-side
                     :color color-scheme.variant
                 )

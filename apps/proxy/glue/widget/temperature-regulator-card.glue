@@ -12,11 +12,17 @@
             :key regulator.id
             :seed-color (temperature-regulator-color mode)
             :dynamic-scheme-variant dynamic-scheme-variant.content
-            :child (regulator-card
-                :site site
-                :regulator regulator
-                :route 'temperature-regulator
-                :param temperature
+            :child (do
+                (def colors (temperature-regulator-colors current-theme))
+                (def enabled (temperature-regulator-enabled? regulator mode))
+                (regulator-card
+                    :colors colors
+                    :toggle-value enabled
+                    :site site
+                    :regulator regulator
+                    :route 'temperature-regulator
+                    :param temperature
+                )
             )
         )
     )

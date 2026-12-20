@@ -2,21 +2,25 @@
     (export ventilation-regulator-card)
 
     (import lib.parameter)
+    (import lib.system)
 
     (import widget.regulator-card)
-    (import widget.ventilation-regulator)
+    (import widget.regulator-theme)
+
+    (def (card-content site regulator)
+        (def colors (device-regulator-colors current-theme CO2.color))
+        (regulator-card
+            :key regulator.id
+            :colors colors
+            :toggle-value (?? regulator.ventilation false)
+            :site site
+            :regulator regulator
+            :route 'ventilation-regulator
+            :param CO2
+        )
+    )
 
     (def (ventilation-regulator-card site regulator)
-        (with-seed-color
-            :key regulator.id
-            :seed-color ventilation-regulator-color
-            :dynamic-scheme-variant dynamic-scheme-variant.content
-            :child (regulator-card
-                :site site
-                :regulator regulator
-                :route 'ventilation-regulator
-                :param CO2
-            )
-        )
+        (with-regulator-theme ventilation.seed-color (\ (_) (card-content site regulator)))
     )
 )

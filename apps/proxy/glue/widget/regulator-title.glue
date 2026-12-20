@@ -7,22 +7,23 @@
     (import widget.tile)
 
     (def (regulator-title props)
+        (def foreground (?? props.colors.on-surface current-theme.color-scheme.on-primary))
         (def caption (
             :icon (
                 :symbol props.param.icon
-                :color current-theme.color-scheme.on-primary
+                :color (?? props.icon-color foreground)
             )
             :label (
                 :text (select-locale props.param.label)
-                :color current-theme.color-scheme.on-primary
+                :color foreground
             )
             :status (
                 :text (round-to-resolution props.value props.param.resolution)
-                :color current-theme.color-scheme.on-primary
+                :color foreground
             )
             :details (
                 :text props.param.unit
-                :color current-theme.color-scheme.on-primary
+                :color foreground
             )
         ))
         (if props.single-line

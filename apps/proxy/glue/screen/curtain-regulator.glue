@@ -5,20 +5,15 @@
     )
 
     (import lib.data)
+    (import lib.system)
     (import widget.curtain-regulator)
+    (import widget.regulator-theme)
 
     (def (curtain-regulator-screen body args)
         (def (regulator props)
             (select (body props) props.bind)
         )
-        (if (exists? args.palette.seed-color)
-            (with-seed-color
-                :seed-color args.palette.seed-color
-                :dynamic-scheme-variant args.palette.dynamic-scheme-variant
-                :child (select regulator args.id)
-            )
-            (select regulator args.id)
-        )
+        (with-regulator-theme curtains.seed-color (\ (_) (select regulator args.id)))
     )
 
     (def (positioned-curtain-regulator-screen args)

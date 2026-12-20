@@ -50,6 +50,7 @@
         (def header (toggle-tile
             :value value
             :icon (heater-icon props)
+            :icon-color (if value current-theme.color-scheme.primary)
             :label (title props)
         ))
         (toggle-card

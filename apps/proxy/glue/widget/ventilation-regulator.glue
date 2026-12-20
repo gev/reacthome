@@ -1,22 +1,22 @@
 (module widget.ventilation-regulator
     (export
-        ventilation-regulator-color
         ventilation-regulator-modal
         ventilation-regulator-system
     )
 
     (import lib.action)
     (import lib.parameter)
+    (import lib.system)
 
     (import widget.regulator-modal)
     (import widget.regulator-toggle)
     (import widget.regulator-intensity)
     (import widget.setpoint-slider)
+    (import widget.regulator-theme)
 
-    (def ventilation-regulator-color colors.light-green)
-
-    (def (setpoint regulator diameter)
+    (def (setpoint regulator colors diameter)
         (setpoint-slider
+            :colors colors
             :diameter diameter
             :value regulator.setpoint
             :param CO2
@@ -24,16 +24,18 @@
         )
     )
 
-    (def (toggle regulator inset)
+    (def (toggle regulator colors inset)
         (regulator-toggle
+            :colors colors
             :inset inset
             :value regulator.ventilation
             :on-changed (toggle-ventilation regulator.id)
         )
     )
 
-    (def (intensity regulator inset)
+    (def (intensity regulator colors inset)
         (regulator-intensity
+            :colors colors
             :inset inset
             :value regulator.ventilation_intensity
             :min 0
@@ -42,30 +44,34 @@
         )
     )
 
-    (def (ventilation-regulator-system regulator)
+    (def (ventilation-regulator-system regulator colors)
         (
-            :dial (setpoint regulator)
+            :dial (setpoint regulator colors)
             :controls (\ (inset)
                 (column
                     :children (
-                        (toggle regulator inset)
-                        (intensity regulator inset)
+                        (toggle regulator colors inset)
+                        (intensity regulator colors inset)
                     )
                 )
             )
         )
     )
 
-    (def (ventilation-regulator-modal site regulator)
-        (with-seed-color
-            :seed-color ventilation-regulator-color
-            :dynamic-scheme-variant dynamic-scheme-variant.content
-            :child (regulator-modal
-                :site site
-                :regulator regulator
-                :param CO2
-                :body (ventilation-regulator-system regulator)
-            )
+    (def (modal-content site regulator _)
+        (def theme-colors current-theme.color-scheme)
+        (def colors (device-regulator-colors current-theme CO2.color))
+        (regulator-modal
+            :site site
+            :regulator regulator
+            :param CO2
+            :colors colors
+            :background-color (? regulator.ventilation theme-colors.surface-bright theme-colors.surface-dim)
+            :body (ventilation-regulator-system regulator colors)
         )
+    )
+
+    (def (ventilation-regulator-modal site regulator)
+        (with-regulator-theme ventilation.seed-color (modal-content site regulator))
     )
 )

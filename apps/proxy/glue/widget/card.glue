@@ -3,6 +3,7 @@
         active-card
         inactive-card
         toggle-card
+        toggle-card-style
         card-slider
         toggle-tile
         unbound-card
@@ -71,7 +72,7 @@
             :icon (
                 :symbol props.icon
                 :fill (? props.value 1 0)
-                :color foreground
+                :color (?? props.icon-color foreground)
             )
             :label (:text props.label :color foreground)
             :status (
@@ -102,29 +103,34 @@
                 :max props.max
                 :thickness inline-slider-thickness
                 :border-radius radius
-                :active-color current-theme.color-scheme.on-surface
+                :active-color (?? props.active-color current-theme.color-scheme.on-surface)
                 :inactive-color (if off colors.transparent)
                 :on-changed props.on-changed
             )
         )
     )
 
-    (def (toggle-card props)
+    (def (toggle-card-style value)
         (def surface current-theme.color-scheme.surface)
+        (
+            :card-color (? value surface (surface.with :a 0.25))
+            :shape (if (! value) (toggle-frame 0.32))
+            :elevation (? value 2 0)
+        )
+    )
+
+    (def (toggle-card props)
         (def header (if (exists? props.child) props.child (toggle-tile props)))
-        (active-card
+        (active-card (merge (toggle-card-style props.value) (
             :key props.id
             :tag props.id
             :on-pressed props.on-pressed
             :on-long-press props.on-long-press
-            :card-color (? props.value surface (surface.with :a 0.25))
-            :shape (if (! props.value) (toggle-frame 0.32))
-            :elevation (? props.value 2 0)
             :child (if (exists? props.slider)
                 (column :spacing control-spacing :children (# header props.slider))
                 header
             )
-        )
+        )))
     )
 
     (def (unbound-card icon-symbol props)

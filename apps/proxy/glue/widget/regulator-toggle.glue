@@ -11,11 +11,24 @@
     (import widget.regulator-theme)
 
     (def (regulator-toggle props)
-        (def color-scheme (regulator-color-scheme current-theme))
+        (def color-scheme (?? props.colors (regulator-color-scheme current-theme)))
         (def state
             (optimistic
                 :value props.value
                 :on-changed props.on-changed
+            )
+        )
+        (def (power-switch value)
+            (switch
+                :padding (edge-insets-all 0)
+                :value value
+                :on-changed state.set-value
+                :active-thumb-color (?? color-scheme.on-accent color-scheme.on-surface)
+                :inactive-thumb-color color-scheme.on-surface
+                :active-track-color (?? color-scheme.accent color-scheme.variant)
+                :inactive-track-color color-scheme.dimmed
+                :focus-color color-scheme.variant
+                :track-outline-color colors.transparent
             )
         )
         (def (tile value)
@@ -31,20 +44,10 @@
                         :color color-scheme.on-surface
                     )
                 )
-                :trailing (switch
-                    :padding (edge-insets-all 0)
-                    :value value
-                    :on-changed state.set-value
-                    :active-thumb-color color-scheme.on-surface
-                    :inactive-thumb-color color-scheme.on-surface
-                    :active-track-color color-scheme.variant
-                    :inactive-track-color color-scheme.dimmed
-                    :focus-color color-scheme.variant
-                    :track-outline-color colors.transparent
-                )
+                :trailing (power-switch value)
             )
         )
-        (listen tile state.value)
+        (listen (? props.switch-only power-switch tile) state.value)
     )
 
 )

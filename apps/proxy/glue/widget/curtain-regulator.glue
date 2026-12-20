@@ -30,7 +30,7 @@
             :body (listen
                 (\ (value)
                     (double-curtain
-                        :active-color current-theme.color-scheme.tertiary
+                        :active-color current-theme.color-scheme.primary
                         :jump-to-tap false
                         :value value
                         :on-changed (\ (value) (write state value))

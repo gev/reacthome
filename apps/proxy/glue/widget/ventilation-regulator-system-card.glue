@@ -2,24 +2,31 @@
     (export ventilation-regulator-system-card)
 
     (import lib.parameter)
+    (import lib.system)
 
     (import widget.regulator-title)
     (import widget.regulator-system-card)
     (import widget.ventilation-regulator)
+    (import widget.regulator-theme)
+
+    (def (card-content site regulator)
+        (def colors (device-regulator-colors current-theme CO2.color))
+        (regulator-system-card
+            :key regulator.id
+            :colors colors
+            :toggle-value (?? regulator.ventilation false)
+            :tag regulator.id
+            :title (regulator-title
+                :colors colors
+                :icon-color (if regulator.ventilation colors.accent)
+                :param CO2
+                :value (@ site CO2.property)
+            )
+            :body (ventilation-regulator-system regulator colors)
+        )
+    )
 
     (def (ventilation-regulator-system-card site regulator)
-        (with-seed-color
-            :key regulator.id
-            :seed-color ventilation-regulator-color
-            :dynamic-scheme-variant dynamic-scheme-variant.content
-            :child (regulator-system-card
-                :tag regulator.id
-                :title (regulator-title
-                    :param CO2
-                    :value (@ site CO2.property)
-                )
-                :body (ventilation-regulator-system regulator)
-            )
-        )
+        (with-regulator-theme ventilation.seed-color (\ (_) (card-content site regulator)))
     )
 )

@@ -9,17 +9,26 @@
     (import widget.temperature-regulator)
 
     (def (cooling-regulator-system-card site regulator)
+        (def mode cooling-mode)
         (with-seed-color
             :key regulator.id
-            :seed-color (temperature-regulator-color cooling-mode)
+            :seed-color (temperature-regulator-color mode)
             :dynamic-scheme-variant dynamic-scheme-variant.content
-            :child (regulator-system-card
-                :tag regulator.id
-                :title (regulator-title
-                    :param temperature
-                    :value (@ site temperature.property)
+            :child (do
+                (def colors (temperature-regulator-colors current-theme))
+                (def enabled (temperature-regulator-enabled? regulator mode))
+                (regulator-system-card
+                    :colors colors
+                    :toggle-value enabled
+                    :tag regulator.id
+                    :title (regulator-title
+                        :colors colors
+                        :icon-color (if enabled colors.accent)
+                        :param temperature
+                        :value (@ site temperature.property)
+                    )
+                    :body (temperature-regulator-system mode regulator colors)
                 )
-                :body (temperature-regulator-system cooling-mode regulator)
             )
         )
     )

@@ -12,7 +12,7 @@
         (row
             :spacing control-spacing
             :children (
-                (icon :icon curtains.icon :size 24 :color current-theme.color-scheme.tertiary)
+                (icon :icon curtains.icon :size 24 :color current-theme.color-scheme.primary)
                 (expanded
                     :child (text
                         :text label
@@ -29,7 +29,7 @@
         (expanded
             :child (text-button
                 :style (button-style
-                    :foreground-color current-theme.color-scheme.tertiary
+                    :foreground-color current-theme.color-scheme.primary
                     :padding (edge-insets-symmetric :horizontal 2)
                 )
                 :on-pressed callback

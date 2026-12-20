@@ -27,7 +27,14 @@
         (go :target systems-navigator :route name)
     )
 
+    (def (seed-color red green blue)
+        (colors.black.with :r (/ red 255.0) :g (/ green 255.0) :b (/ blue 255.0))
+    )
+
+    (def airflow-seed (seed-color 126 221 176))
+
     (def light (
+            :seed-color (seed-color 255 197 107)
             :open (open-system 'light)
             :fields ("light_220" "light_LED")
             :grid device-card-grid
@@ -37,6 +44,7 @@
         ))
 
     (def curtains (
+            :seed-color (seed-color 201 174 255)
             :open (open-system 'curtains)
             :fields ("curtains")
             :grid wide-card-grid
@@ -66,6 +74,7 @@
         ))
 
     (def wetting (
+            :seed-color (seed-color 128 191 255)
             :open (open-system 'wetting)
             :fields ("hygrostat")
             :label i18n-wetting
@@ -73,6 +82,7 @@
         ))
 
     (def ventilation (
+            :seed-color airflow-seed
             :open (open-system 'ventilation)
             :fields ("co2_stat" "fan")
             :label i18n-ventilation
@@ -88,6 +98,7 @@
         ))
 
     (def multiroom (
+            :seed-color (seed-color 242 165 203)
             :open (open-system 'multiroom)
             :fields ("multiroom")
             :full-width-sections? true
@@ -114,6 +125,7 @@
         ))
 
     (def water-valve (
+            :seed-color (seed-color 93 219 219)
             :label i18n-water-valve
             :icon (symbol 'valve)
         ))
@@ -131,6 +143,7 @@
         ))
 
     (def fan (
+            :seed-color airflow-seed
             :icon (symbol 'mode_fan_2)
         ))
 

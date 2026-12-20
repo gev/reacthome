@@ -6,16 +6,20 @@
     (import widget.regulator-theme)
 
     (def (regulator-system-card props)
-        (def color-scheme (regulator-color-scheme current-theme))
-        (inactive-card
+        (def color-scheme (?? props.colors (regulator-color-scheme current-theme)))
+        (def style (if (exists? props.toggle-value)
+            (toggle-card-style props.toggle-value)
+            (:card-color color-scheme.surface)
+        ))
+        (inactive-card (merge style (
+            :key props.key
             :tag props.tag
-            :card-color color-scheme.surface
             :child (column
                 :children (
                     (props.title)
                     (regulator-detail-layout props.body)
                 )
             )
-        )
+        )))
     )
 )

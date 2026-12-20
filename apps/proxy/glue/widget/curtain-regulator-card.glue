@@ -12,11 +12,13 @@
     (import widget.entity-tile)
     (import widget.curtain-controls)
 
-    (def (bound-curtain-regulator-card palette props)
+    (import widget.regulator-theme)
+
+    (def (bound-curtain-regulator-card props)
         (active-card
             :key props.id
             :tag props.id
-            :on-pressed (go :target applet-navigator :route 'non-positioned-curtain-regulator :id props.id :palette palette)
+            :on-pressed (go :target applet-navigator :route 'non-positioned-curtain-regulator :id props.id)
             :card-color current-theme.color-scheme.surface
             :child (curtain-heading (title props))
         )
@@ -36,10 +38,14 @@
         )
     )
 
-    (def (curtain-regulator-card palette props)
+    (def (card-content props)
         (if (exists? props.bind)
-            (bound-curtain-regulator-card palette props)
+            (bound-curtain-regulator-card props)
             (unbound-curtain-regulator-card props)
         )
+    )
+
+    (def (curtain-regulator-card _ props)
+        (with-regulator-theme curtains.seed-color (\ (_) (card-content props)))
     )
 )

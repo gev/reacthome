@@ -4,5 +4,7 @@
     (import lib.system)
     (import widget.dimmer-card)
 
-    (def light-regulator-active-card (dimmer-active-card light.icon))
+    (def (light-regulator-active-card props)
+        (dimmer-active-card light props)
+    )
 )
