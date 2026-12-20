@@ -40,7 +40,7 @@
     (def site-card-width 360)
     (def media-aspect-ratio (/ 16 9))
 
-    (def inline-slider-thickness 24)
+    (def inline-slider-thickness 28)
     (def inline-slider-radius 8)
     (def vertical-slider-length 200)
     (def vertical-slider-thickness 60)
