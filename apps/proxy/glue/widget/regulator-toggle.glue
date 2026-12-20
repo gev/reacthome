@@ -43,7 +43,7 @@
             (def label (text
                 :text (select-locale (? value i18n-on i18n-off))
                 :style (text-style
-                    :color color-scheme.on-surface
+                    :color (? value color-scheme.on-surface current-theme.color-scheme.on-surface-variant)
                 )
             ))
             (def trailing (power-switch value))

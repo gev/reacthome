@@ -45,17 +45,21 @@
         )
     )
 
-    (def (sections layout arrange props)
+    (def (sections layout arrange md? props)
         (if (empty? props.sites)
             (center :child (text :text (select-locale i18n-no-systems)))
             (do
+                (def grid-params
+                    (if md? (?? props.system.md-grid props.system.grid) props.system.grid)
+                )
                 (def arrange-devices
-                    (if props.system.grid
-                        (card-grid props.system.grid)
+                    (if grid-params
+                        (card-grid grid-params)
                         arrange
                     )
                 )
-                (layout (map (section props.devices arrange-devices) props.sites))
+                (def devices (props.devices md?))
+                (layout (map (section devices arrange-devices) props.sites))
             )
         )
     )
@@ -64,7 +68,7 @@
         (import layout.systems-xs)
         (xs-system-layout
             (header props.system)
-            (sections section-list xs-devices props)
+            (sections section-list xs-devices false props)
         )
     )
 
@@ -78,7 +82,7 @@
         )
         (md-system-layout
             (header props.system)
-            (sections arrange-sites md-devices props)
+            (sections arrange-sites md-devices true props)
         )
     )
 

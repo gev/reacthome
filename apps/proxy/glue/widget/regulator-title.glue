@@ -8,6 +8,10 @@
 
     (def (regulator-title props)
         (def foreground (?? props.colors.on-surface current-theme.color-scheme.on-primary))
+        (def text-color (if (== props.device-on? false)
+            current-theme.color-scheme.on-surface-variant
+            foreground
+        ))
         (def caption (
             :icon (
                 :symbol props.param.icon
@@ -15,15 +19,15 @@
             )
             :label (
                 :text (select-locale props.param.label)
-                :color foreground
+                :color text-color
             )
             :status (
                 :text (round-to-resolution props.value props.param.resolution)
-                :color foreground
+                :color text-color
             )
             :details (
                 :text props.param.unit
-                :color foreground
+                :color text-color
             )
         ))
         (if props.single-line

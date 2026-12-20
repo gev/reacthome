@@ -23,6 +23,7 @@
                     :tag regulator.id
                     :title (regulator-title
                         :colors colors
+                        :device-on? enabled
                         :icon-color (if enabled colors.accent)
                         :param temperature
                         :value (@ site temperature.property)

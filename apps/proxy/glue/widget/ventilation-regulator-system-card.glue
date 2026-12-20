@@ -11,14 +11,16 @@
 
     (def (card-content site regulator)
         (def colors (device-regulator-colors current-theme CO2.color))
+        (def enabled (?? regulator.ventilation false))
         (regulator-system-card
             :key regulator.id
             :colors colors
-            :toggle-value (?? regulator.ventilation false)
+            :toggle-value enabled
             :tag regulator.id
             :title (regulator-title
                 :colors colors
-                :icon-color (if regulator.ventilation colors.accent)
+                :device-on? enabled
+                :icon-color (if enabled colors.accent)
                 :param CO2
                 :value (@ site CO2.property)
             )

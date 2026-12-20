@@ -8,6 +8,6 @@
     (import widget.cooling-regulator-system-card)
 
     (def (system-cooling-screen props)
-        (system-screen props cooling (temperature-devices cooling-regulator-system-card))
+        (grouped-system-screen props cooling (temperature-devices cooling-regulator-system-card))
     )
 )

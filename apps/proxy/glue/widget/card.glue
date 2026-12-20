@@ -69,17 +69,18 @@
     )
 
     (def (toggle-tile props)
-        (def foreground current-theme.color-scheme.on-surface)
+        (def colors current-theme.color-scheme)
+        (def foreground colors.on-surface)
         (tile
             :icon (
                 :symbol props.icon
                 :fill (? props.value 1 0)
                 :color (?? props.icon-color foreground)
             )
-            :label (:text props.label :color foreground)
+            :label (:text props.label :color (? props.value foreground colors.on-surface-variant))
             :status (
                 :text (?? props.status (select-locale (? props.value i18n-on i18n-off)))
-                :color (foreground.with :a 0.75)
+                :color (? props.value (foreground.with :a 0.75) colors.on-surface-variant)
                 :font-weight (? props.value font-weight.w700 font-weight.w400)
             )
         )

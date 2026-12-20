@@ -1,5 +1,5 @@
 (module screen.system.detail
-    (export system-screen regulator-device-groups)
+    (export system-screen grouped-system-screen regulator-device-groups)
 
     (import lib.layout)
 
@@ -7,7 +7,11 @@
     (import widget.grid)
     (import widget.systems-aggregate)
 
-    (def (regulator-device-groups regulators grid-params devices)
+    (def (regulator-device-groups md? regulators devices)
+        (def grid-params (if md? regulator-card-grid device-card-grid))
+        (def (regulator-cell card)
+            (sized-box :width regulator-card-width :child card)
+        )
         (#
             (column
                 :spacing section-spacing
@@ -17,7 +21,7 @@
                         (column
                             :spacing item-spacing
                             :cross-axis-alignment cross-axis-alignment.start
-                            :children regulators
+                            :children (if md? (map regulator-cell regulators) regulators)
                         )
                     )
                     (if (exists? devices)
@@ -36,7 +40,11 @@
         )
     )
 
-    (def (system-screen props system devices)
+    (def (grouped-system-screen props system devices)
         (systems-aggregate props.id (detail system devices))
+    )
+
+    (def (system-screen props system devices)
+        (grouped-system-screen props system (\ (_ site) (devices site)))
     )
 )

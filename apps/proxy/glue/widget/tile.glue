@@ -37,7 +37,7 @@
             :text props.text
             :style (text-style
                 :color props.color
-                :font-size current-theme.text-theme.body-medium.font-size
+                :font-size (?? props.font-size current-theme.text-theme.body-medium.font-size)
                 :font-weight (?? props.font-weight font-weight.w600)
             )
         )

@@ -38,6 +38,7 @@
             :open (open-system 'light)
             :fields ("light_220" "light_LED")
             :grid device-card-grid
+            :md-grid regulator-card-grid
             :full-width-sections? true
             :label i18n-light
             :icon (symbol 'lightbulb.2)
@@ -48,6 +49,7 @@
             :open (open-system 'curtains)
             :fields ("curtains")
             :grid wide-card-grid
+            :md-grid regulator-card-grid
             :label i18n-curtains
             :icon (symbol 'curtains)
             :icons (
@@ -77,6 +79,7 @@
             :seed-color (seed-color 128 191 255)
             :open (open-system 'wetting)
             :fields ("hygrostat")
+            :md-grid regulator-card-grid
             :label i18n-wetting
             :icon (symbol 'water.voc)
         ))

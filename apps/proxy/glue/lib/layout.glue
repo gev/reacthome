@@ -2,7 +2,7 @@
     (export
         select-layout md-layout-width? fit-card-width
         device-card-width device-card-grid
-        wide-card-width wide-card-grid climate-card-width climate-dial-diameter
+        wide-card-width wide-card-grid regulator-card-width regulator-card-grid climate-dial-diameter
         camera-preview-width site-card-width media-aspect-ratio
         inline-slider-thickness inline-slider-radius
         vertical-slider-length vertical-slider-thickness vertical-slider-focused-thickness
@@ -33,8 +33,9 @@
         )
     )
 
-    (def climate-card-width 256)
-    (def climate-dial-diameter (- climate-card-width (* 2 (+ card-padding item-spacing))))
+    (def regulator-card-width 256)
+    (def regulator-card-grid (:cell-width regulator-card-width))
+    (def climate-dial-diameter (- regulator-card-width (* 2 (+ card-padding item-spacing))))
     (def camera-preview-width 320)
     (def site-card-width 360)
     (def media-aspect-ratio (/ 16 9))

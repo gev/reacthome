@@ -11,14 +11,16 @@
 
     (def (card-content site regulator)
         (def colors (device-regulator-colors current-theme humidity.color))
+        (def enabled (?? regulator.wet false))
         (regulator-system-card
             :key regulator.id
             :colors colors
-            :toggle-value (?? regulator.wet false)
+            :toggle-value enabled
             :tag regulator.id
             :title (regulator-title
                 :colors colors
-                :icon-color (if regulator.wet colors.accent)
+                :device-on? enabled
+                :icon-color (if enabled colors.accent)
                 :param humidity
                 :value (@ site humidity.property)
             )

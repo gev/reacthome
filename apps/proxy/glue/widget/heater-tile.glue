@@ -18,7 +18,9 @@
         )
     )
 
-    (def (heater-readings header props)
+    (def (heater-readings header props enabled?)
+        (def colors current-theme.color-scheme)
+        (def text-color (? enabled? colors.on-surface colors.on-surface-variant))
         (column
             :cross-axis-alignment cross-axis-alignment.stretch
             :spacing control-spacing
@@ -37,13 +39,13 @@
                                 )
                                 (tile-status
                                     :text (heater-temperature-label props.sensor.temperature)
-                                    :color current-theme.color-scheme.on-surface
+                                    :color text-color
                                 )
                             )
                         )
                     )
                 )
-                (heater-range-readings props.range)
+                (heater-range-readings props.range text-color)
             )
         )
     )
@@ -66,7 +68,7 @@
             :value value
             :on-pressed (action props.id)
             :on-long-press controls.on-long-press
-            :child (if props.sensor (heater-readings header controls) header)
+            :child (if props.sensor (heater-readings header controls value) header)
             :slider controls.slider
         )
     )

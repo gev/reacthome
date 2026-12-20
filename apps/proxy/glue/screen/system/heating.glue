@@ -8,6 +8,6 @@
     (import widget.heating-regulator-system-card)
 
     (def (system-heating-screen props)
-        (system-screen props heating (temperature-devices heating-regulator-system-card))
+        (grouped-system-screen props heating (temperature-devices heating-regulator-system-card))
     )
 )

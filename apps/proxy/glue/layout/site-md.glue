@@ -131,7 +131,7 @@
                     )
                     (if (|| (exists? light-220) (exists? light-led))
                         (scrolled-column
-                            :width device-card-width
+                            :width regulator-card-width
                             :children (concat light-220 light-led)
                         )
                     )
@@ -142,7 +142,7 @@
                     )
                     (if (|| (exists? valve-heating) (exists? warm-floor))
                         (scrolled-column
-                            :width device-card-width
+                            :width regulator-card-width
                             :children (concat valve-heating warm-floor)
                         )
                     )
@@ -158,13 +158,13 @@
                     )
                     (if (exists? fans)
                         (scrolled-column
-                            :width device-card-width
+                            :width regulator-card-width
                             :children fans
                         )
                     )
                     (if (exists? curtains)
                         (scrolled-column
-                            :width wide-card-width
+                            :width regulator-card-width
                             :children curtains
                         )
                     )

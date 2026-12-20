@@ -26,11 +26,12 @@
         )
     )
 
-    (def (heater-range-readings values)
+    (def (heater-range-readings values text-color)
         (def (reading value)
             (tile-status
                 :text (temperature-text value)
-                :color current-theme.color-scheme.on-surface
+                :color text-color
+                :font-size current-theme.text-theme.title-large.font-size
             )
         )
         (row

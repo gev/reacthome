@@ -27,7 +27,7 @@
             :body (column
                 :spacing control-spacing
                 :children (
-                    (heater-range-readings values)
+                    (heater-range-readings values current-theme.color-scheme.on-surface)
                     (heater-range-slider values on? on-changed)
                 )
             )

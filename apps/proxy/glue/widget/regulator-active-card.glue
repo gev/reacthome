@@ -11,6 +11,7 @@
         (def caption
             (regulator-title
                 :colors props.colors
+                :device-on? props.toggle-value
                 :icon-color (if props.toggle-value props.colors.accent)
                 :single-line (?? props.single-line-title true)
                 :param props.param
@@ -18,7 +19,7 @@
             )
         )
         (sized-box
-            :width climate-card-width
+            :width regulator-card-width
             :child (regulator-card
                 :key props.key
                 :colors props.colors

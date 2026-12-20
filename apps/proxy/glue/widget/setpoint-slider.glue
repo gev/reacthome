@@ -37,6 +37,10 @@
         (def modal-dial? (== props.diameter modal-dial-diameter))
         (def value-font-size (? modal-dial? 56 48))
         (def color-scheme (?? props.colors (regulator-color-scheme current-theme)))
+        (def text-color (if (&& (not modal-dial?) (== props.device-on? false))
+            current-theme.color-scheme.on-surface-variant
+            color-scheme.on-surface
+        ))
         (def label
             (column
                 :main-axis-size main-axis-size.min
@@ -45,14 +49,14 @@
                         :text (round-to-resolution value param.resolution)
                         :style (text-style
                             :font-size value-font-size
-                            :color color-scheme.on-surface
+                            :color text-color
                         )
                     )
                     (text
                         :text param.unit
                         :style (text-style
                             :font-size 22
-                            :color color-scheme.on-surface
+                            :color text-color
                         )
                     )
                 )
