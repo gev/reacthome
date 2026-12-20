@@ -32,7 +32,7 @@
             :icon (symbol 'thermometer)
             :min 5
             :max 40
-            :resolution 0.1
+            :resolution 0.5
             :unit "°C"
         ))
 
