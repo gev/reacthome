@@ -1,20 +1,16 @@
 (module widget.heater-regulator
     (export heater-regulator)
 
-    (import i18n.status)
-
-    (import lib.layout)
-    (import lib.action)
     (import lib.conversion)
     (import lib.data)
-    (import lib.optimistic)
+    (import lib.layout)
     (import lib.parameter)
 
     (import widget.entity-modal)
+    (import widget.heater-range)
     (import widget.heater-tile)
-    (import widget.regulator-theme)
-    
-    (def (regulator-modal props on? on-changed setpoint sensor)
+
+    (def (regulator-modal props on? on-changed values sensor)
         (def background-color
             (if on?
                 current-theme.color-scheme.surface-bright
@@ -28,39 +24,18 @@
                         (maybe number-to-string (round-to-resolution sensor.temperature temperature.resolution))
                         (concat " " temperature.unit)
                     )))
-            :value (round-to-resolution setpoint temperature.resolution)
-            :unit temperature.unit
-            :body   (vertical-slider
-                :value setpoint
-                :min 10
-                :max 35
-                :thickness vertical-slider-thickness
-                :height vertical-slider-length
-                :focused-thickness vertical-slider-focused-thickness
-                :border-radius 30
-                :active-color (slider-state-color current-theme.color-scheme.primary on?)
-                :inactive-color (slider-track-color current-theme on?)
-                :show-minimum-marker true
-                :on-changed on-changed
+            :body (column
+                :spacing control-spacing
+                :children (
+                    (heater-range-readings values)
+                    (heater-range-slider values on? on-changed)
+                )
             )
         )
     )
 
-    (def throttle-200
-        (throttle (duration :milliseconds 200))
-    )
-    
     (def (heater-regulator props bind)
-        (def dim-heater (set-min-max-setpoint props.id))
-        (def setpoint (/ (+ (?? props.min 5) (?? props.max 5)) 2))
-        (def state
-            (optimistic
-                :value setpoint
-                :on-changed (\ (value)
-                    (throttle-200 (dim-heater value))
-                )
-            )
-        )
+        (def state (heater-range-state props))
         (def sensor (remote-persistent-state props.sensor))
         (listen (regulator-modal props (heater-enabled? props bind) state.set-value) state.value sensor)
     )

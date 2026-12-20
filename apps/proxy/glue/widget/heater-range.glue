@@ -1,0 +1,72 @@
+(module widget.heater-range
+    (export heater-range heater-range-readings heater-range-slider heater-range-state)
+
+    (import i18n.parameter)
+    (import lib.action)
+    (import lib.conversion)
+    (import lib.i18n)
+    (import lib.layout)
+    (import lib.optimistic)
+    (import lib.parameter)
+
+    (import widget.regulator-theme)
+    (import widget.tile)
+
+    (def (heater-range props)
+        (def lower (max temperature.min (min temperature.max (?? props.min temperature.min))))
+        (def upper (max temperature.min (min temperature.max (?? props.max temperature.max))))
+        (# (min lower upper) (max lower upper))
+    )
+
+    (def (range-reading label value alignment)
+        (column
+            :cross-axis-alignment alignment
+            :children (
+                (tile-label
+                    :text (select-locale label)
+                    :color current-theme.color-scheme.on-surface-variant
+                )
+                (tile-status
+                    :text (concat (number-to-string (round-to-resolution value temperature.resolution))
+                        (concat " " temperature.unit)
+                    )
+                    :color current-theme.color-scheme.on-surface
+                )
+            )
+        )
+    )
+
+    (def (heater-range-readings values)
+        (row
+            :main-axis-alignment main-axis-alignment.space-between
+            :children (
+                (range-reading i18n-minimum (head values) cross-axis-alignment.start)
+                (range-reading i18n-maximum (head (tail values)) cross-axis-alignment.end)
+            )
+        )
+    )
+
+    (def (heater-range-slider values enabled? on-changed)
+        (horizontal-range-slider
+            :min temperature.min
+            :max temperature.max
+            :start (head values)
+            :end (head (tail values))
+            :thickness inline-slider-thickness
+            :border-radius inline-slider-radius
+            :active-color (slider-state-color current-theme.color-scheme.primary enabled?)
+            :inactive-color (slider-track-color current-theme enabled?)
+            :on-changed on-changed
+        )
+    )
+
+    (def (heater-range-state props)
+        (def throttle-update (throttle (duration :milliseconds 200)))
+        (optimistic
+            :value (heater-range props)
+            :on-changed (\ (values)
+                (throttle-update (set-min-max-setpoint props.id (head values) (head (tail values))))
+            )
+        )
+    )
+)

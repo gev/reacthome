@@ -65,12 +65,6 @@
         )
     )
 
-    (def (min-max-callback action uid)
-        (\ (value)
-            (post (# action uid (- value 5) (+ value 5)))
-        )
-    )
-
     (def turn-on (simple-callback 'turn-on))
     (def turn-off (simple-callback 'turn-off))
     (def toggle-on-off (toggle-callback 'turn-on 'turn-off))
@@ -110,7 +104,9 @@
     (def toggle-ventilation (toggle-callback 'start-ventilation 'stop-ventilation))
     (def set-ventilation-intensity (value-callback 'set-ventilation-intensity))
 
-    (def set-min-max-setpoint (min-max-callback 'set-min-max-setpoint))
+    (def (set-min-max-setpoint uid lower upper)
+        (post (# 'set-min-max-setpoint uid lower upper))
+    )
     (def set-multiroom-zone-source (value-callback 'set-multiroom-zone-source))
     (def reset-leakage (simple-callback 'reset-leakage))
     (def run-script (simple-callback 'run-script))

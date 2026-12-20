@@ -10,8 +10,8 @@
     (import lib.system)
 
     (import widget.card)
-    (import widget.entity-tile)
-    (import widget.grid)
+    (import widget.heater-range)
+    (import widget.tile)
 
     (def (heater-icon props)
         (if (== props.type "warm_floor")
@@ -20,26 +20,32 @@
     )
 
     (def (heater-readings header props)
-        (grid
-            :alignment wrap-alignment.space-between
+        (column
+            :cross-axis-alignment cross-axis-alignment.stretch
             :spacing control-spacing
             :children (
-                (sized-box :width 84 :child header)
-                (entity-tile
-                    :compact true
-                    :icon (
-                        :symbol temperature.icon
-                        :color current-theme.color-scheme.outline
-                    )
-                    :label (
-                        :text (round-to-resolution
-                            props.sensor.temperature temperature.resolution)
-                    )
-                    :status (
-                        :text (round-to-resolution
-                            props.setpoint temperature.resolution)
+                (row
+                    :spacing control-spacing
+                    :children (
+                        (expanded :child header)
+                        (row
+                            :main-axis-size main-axis-size.min
+                            :spacing control-spacing
+                            :children (
+                                (tile-leading
+                                    :symbol temperature.icon
+                                    :color current-theme.color-scheme.outline
+                                )
+                                (tile-status
+                                    :text (round-to-resolution
+                                        props.sensor.temperature temperature.resolution)
+                                    :color current-theme.color-scheme.on-surface
+                                )
+                            )
+                        )
                     )
                 )
+                (heater-range-readings props.range)
             )
         )
     )

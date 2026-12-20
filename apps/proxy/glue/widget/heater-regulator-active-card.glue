@@ -1,45 +1,27 @@
 (module widget.heater-regulator-active-card
     (export heater-regulator-active-card)
 
-    (import lib.action)
     (import lib.data)
     (import lib.mode)
-    (import lib.optimistic)
 
     (import widget.card)
+    (import widget.heater-range)
     (import widget.heater-tile)
     (import widget.regulator-theme)
 
-    (def throttle-200
-        (throttle (duration :milliseconds 200))
-    )
-
-    (def (regulator props bind on-changed setpoint sensor)
+    (def (regulator props bind on-changed values sensor)
+        (def enabled? (heater-enabled? props bind))
         (heater-card props bind (
             :sensor sensor
-            :setpoint setpoint
-            :slider (card-slider
-                :device-on? (heater-enabled? props bind)
-                :active-color current-theme.color-scheme.primary
-                :value setpoint
-                :min 10
-                :max 35
-                :on-changed on-changed
+            :range values
+            :slider (card-slider-track enabled?
+                (heater-range-slider values enabled? on-changed)
             )
         ))
     )
 
     (def (dimmable-heater-regulator-card props bind)
-        (def dim-heater (set-min-max-setpoint props.id))
-        (def setpoint (/ (+ (?? props.min 5) (?? props.max 5)) 2))
-        (def state
-            (optimistic
-                :value setpoint
-                :on-changed (\ (value)
-                    (throttle-200 (dim-heater value))
-                )
-            )
-        )
+        (def state (heater-range-state props))
         (def sensor (remote-persistent-state props.sensor))
         (listen (regulator props bind state.set-value) state.value sensor)
     )

@@ -5,6 +5,7 @@
         toggle-card
         toggle-card-style
         card-slider
+        card-slider-track
         toggle-tile
         unbound-card
     )
@@ -84,27 +85,31 @@
         )
     )
 
-    (def (card-slider props)
-        (def radius 8)
-        (def adjustable? (exists? props.on-changed))
-        (def outlined? (== props.device-on? false))
+    (def (card-slider-track device-on? child)
         (container
             :height inline-slider-thickness
-            :foreground-decoration (if outlined?
+            :foreground-decoration (if (== device-on? false)
                 (box-decoration
-                    :border-radius (border-radius-circular radius)
+                    :border-radius (border-radius-circular inline-slider-radius)
                     :border (border-all
                         :width 1
                         :color (current-theme.color-scheme.on-surface.with :a 0.15)
                     )
                 )
             )
-            :child (horizontal-slider
+            :child child
+        )
+    )
+
+    (def (card-slider props)
+        (def adjustable? (exists? props.on-changed))
+        (card-slider-track props.device-on?
+            (horizontal-slider
                 :value props.value
                 :min props.min
                 :max props.max
                 :thickness inline-slider-thickness
-                :border-radius radius
+                :border-radius inline-slider-radius
                 :active-color (if adjustable?
                     (slider-state-color
                         (?? props.active-color current-theme.color-scheme.on-surface)

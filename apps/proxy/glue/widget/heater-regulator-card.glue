@@ -6,13 +6,14 @@
     (import lib.navigation)
 
     (import widget.card)
+    (import widget.heater-range)
     (import widget.heater-tile)
     (import widget.regulator-theme)
 
     (def (regulator props bind sensor)
         (heater-card props bind (
             :sensor sensor
-            :setpoint (/ (+ (?? props.min 5) (?? props.max 5)) 2)
+            :range (heater-range props)
             :on-long-press (go :target applet-navigator :route 'heater-regulator :id props.id)
         ))
     )
