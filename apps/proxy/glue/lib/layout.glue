@@ -17,7 +17,7 @@
     (def item-spacing 8)
     (def control-spacing 4)
     (def card-margin 0)
-    (def card-padding 4)
+    (def card-padding 12)
 
     (def device-card-width 180)
     (def device-card-grid (

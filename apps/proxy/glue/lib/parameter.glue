@@ -39,7 +39,9 @@
             :unit "°C"
         ))
 
-    (def heater-temperature (merge (:resolution 1) temperature))
+    (def heater-temperature
+        (merge (:resolution 1) temperature)
+    )
 
     (def humidity (
             :property 'humidity
