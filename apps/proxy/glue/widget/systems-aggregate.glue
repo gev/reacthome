@@ -22,7 +22,7 @@
         )
         (if (empty? props.ids)
             (props.build props.acc)
-            (listen next-level (map remote-persistent-state props.ids))
+            (next-level (map read (map remote-persistent-state props.ids)))
         )
     )
 
