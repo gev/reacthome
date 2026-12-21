@@ -51,6 +51,7 @@
             :dial (setpoint regulator colors)
             :controls (\ (inset)
                 (column
+                    :main-axis-size main-axis-size.min
                     :children (
                         (toggle regulator colors inset)
                         (intensity regulator colors inset)

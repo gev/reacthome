@@ -44,7 +44,8 @@
     )
 
     (def (build-circular-range values enabled? on-changed constraints)
-        (def diameter (min modal-dial-diameter constraints.width))
+        (def diameter (min large-dial-diameter constraints.width))
+        (def scale (/ large-dial-diameter climate-dial-diameter))
         (def colors current-theme.color-scheme)
         (def label
             (column
@@ -56,13 +57,13 @@
                             :fit box-fit.scale-down
                             :child (text
                                 :text (parameter-range-label heater-temperature values)
-                                :style (text-style :font-size 56 :color colors.on-surface)
+                                :style (text-style :font-size (* 48 scale) :color colors.on-surface)
                             )
                         )
                     )
                     (text
                         :text heater-temperature.unit
-                        :style (text-style :font-size 22 :color colors.on-surface)
+                        :style (text-style :font-size (* 22 scale) :color colors.on-surface-variant)
                     )
                 )
             )

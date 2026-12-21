@@ -15,10 +15,8 @@
             :key props.key
             :tag props.tag
             :child (column
-                :children (
-                    (props.title)
-                    (regulator-detail-layout props.body)
-                )
+                :main-axis-size main-axis-size.min
+                :children (# (regulator-detail-layout (merge props.body (:title props.title))))
             )
         )))
     )

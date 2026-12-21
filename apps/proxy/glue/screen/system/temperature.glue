@@ -2,20 +2,38 @@
     (export temperature-devices)
 
     (import lib.data)
+    (import lib.layout)
 
     (import screen.system.detail)
     (import widget.heater-regulator-active-card)
 
-    (def (temperature-devices regulator-card md? site)
+    (def (temperature-devices regulator-card heaters? md? site)
         (def regulators
             (select-collection (regulator-card site) site.thermostat)
         )
-        (def heaters
+        (def heaters (if heaters?
             (concat
                 (select-collection heater-regulator-active-card site.warm_floor)
                 (select-collection heater-regulator-active-card site.valve_heating)
             )
+            ()
+        ))
+        (if md?
+            (concat
+                (system-regulator-cells regulators)
+                (if (exists? heaters)
+                    (# (sized-box
+                        :width regulator-card-width
+                        :child (column
+                            :spacing item-spacing
+                            :cross-axis-alignment cross-axis-alignment.stretch
+                            :children heaters
+                        )
+                    ))
+                    ()
+                )
+            )
+            (regulator-device-groups false regulators heaters)
         )
-        (regulator-device-groups md? regulators heaters)
     )
 )

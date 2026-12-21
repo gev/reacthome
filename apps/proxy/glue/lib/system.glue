@@ -64,7 +64,6 @@
             :seed-color cooling-mode.color
             :open (open-system 'cooling)
             :fields ("thermostat")
-            :md-grid system-regulator-grid
             :label i18n-cooling
             :icon (symbol 'snowflake)
             

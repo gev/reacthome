@@ -9,50 +9,58 @@
                 :cross-axis-alignment cross-axis-alignment.center
                 :spacing control-spacing
                 :children (
-                    (expanded :child dial)
                     (expanded :child controls)
+                    (sized-box :width large-dial-diameter :child dial)
                 )
             )
-            (column :spacing vertical-spacing :children (# dial controls))
+            (column
+                :spacing vertical-spacing
+                :children (# (sized-box :width large-dial-diameter :child dial) controls)
+            )
         )
     )
 
-    (def (build body constraints)
-        (def horizontal? (&& (md-layout-width? media-query.size.width)
-            (&& constraints.has-bounded-width (>= constraints.width detail-control-width))))
+    (def (build body)
+        (def horizontal? (md-layout-width? media-query.size.width))
+        (def diameter large-dial-diameter)
         (def dial (padding
-            :padding (edge-insets-symmetric :vertical (* 2 item-spacing))
-            :child (body.dial climate-dial-diameter)
+            :padding (edge-insets-only :top control-spacing :bottom (* 2 item-spacing))
+            :child (body.dial diameter)
         ))
         (if horizontal?
             (do
                 (def inset 24)
                 (def edge (- section-spacing card-padding))
-                (sized-box
-                    :height (+ climate-dial-diameter (* 4 item-spacing))
-                    :child (padding
-                        :padding (edge-insets-only :left edge :right (max 0 (- edge inset)))
-                        :child (row
-                            :cross-axis-alignment cross-axis-alignment.center
+                (padding
+                    :padding (edge-insets-only :right edge)
+                    :child (row
+                            :cross-axis-alignment cross-axis-alignment.start
                             :spacing control-spacing
                             :children (
-                                (sized-box :width climate-dial-diameter :child dial)
                                 (expanded
-                                    :child (padding
-                                        :padding (edge-insets-only :left (- section-spacing inset))
-                                        :child (body.controls inset)
+                                    :child (column
+                                        :cross-axis-alignment cross-axis-alignment.stretch
+                                        :main-axis-size main-axis-size.min
+                                        :spacing item-spacing
+                                        :children (# (body.title) (padding
+                                            :padding (edge-insets-only :right (- section-spacing inset))
+                                            :child (body.controls inset)
+                                        ))
                                     )
                                 )
+                                (sized-box :width diameter :child dial)
                             )
-                        )
                     )
                 )
             )
-            (regulator-detail-controls dial (body.controls 0) false control-spacing)
+            (column
+                :cross-axis-alignment cross-axis-alignment.stretch
+                :children (# (body.title) (regulator-detail-controls dial (body.controls 0) false control-spacing))
+            )
         )
     )
 
     (def (regulator-detail-layout body)
-        (layout (build body))
+        (build body)
     )
 )

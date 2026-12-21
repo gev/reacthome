@@ -36,7 +36,7 @@
                             :text props.unit
                             :style (text-style
                                 :font-size current-theme.text-theme.title-medium.font-size
-                                :color text-color
+                                :color current-theme.color-scheme.on-surface-variant
                             )
                         )
                     )

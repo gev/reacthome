@@ -1,11 +1,15 @@
 (module screen.system.detail
-    (export system-screen grouped-system-screen regulator-device-groups)
+    (export system-screen grouped-system-screen regulator-device-groups system-regulator-cells)
 
     (import lib.layout)
 
     (import layout.system)
     (import widget.grid)
     (import widget.systems-aggregate)
+
+    (def (system-regulator-cells cards)
+        (map (\ (card) (sized-box :width system-regulator-width :child card)) cards)
+    )
 
     (def (regulator-device-groups md? regulators devices)
         (if md?

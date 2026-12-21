@@ -14,9 +14,9 @@
             (max 0 (/ (- constraints.width props.spacing) 2))
             constraints.width
         ))
-        (def diameter (min props.diameter (min width constraints.height)))
+        (def diameter (min large-dial-diameter (min props.diameter (min width constraints.height))))
         (def outlined? (&& (== props.device-on? false) (not props.solid-surface?)))
-        (circular-slider (merge (
+        (circular-slider (merge (merge (
             :active-color (slider-state-color props.active-color props.device-on?)
             :thickness (dial-thickness diameter)
             :focused-thickness (dial-focused-thickness diameter)
@@ -25,7 +25,7 @@
             :outline-color (if outlined?
                 (current-theme.color-scheme.on-surface.with :a 0.15)
             )
-        ) props))
+        ) props) (:diameter diameter)))
     )
 
     (def (climate-dial props)
@@ -35,7 +35,9 @@
     (def (slider on-changed props value)
         (def param props.param)
         (def modal-dial? (== props.diameter modal-dial-diameter))
-        (def value-font-size (? modal-dial? 56 48))
+        (def enlarged? (>= props.diameter large-dial-diameter))
+        (def scale (? enlarged? (/ large-dial-diameter climate-dial-diameter) 1))
+        (def value-font-size (* 48 scale))
         (def color-scheme (?? props.colors (regulator-color-scheme current-theme)))
         (def text-color (if (&& (not modal-dial?) (== props.device-on? false))
             current-theme.color-scheme.on-surface-variant
@@ -55,8 +57,8 @@
                     (text
                         :text param.unit
                         :style (text-style
-                            :font-size 22
-                            :color text-color
+                            :font-size (* 22 scale)
+                            :color (?? color-scheme.variant current-theme.color-scheme.on-surface-variant)
                         )
                     )
                 )

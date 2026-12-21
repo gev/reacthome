@@ -10,6 +10,7 @@
     )
 
     (import lib.action)
+    (import lib.layout)
     (import lib.mode)
     (import lib.parameter)
 
@@ -120,7 +121,8 @@
             :controls (\ (inset)
                 (column
                     :cross-axis-alignment cross-axis-alignment.stretch
-                    :main-axis-alignment main-axis-alignment.space-between
+                    :main-axis-size main-axis-size.min
+                    :spacing item-spacing
                     :children (#
                         mode-selector
                         (temperature-regulator-toggle regulator mode (:inset inset :colors colors))

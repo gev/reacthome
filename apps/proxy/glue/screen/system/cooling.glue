@@ -1,17 +1,13 @@
 (module screen.system.cooling
     (export system-cooling-screen)
 
-    (import lib.data)
     (import lib.system)
 
     (import screen.system.detail)
+    (import screen.system.temperature)
     (import widget.cooling-regulator-system-card)
 
-    (def (site-devices site)
-        (select-collection (cooling-regulator-system-card site) site.thermostat)
-    )
-
     (def (system-cooling-screen props)
-        (system-screen props cooling site-devices)
+        (grouped-system-screen props cooling (temperature-devices cooling-regulator-system-card false))
     )
 )
