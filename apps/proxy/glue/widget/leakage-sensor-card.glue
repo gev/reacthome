@@ -24,7 +24,6 @@
             :key props.id
             :tag props.id
             :card-color card-color
-            :elevation elevation-ok
             :child (entity-tile
                 :icon (
                     :symbol leakage-sensor.icon
@@ -49,7 +48,6 @@
             :key props.id
             :tag props.id
             :card-color card-color
-            :elevation elevation-alarm
             :child (entity-tile
                 :icon (
                     :symbol leakage-sensor.icon

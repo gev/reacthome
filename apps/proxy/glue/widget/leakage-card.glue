@@ -17,7 +17,6 @@
             :key props.id
             :tag props.id
             :card-color card-color
-            :elevation 2
             :on-pressed (reset-leakage props.id)
             :child (entity-tile
                 :icon (

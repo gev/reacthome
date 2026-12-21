@@ -52,7 +52,6 @@
         (inactive-card
             :key id
             :tag id
-            :elevation 1
             :card-color (current-theme.color-scheme.surface.with :a 0.5)
             :child (column
                 :spacing control-spacing

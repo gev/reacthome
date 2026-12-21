@@ -26,7 +26,6 @@
             )
             (text-button
                 :style (button-style
-                    :elevation 0
                     :foreground-color current-theme.color-scheme.on-surface-variant
                 )
                 :child label

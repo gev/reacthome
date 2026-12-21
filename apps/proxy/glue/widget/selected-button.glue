@@ -4,7 +4,6 @@
     (import lib.layout)
     (def (selected-style props)
         (button-style
-            :elevation 1
             :background-color (
                 ?? props.selected-color
                 current-theme.color-scheme.secondary-container
@@ -14,7 +13,6 @@
 
     (def (unselected-style props)
         (button-style
-            :elevation 0
             :background-color (
                 ?? props.unselected-color
                 colors.transparent)
