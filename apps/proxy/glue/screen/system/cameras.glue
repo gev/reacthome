@@ -13,7 +13,7 @@
     (import widget.systems-aggregate)
 
     (def (site-devices props)
-        (select-collection (camera-card _ camera-preview-width) props.camera)
+        (select-collection (camera-card _ _) props.camera)
     )
 
     (def (view-button state mode value icon-name)
@@ -71,7 +71,7 @@
         (def controls (view-controls state mode))
         (if (== mode 0)
             (system-layout
-                :system cameras
+                :system (merge cameras (:grid (:min-width 320 :max-width 480)))
                 :devices (\ (_) site-devices)
                 :sites (filter (has-system cameras) sites)
                 :controls controls
