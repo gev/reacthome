@@ -7,6 +7,7 @@
     (def (video-player props)
         (webrtc-live-video-player
             :session props.url
+            :timeout (duration :seconds 10)
             :width props.width
             :height props.height
             :fit props.fit
