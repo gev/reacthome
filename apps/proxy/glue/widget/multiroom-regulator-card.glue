@@ -49,7 +49,6 @@
 
     (def (regulator props titles index on-changed volume)
         (def id (concat props.id (concat "/" (number-to-string index))))
-        (def source-title (@ titles index))
         (inactive-card
             :key id
             :tag id
@@ -59,7 +58,7 @@
                 :spacing control-spacing
                 :children (
                     (multiroom-title
-                        :label source-title
+                        :label (@ titles index)
                         :status volume
                         :volume volume
                     )
