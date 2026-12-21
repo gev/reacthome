@@ -86,8 +86,9 @@
         (text-button
             :on-pressed props.on-pressed
             :child (padding
-                :padding (edge-insets-only :left 8 :top 4 :bottom 4 :right 32)
+                :padding (edge-insets-symmetric :horizontal 8 :vertical 4)
                 :child (row
+                    :main-axis-size main-axis-size.min
                     :spacing control-spacing
                     :children(
                         (icon
@@ -95,13 +96,11 @@
                             :color current-theme.color-scheme.on-surface-variant
                             :size 24
                         )
-                        (expanded
-                            :child (text
-                                :text props.title
-                                :max-lines 1
-                                :overflow text-overflow.ellipsis
-                                :style current-theme.text-theme.title-large
-                            )
+                        (text
+                            :text props.title
+                            :max-lines 1
+                            :overflow text-overflow.ellipsis
+                            :style current-theme.text-theme.title-large
                         )
                     )
                 )
