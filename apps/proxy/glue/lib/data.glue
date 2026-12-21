@@ -3,7 +3,6 @@
         select
         select-collection
         read-site
-        read-site-collection
         title
     )
 
@@ -28,12 +27,6 @@
         (if (exists? value)
             (go value)
             (sized-box :width 0 :height 0)
-        )
-    )
-
-    (def (read-site-collection go keys)
-        (if (exists? keys)
-            (map (read-site go) keys)
         )
     )
 

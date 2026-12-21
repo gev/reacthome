@@ -131,7 +131,7 @@
                     (if (exists? site.site)
                         (scrolled-column
                             :width 208
-                            :children (read-site-collection (compact-site-card 208) site.site)
+                            :children (select-collection (compact-site-card 208) site.site)
                         )
                     )
                     (if (exists? cameras)
@@ -197,7 +197,7 @@
                 :top (* 2 item-spacing) :bottom section-spacing)
             :child (grid
                 :min-width 240 :preferred-width site-card-width
-                :children (read-site-collection (site-card 10000) site.site)
+                :children (select-collection (site-card 10000) site.site)
             )
         )
     )

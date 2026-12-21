@@ -5,17 +5,17 @@
     (import layout.systems)
     (import widget.systems-aggregate)
 
-    (def (overview sites)
+    (def (overview project-id sites)
         (def (available system)
             (exists? (find (has-system system) sites))
         )
         (systems-layout
-            :project (head sites)
+            :project-id project-id
             :systems (filter available systems)
         )
     )
 
     (def (systems-index-screen props)
-        (systems-aggregate props.id overview)
+        (systems-aggregate props.id (overview props.id))
     )
 )
