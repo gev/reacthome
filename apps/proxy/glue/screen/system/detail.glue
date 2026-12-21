@@ -11,9 +11,24 @@
         (map (\ (card) (sized-box :width system-regulator-width :child card)) cards)
     )
 
-    (def (regulator-device-groups md? regulators devices md-devices)
+    (def (regulator-device-groups md? regulators devices)
         (if md?
-            (concat (system-regulator-cells regulators) md-devices)
+            (concat (system-regulator-cells regulators)
+                (if (exists? regulators)
+                    (if (exists? devices)
+                        (# (sized-box
+                            :width regulator-card-width
+                            :child (column
+                                :spacing item-spacing
+                                :cross-axis-alignment cross-axis-alignment.stretch
+                                :children devices
+                            )
+                        ))
+                        ()
+                    )
+                    (map (\ (device) (sized-box :width regulator-card-width :child device)) devices)
+                )
+            )
             (# (column
                     :spacing section-spacing
                     :cross-axis-alignment cross-axis-alignment.start

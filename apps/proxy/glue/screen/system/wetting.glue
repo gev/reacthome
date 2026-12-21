@@ -9,7 +9,7 @@
 
     (def (site-devices md? props)
         (def regulators (select-collection (humidity-regulator-system-card props) props.hygrostat))
-        (regulator-device-groups md? regulators () ())
+        (regulator-device-groups md? regulators ())
     )
 
     (def (system-wetting-screen props)

@@ -2,7 +2,6 @@
     (export temperature-devices)
 
     (import lib.data)
-    (import lib.layout)
 
     (import screen.system.detail)
     (import widget.heater-regulator-active-card)
@@ -18,18 +17,6 @@
             )
             ()
         ))
-        (regulator-device-groups md? regulators heaters
-            (if (exists? heaters)
-                (# (sized-box
-                    :width regulator-card-width
-                    :child (column
-                        :spacing item-spacing
-                        :cross-axis-alignment cross-axis-alignment.stretch
-                        :children heaters
-                    )
-                ))
-                ()
-            )
-        )
+        (regulator-device-groups md? regulators heaters)
     )
 )
