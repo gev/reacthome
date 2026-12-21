@@ -33,30 +33,27 @@
                 (def edge (- section-spacing card-padding))
                 (padding
                     :padding (edge-insets-only :right edge)
-                    :child (stack
-                        :children (#
-                            (row
-                                :cross-axis-alignment cross-axis-alignment.start
-                                :spacing control-spacing
-                                :children (#
-                                    (expanded :child (sized-box))
-                                    (sized-box :width diameter :child dial)
-                                )
-                            )
-                            (positioned
-                                :top 0 :left 0 :right (+ diameter control-spacing)
-                                :child (body.title)
-                            )
-                            (positioned
-                                :top 48 :bottom 0 :left 0 :right (+ diameter control-spacing)
-                                :child (column
-                                    :main-axis-alignment main-axis-alignment.center
+                    :child (sized-box
+                        :height (+ diameter (+ control-spacing (* 2 item-spacing)))
+                        :child (row
+                            :cross-axis-alignment cross-axis-alignment.stretch
+                            :spacing control-spacing
+                            :children (#
+                                (expanded :child (column
                                     :cross-axis-alignment cross-axis-alignment.stretch
-                                    :children (# (padding
-                                        :padding (edge-insets-only :right (- section-spacing inset))
-                                        :child (body.controls inset)
-                                    ))
-                                )
+                                    :children (#
+                                        (body.title)
+                                        (expanded :child (column
+                                            :main-axis-alignment main-axis-alignment.center
+                                            :cross-axis-alignment cross-axis-alignment.stretch
+                                            :children (# (padding
+                                                :padding (edge-insets-only :right (- section-spacing inset))
+                                                :child (body.controls inset)
+                                            ))
+                                        ))
+                                    )
+                                ))
+                                (sized-box :width diameter :child dial)
                             )
                         )
                     )
