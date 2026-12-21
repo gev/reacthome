@@ -18,7 +18,8 @@
     )
 
     (def (build body constraints)
-        (def horizontal? (&& constraints.has-bounded-width (>= constraints.width detail-control-width)))
+        (def horizontal? (&& (md-layout-width? media-query.size.width)
+            (&& constraints.has-bounded-width (>= constraints.width detail-control-width))))
         (def dial (padding
             :padding (edge-insets-symmetric :vertical (* 2 item-spacing))
             :child (body.dial climate-dial-diameter)

@@ -2,7 +2,7 @@
     (export
         select-layout md-layout-width? fit-card-width
         device-card-width device-card-grid
-        wide-card-width wide-card-grid regulator-card-width regulator-card-grid climate-dial-diameter
+        wide-card-width wide-card-grid regulator-card-width regulator-card-grid system-regulator-grid climate-dial-diameter
         camera-preview-width site-card-width media-aspect-ratio
         inline-slider-thickness inline-slider-radius
         vertical-slider-length vertical-slider-thickness vertical-slider-focused-thickness
@@ -46,6 +46,7 @@
     (def vertical-slider-thickness 60)
     (def vertical-slider-focused-thickness 90)
     (def detail-control-width 400)
+    (def system-regulator-grid (:min-width (+ detail-control-width (* 2 card-padding)) :max-width 560))
     (def modal-dial-diameter 320)
     (def (dial-thickness diameter) (/ diameter 12))
     (def (dial-focused-thickness diameter) (* diameter (/ 32 240)))

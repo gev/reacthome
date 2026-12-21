@@ -9,7 +9,7 @@
 
     (def (regulator-device-groups md? regulators devices)
         (if md?
-            (# (card-grid regulator-card-grid (concat regulators devices)))
+            (# (card-grid system-regulator-grid (concat regulators devices)))
             (# (column
                     :spacing section-spacing
                     :cross-axis-alignment cross-axis-alignment.start
