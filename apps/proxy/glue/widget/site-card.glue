@@ -1,5 +1,5 @@
 (module widget.site-card
-    (export site-card)
+    (export site-card compact-site-card)
 
     (import lib.layout)
 
@@ -22,6 +22,7 @@
         (ink-well-overlay
             :color current-theme.color-scheme.primary-container
             :title (title props)
+            :compact? props.compact?
             :on-tap (go-child-site props)
         )
     )
@@ -75,4 +76,8 @@
             )
         )
     )
+    (def (compact-site-card width props)
+        (site-card width (merge props (:compact? true)))
+    )
+
 )

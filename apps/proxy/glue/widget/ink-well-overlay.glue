@@ -9,12 +9,15 @@
             :opacity 0.8
             :radius 16
             :child (padding
-                :padding (edge-insets-directional :start 12 :end 32 :top 4 :bottom 4)
+                :padding (if props.compact?
+                    (edge-insets-directional :start 8 :end 12 :top 2 :bottom 2)
+                    (edge-insets-directional :start 12 :end 32 :top 4 :bottom 4))
                 :child (text
                     :text props.title
                     :max-lines 1
                     :overflow text-overflow.ellipsis
-                    :style current-theme.text-theme.title-medium
+                    :style (if props.compact? current-theme.text-theme.label-large
+                        current-theme.text-theme.title-medium)
                 )
             )
         )
