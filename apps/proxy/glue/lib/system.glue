@@ -81,7 +81,6 @@
             :seed-color (seed-color 128 191 255)
             :open (open-system 'wetting)
             :fields ("hygrostat")
-            :md-grid system-regulator-grid
             :label i18n-wetting
             :icon (symbol 'water.voc)
         ))

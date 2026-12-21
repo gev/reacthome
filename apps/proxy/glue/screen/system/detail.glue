@@ -1,5 +1,5 @@
 (module screen.system.detail
-    (export system-screen grouped-system-screen regulator-device-groups system-regulator-cells)
+    (export system-screen grouped-system-screen regulator-device-groups)
 
     (import lib.layout)
 
@@ -11,9 +11,9 @@
         (map (\ (card) (sized-box :width system-regulator-width :child card)) cards)
     )
 
-    (def (regulator-device-groups md? regulators devices)
+    (def (regulator-device-groups md? regulators devices md-devices)
         (if md?
-            (# (card-grid system-regulator-grid (concat regulators devices)))
+            (concat (system-regulator-cells regulators) md-devices)
             (# (column
                     :spacing section-spacing
                     :cross-axis-alignment cross-axis-alignment.start

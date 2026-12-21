@@ -18,22 +18,18 @@
             )
             ()
         ))
-        (if md?
-            (concat
-                (system-regulator-cells regulators)
-                (if (exists? heaters)
-                    (# (sized-box
-                        :width regulator-card-width
-                        :child (column
-                            :spacing item-spacing
-                            :cross-axis-alignment cross-axis-alignment.stretch
-                            :children heaters
-                        )
-                    ))
-                    ()
-                )
+        (regulator-device-groups md? regulators heaters
+            (if (exists? heaters)
+                (# (sized-box
+                    :width regulator-card-width
+                    :child (column
+                        :spacing item-spacing
+                        :cross-axis-alignment cross-axis-alignment.stretch
+                        :children heaters
+                    )
+                ))
+                ()
             )
-            (regulator-device-groups false regulators heaters)
         )
     )
 )

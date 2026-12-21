@@ -7,11 +7,12 @@
     (import screen.system.detail)
     (import widget.humidity-regulator-system-card)
 
-    (def (site-devices props)
-        (select-collection (humidity-regulator-system-card props) props.hygrostat)
+    (def (site-devices md? props)
+        (def regulators (select-collection (humidity-regulator-system-card props) props.hygrostat))
+        (regulator-device-groups md? regulators () ())
     )
 
     (def (system-wetting-screen props)
-        (system-screen props wetting site-devices)
+        (grouped-system-screen props wetting site-devices)
     )
 )
