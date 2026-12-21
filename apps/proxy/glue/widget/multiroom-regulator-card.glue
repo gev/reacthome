@@ -50,7 +50,6 @@
     (def (regulator props titles index on-changed volume)
         (def id (concat props.id (concat "/" (number-to-string index))))
         (def source-title (@ titles index))
-        (def fallback-title (concat "Source " (number-to-string (+ index 1))))
         (inactive-card
             :key id
             :tag id
@@ -60,7 +59,7 @@
                 :spacing control-spacing
                 :children (
                     (multiroom-title
-                        :label (if (== source-title "") fallback-title (?? source-title fallback-title))
+                        :label source-title
                         :status volume
                         :volume volume
                     )
@@ -142,7 +141,7 @@
         (if (exists? props.bind)
             (do
                 (def zone (remote-persistent-state props.bind))
-                (def lanamp (remote-persistent-state (take 23 props.bind)))
+                (def lanamp (remote-persistent-state (take 17 props.bind)))
                 (listen (bound-multiroom-regulator-card props) zone lanamp)
             )
             (multiroom-grid (# (unbound-multiroom-regulator-card props)))
