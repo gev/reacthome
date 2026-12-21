@@ -9,43 +9,44 @@
     (import layout.screen)
     (import layout.system)
     (import widget.camera-card)
+    (import widget.selected-button)
     (import widget.systems-aggregate)
 
     (def (site-devices props)
         (select-collection (camera-card _ camera-preview-width) props.camera)
     )
 
-    (def (view-button state mode value icon-name tooltip)
-        (icon-button
-            :tooltip tooltip
-            :on-pressed (\ () (write state value))
-            :style (button-style
-                :background-color (if (== mode value)
-                    current-theme.color-scheme.secondary-container
-                    colors.transparent
-                )
-            )
-            :child (icon :icon (symbol icon-name))
+    (def (view-button state mode value icon-name)
+        (selected-button
+            :icon (symbol icon-name)
+            :selected (== mode value)
+            :on-select (\ () (write state value))
         )
     )
 
     (def (view-controls state mode)
-        (#
-            (view-button state mode 0 'view_list (select-locale i18n-camera-sites))
-            (view-button state mode 2 'grid_view "2×2")
-            (view-button state mode 3 'grid_on "3×3")
+        (padding
+            :padding (edge-insets-all 4)
+            :child (row
+                :main-axis-size main-axis-size.min
+                :spacing control-spacing
+                :children (#
+                    (view-button state mode 0 'view_list)
+                    (view-button state mode 2 'grid_view)
+                    (view-button state mode 3 'grid_on)
+                )
+            )
         )
     )
 
     (def (wall-grid columns cameras constraints)
         (def gap item-spacing)
         (def width (/ (- constraints.width (* gap (- columns 1))) columns))
-        (def height (/ (- constraints.height (* gap (- columns 1))) columns))
         (single-child-scroll-view
             :child (wrap
                 :spacing gap
                 :run-spacing gap
-                :children (map (camera-wall-card width height) cameras)
+                :children (map (camera-card _ width) cameras)
             )
         )
     )

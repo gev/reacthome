@@ -1,5 +1,5 @@
 (module widget.camera-card
-    (export camera-card camera-wall-card)
+    (export camera-card)
 
     (import lib.layout)
 
@@ -7,39 +7,6 @@
     (import lib.navigation)
     (import widget.ink-well-overlay)
     (import widget.video-player)
-
-    (def (camera-wall-card width height props)
-        (hero
-            :key props.id
-            :tag props.id
-            :child (sized-box
-                :width width :height height
-                :child (card
-                    :margin (edge-insets-all card-margin)
-                    :clip-behavior clip.anti-alias
-                    :child (stack
-                        :children (
-                            (positioned
-                                :top 0 :bottom 0 :left 0 :right 0
-                                :child (video-player
-                                    :url (?? props.preview_URL props.main_URL)
-                                    :fit box-fit.cover
-                                )
-                            )
-                            (positioned
-                                :top 0 :bottom 0 :left 0 :right 0
-                                :child (ink-well-overlay
-                                    :color colors.black
-                                    :on-tap (go :target applet-navigator :route 'camera :id props.id)
-                                    :title (title props)
-                                )
-                            )
-                        )
-                    )
-                )
-            )
-        )
-    )
 
     (def (camera-card palette width props)
         (if (props.active)

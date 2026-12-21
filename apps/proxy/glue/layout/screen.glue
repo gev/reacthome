@@ -76,7 +76,7 @@
         (screen
             :app-bar (app-bar
                 :back? true
-                :leading props.controls
+                :leading-group props.controls
                 :alignment (if (exists? props.controls) main-axis-alignment.start)
             )
             :background (background _)

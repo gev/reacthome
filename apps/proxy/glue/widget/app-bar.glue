@@ -30,6 +30,7 @@
             :children (flatten
                 (
                     (? props.back? (app-bar-back-button _))
+                    (?> section props.leading-group)
                     (?> (map section) props.leading)
                     (?> title-section props.title)
                     (?> (map section) props.trailing)
