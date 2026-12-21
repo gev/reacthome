@@ -49,10 +49,14 @@
                             )
                             (positioned
                                 :top 48 :bottom 0 :left 0 :right (+ diameter control-spacing)
-                                :child (center :child (padding
-                                    :padding (edge-insets-only :right (- section-spacing inset))
-                                    :child (body.controls inset)
-                                ))
+                                :child (column
+                                    :main-axis-alignment main-axis-alignment.center
+                                    :cross-axis-alignment cross-axis-alignment.stretch
+                                    :children (# (padding
+                                        :padding (edge-insets-only :right (- section-spacing inset))
+                                        :child (body.controls inset)
+                                    ))
+                                )
                             )
                         )
                     )
