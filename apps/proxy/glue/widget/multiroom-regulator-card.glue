@@ -28,6 +28,13 @@
         (throttle (duration :milliseconds 200))
     )
 
+    (def (multiroom-grid children)
+        (card-grid
+            (if (md-layout-width? media-query.size.width) regulator-card-grid device-card-grid)
+            children
+        )
+    )
+
     (def (multiroom-title props)
         (entity-tile
             :icon (
@@ -112,7 +119,7 @@
                 (range (length zone.source))
             )
         )
-        (card-grid device-card-grid (filter exists? sources))
+        (multiroom-grid (filter exists? sources))
     )
 
     (def (unbound-multiroom-regulator-card props)
@@ -136,7 +143,7 @@
                 (def lanamp (remote-persistent-state (take 23 props.bind)))
                 (listen (bound-multiroom-regulator-card props) zone lanamp)
             )
-            (card-grid device-card-grid (# (unbound-multiroom-regulator-card props)))
+            (multiroom-grid (# (unbound-multiroom-regulator-card props)))
         )
     )
 

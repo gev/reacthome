@@ -19,6 +19,7 @@
     (import widget.ventilation-regulator-active-card)
     (import widget.fan-regulator-card)
     (import widget.heater-regulator-active-card)
+    (import widget.multiroom-regulator-card)
 
     (def (scrolled-column props)
         (single-child-scroll-view
@@ -95,6 +96,9 @@
         (def curtains
             (select-collection curtain-regulator-active-card site.curtains)
         )
+        (def multiroom
+            (select-collection multiroom-regulator-card site.multiroom)
+        )
         (def temperature-regulator
             (select-collection (temperature-regulator-active-card site) site.thermostat)
         )
@@ -142,6 +146,12 @@
                         (scrolled-column
                             :width regulator-card-width
                             :children curtains
+                        )
+                    )
+                    (if (exists? multiroom)
+                        (scrolled-column
+                            :width regulator-card-width
+                            :children multiroom
                         )
                     )
                     (if (not (empty? heating))

@@ -19,6 +19,7 @@
     (import widget.ventilation-regulator-active-card)
     (import widget.fan-regulator-card)
     (import widget.heater-regulator-active-card)
+    (import widget.multiroom-regulator-card)
 
     (def (site-title props)
         (text
@@ -122,6 +123,13 @@
                     (concat site.light_220 site.light_LED)
                 )
                 (select-grid wide-card-grid curtain-regulator-active-card site.curtains)
+                (if (exists? site.multiroom)
+                    (column
+                        :spacing item-spacing
+                        :cross-axis-alignment cross-axis-alignment.start
+                        :children (select-collection multiroom-regulator-card site.multiroom)
+                    )
+                )
                 (climate-row site)
                 (if (exists? site.site)
                     (layout (media-row site-card-width site-card site.site))
