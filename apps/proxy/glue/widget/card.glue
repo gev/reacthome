@@ -128,7 +128,7 @@
     (def (toggle-card-style value)
         (def surface current-theme.color-scheme.surface)
         (
-            :card-color (? value surface (surface.with :a 0.25))
+            :card-color (? value (surface.with :a 0.5) (surface.with :a 0.25))
             :shape (if (! value) (toggle-frame 0.32))
             :elevation (? value 2 0)
         )
@@ -137,15 +137,15 @@
     (def (toggle-card props)
         (def header (if (exists? props.child) props.child (toggle-tile props)))
         (active-card (merge (toggle-card-style props.value) (
-            :key props.id
-            :tag props.id
-            :on-pressed props.on-pressed
-            :on-long-press props.on-long-press
-            :child (if (exists? props.slider)
-                (column :spacing control-spacing :children (# header props.slider))
-                header
-            )
-        )))
+                    :key props.id
+                    :tag props.id
+                    :on-pressed props.on-pressed
+                    :on-long-press props.on-long-press
+                    :child (if (exists? props.slider)
+                        (column :spacing control-spacing :children (# header props.slider))
+                        header
+                    )
+                )))
     )
 
     (def (unbound-card icon-symbol props)

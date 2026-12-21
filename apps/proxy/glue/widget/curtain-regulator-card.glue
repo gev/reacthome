@@ -19,7 +19,7 @@
             :key props.id
             :tag props.id
             :on-pressed (go :target applet-navigator :route 'non-positioned-curtain-regulator :id props.id)
-            :card-color current-theme.color-scheme.surface
+            :card-color (current-theme.color-scheme.surface.with :a 0.5)
             :child (curtain-heading (title props))
         )
     )

@@ -19,7 +19,7 @@
         (inactive-card
             :key props.id
             :tag props.id
-            :card-color current-theme.color-scheme.surface
+            :card-color (current-theme.color-scheme.surface.with :a 0.5)
             :child (column
                 :spacing control-spacing
                 :children (
