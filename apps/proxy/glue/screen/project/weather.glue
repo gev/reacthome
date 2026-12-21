@@ -129,6 +129,6 @@
     )
 
     (def (project-weather-screen props)
-        (select show props.id)
+        (read-site show props.id)
     )
 )

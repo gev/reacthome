@@ -67,6 +67,10 @@
         (select-row (widget (fit-card-width width constraints)) items)
     )
 
+    (def (site-row items constraints)
+        (scroll-row (read-site-collection (site-card (fit-card-width site-card-width constraints)) items))
+    )
+
     (def (site-climate site)
         (
             :heating (concat
@@ -132,7 +136,7 @@
                 )
                 (climate-row site)
                 (if (exists? site.site)
-                    (layout (media-row site-card-width site-card site.site))
+                    (layout (site-row site.site))
                 )
             )
         )

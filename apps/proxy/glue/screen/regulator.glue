@@ -11,8 +11,8 @@
 
     (def (regulator-screen handle args)
         (def regulator (remote-persistent-state args.id))
-        (def site (remote-persistent-state args.site))
-        (listen handle site regulator)
+        (def site (read (remote-persistent-state args.site)))
+        (listen (handle site) regulator)
     )
 
     (def (temperature-regulator-screen args)
