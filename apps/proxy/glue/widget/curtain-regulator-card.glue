@@ -25,17 +25,7 @@
     )
 
     (def (unbound-curtain-regulator-card props)
-        (inactive-card
-            :key props.id
-            :tag props.id
-            :card-color current-theme.color-scheme.surface-variant
-            :elevation 0
-            :child (disabled-entity-tile
-                :icon (:symbol (curtains.icons.opened))
-                :label (:text (title props))
-                :status (:text (select-locale i18n-not-available))
-            )
-        )
+        (unbound-card (curtains.icons.opened) props)
     )
 
     (def (card-content props)

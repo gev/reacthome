@@ -123,17 +123,7 @@
     )
 
     (def (unbound-multiroom-regulator-card props)
-        (inactive-card
-            :key props.id
-            :tag props.id
-            :card-color current-theme.color-scheme.surface-variant
-            :elevation elevation-unbound
-            :child (disabled-entity-tile
-                :icon (:symbol multiroom.icon)
-                :label (:text (title props))
-                :status (:text (select-locale i18n-not-available))
-            )
-        )
+        (unbound-card multiroom.icon props)
     )
 
     (def (card-content props)
