@@ -28,17 +28,20 @@
             (do
                 (def inset 24)
                 (def edge (- section-spacing card-padding))
-                (padding
-                    :padding (edge-insets-only :left edge :right (- edge inset))
-                    :child (row
-                        :cross-axis-alignment cross-axis-alignment.center
-                        :spacing control-spacing
-                        :children (
-                            (sized-box :width climate-dial-diameter :child dial)
-                            (expanded
-                                :child (padding
-                                    :padding (edge-insets-only :left (- section-spacing inset))
-                                    :child (body.controls inset)
+                (sized-box
+                    :height (+ climate-dial-diameter (* 4 item-spacing))
+                    :child (padding
+                        :padding (edge-insets-only :left edge :right (max 0 (- edge inset)))
+                        :child (row
+                            :cross-axis-alignment cross-axis-alignment.center
+                            :spacing control-spacing
+                            :children (
+                                (sized-box :width climate-dial-diameter :child dial)
+                                (expanded
+                                    :child (padding
+                                        :padding (edge-insets-only :left (- section-spacing inset))
+                                        :child (body.controls inset)
+                                    )
                                 )
                             )
                         )
