@@ -33,23 +33,29 @@
                 (def edge (- section-spacing card-padding))
                 (padding
                     :padding (edge-insets-only :right edge)
-                    :child (row
-                            :cross-axis-alignment cross-axis-alignment.start
-                            :spacing control-spacing
-                            :children (
-                                (expanded
-                                    :child (column
-                                        :cross-axis-alignment cross-axis-alignment.stretch
-                                        :main-axis-size main-axis-size.min
-                                        :spacing item-spacing
-                                        :children (# (body.title) (padding
+                    :child (stack
+                        :children (#
+                            (row
+                                :cross-axis-alignment cross-axis-alignment.start
+                                :spacing control-spacing
+                                :children (#
+                                    (expanded :child (sized-box))
+                                    (sized-box :width diameter :child dial)
+                                )
+                            )
+                            (positioned
+                                :top 0 :bottom 0 :left 0 :right (+ diameter control-spacing)
+                                :child (column
+                                    :cross-axis-alignment cross-axis-alignment.stretch
+                                    :children (# (body.title) (expanded
+                                        :child (center :child (padding
                                             :padding (edge-insets-only :right (- section-spacing inset))
                                             :child (body.controls inset)
                                         ))
-                                    )
+                                    ))
                                 )
-                                (sized-box :width diameter :child dial)
                             )
+                        )
                     )
                 )
             )
