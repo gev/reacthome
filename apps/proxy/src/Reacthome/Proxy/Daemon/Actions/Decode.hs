@@ -133,7 +133,9 @@ makeObject payload =
 fromAeson :: A.Value -> AST
 fromAeson = \case
     A.Object o -> Object $ bimap A.toText fromAeson <$> A.toList o
-    A.Array a -> List $ fromAeson <$> V.toList a
+    A.Array a
+        | V.null a -> List []
+        | otherwise -> List $ Symbol "#" : (fromAeson <$> V.toList a)
     A.String t -> String t
     A.Number n -> case floatingOrInteger n of
         Left f -> Float f
@@ -261,3 +263,4 @@ reference = String
 
 processKeyDefault :: A.Value -> Maybe AST
 processKeyDefault = Just . fromAeson
+
