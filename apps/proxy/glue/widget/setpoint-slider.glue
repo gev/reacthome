@@ -69,6 +69,7 @@
                 :device-on? props.device-on?
                 :solid-surface? modal-dial?
                 :value value
+                :reference-value props.reference-value
                 :min param.min
                 :max param.max
                 :diameter props.diameter

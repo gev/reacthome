@@ -29,8 +29,9 @@
         )
     )
 
-    (def (heater-range-slider values enabled? on-changed)
+    (def (heater-range-slider values enabled? on-changed reference-value)
         (horizontal-range-slider
+            :reference-value reference-value
             :min heater-temperature.min
             :max heater-temperature.max
             :start (head values)
@@ -43,7 +44,7 @@
         )
     )
 
-    (def (build-circular-range values enabled? on-changed constraints)
+    (def (build-circular-range values enabled? on-changed reference-value constraints)
         (def diameter (min large-dial-diameter constraints.width))
         (def scale (/ large-dial-diameter climate-dial-diameter))
         (def colors current-theme.color-scheme)
@@ -70,6 +71,7 @@
         )
         (try
             (circular-range-slider
+                :reference-value reference-value
                 :min heater-temperature.min
                 :max heater-temperature.max
                 :start (head values)
@@ -87,14 +89,14 @@
                 (column
                     :main-axis-size main-axis-size.min
                     :spacing control-spacing
-                    :children (# label (heater-range-slider values enabled? on-changed))
+                    :children (# label (heater-range-slider values enabled? on-changed reference-value))
                 )
             ))
         )
     )
 
-    (def (heater-circular-range-slider values enabled? on-changed)
-        (layout (build-circular-range values enabled? on-changed))
+    (def (heater-circular-range-slider values enabled? on-changed reference-value)
+        (layout (build-circular-range values enabled? on-changed reference-value))
     )
 
     (def (heater-range-state props)

@@ -24,7 +24,7 @@
                 :param CO2
                 :value (@ site CO2.property)
             )
-            :body (ventilation-regulator-system regulator colors)
+            :body (ventilation-regulator-system site regulator colors)
         )
     )
 

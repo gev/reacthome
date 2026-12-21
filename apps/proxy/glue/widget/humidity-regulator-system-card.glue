@@ -24,7 +24,7 @@
                 :param humidity
                 :value (@ site humidity.property)
             )
-            :body (humidity-regulator-system regulator colors)
+            :body (humidity-regulator-system site regulator colors)
         )
     )
 

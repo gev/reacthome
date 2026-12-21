@@ -42,6 +42,7 @@
                                 :colors props.colors
                                 :diameter climate-dial-diameter
                                 :value props.regulator.setpoint
+                                :reference-value (@ props.site props.param.property)
                                 :param props.param
                                 :action props.action
                             )

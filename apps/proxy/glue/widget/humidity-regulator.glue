@@ -13,12 +13,13 @@
     (import widget.setpoint-slider)
     (import widget.regulator-theme)
 
-    (def (setpoint regulator colors diameter)
+    (def (setpoint site regulator colors diameter)
         (setpoint-slider
             :device-on? (?? regulator.wet false)
             :colors colors
             :diameter diameter
             :value regulator.setpoint
+            :reference-value (@ site humidity.property)
             :param humidity
             :action (set-humidity-setpoint regulator.id)
         )
@@ -33,9 +34,9 @@
         )
     )
     
-    (def (humidity-regulator-system regulator colors)
+    (def (humidity-regulator-system site regulator colors)
         (
-            :dial (setpoint regulator colors)
+            :dial (setpoint site regulator colors)
             :controls (toggle regulator colors)
         )
     )
@@ -49,7 +50,7 @@
             :param humidity
             :colors colors
             :background-color (? regulator.wet theme-colors.surface-bright theme-colors.surface-dim)
-            :body (humidity-regulator-system regulator colors)
+            :body (humidity-regulator-system site regulator colors)
         )
     )
 

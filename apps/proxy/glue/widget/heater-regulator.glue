@@ -32,7 +32,7 @@
                     :main-axis-size main-axis-size.min
                     :spacing item-spacing
                     :children (#
-                        (heater-circular-range-slider values on? on-changed)
+                        (heater-circular-range-slider values on? on-changed sensor.temperature)
                         (regulator-toggle
                             :inset item-spacing
                             :colors (device-regulator-colors current-theme 'primary)

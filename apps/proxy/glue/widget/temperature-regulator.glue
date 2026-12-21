@@ -57,7 +57,7 @@
 
     (def speed-thumb-radius 10)
 
-    (def (setpoint regulator colors enabled? side diameter)
+    (def (setpoint site regulator colors enabled? side diameter)
         (setpoint-slider
             :device-on? enabled?
             :colors colors
@@ -65,6 +65,7 @@
             :side side
             :side-bottom-inset (- slider-track-inset speed-thumb-radius)
             :value regulator.setpoint
+            :reference-value (@ site temperature.property)
             :param temperature
             :action (set-temperature-setpoint regulator.id)
         )
@@ -113,11 +114,11 @@
         )
     )
 
-    (def (temperature-regulator-details mode regulator colors mode-selector)
+    (def (temperature-regulator-details site mode regulator colors mode-selector)
         (def enabled? (temperature-regulator-enabled? regulator mode))
         (
-            :dial (setpoint regulator colors enabled? _)
-            :dial-with-controls (setpoint regulator colors enabled?)
+            :dial (setpoint site regulator colors enabled? _)
+            :dial-with-controls (setpoint site regulator colors enabled?)
             :controls (\ (inset)
                 (column
                     :cross-axis-alignment cross-axis-alignment.stretch
@@ -133,8 +134,8 @@
         )
     )
 
-    (def (temperature-regulator-system mode regulator colors)
-        (temperature-regulator-details mode regulator colors _)
+    (def (temperature-regulator-system site mode regulator colors)
+        (temperature-regulator-details site mode regulator colors _)
     )
 
     (def (modal-content site regulator mode on-changed _)
@@ -149,7 +150,7 @@
                 theme-colors.surface-bright
                 theme-colors.surface-dim
             )
-            :body (temperature-regulator-details mode regulator colors
+            :body (temperature-regulator-details site mode regulator colors
                 (select-mode mode colors on-changed)
             )
         )
