@@ -44,7 +44,7 @@
     )
 
     (def (accept invite _)
-        (await
+        (then
             (ack invite)
             (webrtc-accept
                 :session invite.session_id
@@ -64,7 +64,7 @@
     )
 
     (def (add-tracks invite audio)
-        (await
+        (then
             (accept invite)
             (webrtc-add-track
                 :session invite.session_id
@@ -76,7 +76,7 @@
     (def (do-accept-call invite)
         (set-call-status invite.call_id call-status.accepted)
         (media-stop ring)
-        (await
+        (then
             (add-tracks invite)
             (media-audio-track _)
         )

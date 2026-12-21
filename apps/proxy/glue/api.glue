@@ -53,7 +53,7 @@
     )
 
     (def (watch props)
-        (await
+        (then
             (lambda (answer)
                 (webrtc-start (
                         :session_id props.session_id

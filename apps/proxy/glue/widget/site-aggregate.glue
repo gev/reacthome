@@ -111,7 +111,7 @@
         )
         (if (empty? props.sites)
             (aggregate props)
-            (go (map read (map remote-persistent-state props.sites)))
+            (await go (map remote-persistent-state props.sites))
         )
     )
 

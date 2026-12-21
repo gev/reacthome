@@ -76,10 +76,7 @@
             )
         )
         (if (exists? props.site)
-            (do
-                (def site (remote-persistent-state props.site))
-                (go (read site))
-            )
+            (await-site go props.site)
             (if (not (empty? props.acc))
                 (combine (map props.segment props.acc))
             )

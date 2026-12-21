@@ -11,8 +11,7 @@
     )
 
     (def (aggregate-gen rec props)
-        (def (next-level values)
-            (def sites (filter exists? values))
+        (def (next-level sites)
             (def children (map (\ (site) site.site) sites))
             (rec
                 :build props.build
@@ -22,7 +21,7 @@
         )
         (if (empty? props.ids)
             (props.build props.acc)
-            (next-level (map read (map remote-persistent-state props.ids)))
+            (await next-level (map remote-persistent-state props.ids))
         )
     )
 

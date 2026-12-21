@@ -6,15 +6,6 @@
     (import lib.data)
     (import lib.i18n)
 
-    (def (project-title project)
-        (text
-            :text (title project)
-            :max-lines 1
-            :overflow text-overflow.ellipsis
-            :style current-theme.text-theme.headline-large
-        )
-    )
-
     (def (systems-overview props show)
         (single-child-scroll-view
             :padding (edge-insets-symmetric :horizontal screen-padding)
@@ -22,7 +13,12 @@
                 :cross-axis-alignment cross-axis-alignment.start
                 :spacing section-spacing
                 :children (
-                    (select project-title props.project-id)
+                    (text
+                        :text (title props.project)
+                        :max-lines 1
+                        :overflow text-overflow.ellipsis
+                        :style current-theme.text-theme.headline-large
+                    )
                     (text
                         :text (select-locale i18n-systems)
                         :style current-theme.text-theme.title-large

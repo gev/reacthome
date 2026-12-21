@@ -36,11 +36,11 @@
         (screen
             :body body
             :app-bar (if (== props.current-screen 1)
-                (read-site themed-app-bar props.current-site-id)
+                (await-site themed-app-bar props.current-site-id)
                 (project-app-bar _)
             )
             :nav-bar (if (== props.current-screen 1)
-                (read-site (themed-nav-bar props) props.current-site-id)
+                (await-site (themed-nav-bar props) props.current-site-id)
                 (nav-bar props)
             )
             :snack-bar (connection-indicator

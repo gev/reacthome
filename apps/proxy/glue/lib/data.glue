@@ -2,7 +2,7 @@
     (export
         select
         select-collection
-        read-site
+        await-site
         title
     )
 
@@ -22,12 +22,8 @@
         )
     )
 
-    (def (read-site go key)
-        (def value (read (remote-persistent-state key)))
-        (if (exists? value)
-            (go value)
-            (sized-box :width 0 :height 0)
-        )
+    (def (await-site go key)
+        (await go (remote-persistent-state key))
     )
 
     (def (title props)
