@@ -63,6 +63,8 @@
                     :padding (edge-insets-only
                         :top (body-top props)
                         :bottom props.bottom
+                        :left props.left
+                        :right props.right
                     )
                     :child props.body
                 )
@@ -72,7 +74,11 @@
 
     (def (screen-layout props)
         (screen
-            :app-bar (app-bar :back? true)
+            :app-bar (app-bar
+                :back? true
+                :leading props.controls
+                :alignment (if (exists? props.controls) main-axis-alignment.start)
+            )
             :background (background _)
             :body (stack
                 :children (

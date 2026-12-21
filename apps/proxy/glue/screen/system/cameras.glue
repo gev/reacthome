@@ -1,18 +1,95 @@
 (module screen.system.cameras
     (export system-cameras-screen)
 
+    (import i18n.system)
     (import lib.data)
+    (import lib.i18n)
     (import lib.layout)
     (import lib.system)
-
-    (import screen.system.detail)
+    (import layout.screen)
+    (import layout.system)
     (import widget.camera-card)
+    (import widget.systems-aggregate)
 
     (def (site-devices props)
         (select-collection (camera-card _ camera-preview-width) props.camera)
     )
 
+    (def (view-button state mode value icon-name tooltip)
+        (icon-button
+            :tooltip tooltip
+            :on-pressed (\ () (write state value))
+            :style (button-style
+                :background-color (if (== mode value)
+                    current-theme.color-scheme.secondary-container
+                    colors.transparent
+                )
+            )
+            :child (icon :icon (symbol icon-name))
+        )
+    )
+
+    (def (view-controls state mode)
+        (#
+            (view-button state mode 0 'view_list (select-locale i18n-camera-sites))
+            (view-button state mode 2 'grid_view "2×2")
+            (view-button state mode 3 'grid_on "3×3")
+        )
+    )
+
+    (def (wall-grid columns cameras constraints)
+        (def gap item-spacing)
+        (def width (/ (- constraints.width (* gap (- columns 1))) columns))
+        (def height (/ (- constraints.height (* gap (- columns 1))) columns))
+        (single-child-scroll-view
+            :child (wrap
+                :spacing gap
+                :run-spacing gap
+                :children (map (camera-wall-card width height) cameras)
+            )
+        )
+    )
+
+    (def (wall-cameras columns values)
+        (def active (filter (\ (camera) (if (exists? camera) camera.active false)) values))
+        (if (empty? active)
+            (center :child (text :text (select-locale i18n-no-cameras)))
+            (layout (wall-grid columns active))
+        )
+    )
+
+    (def (wall columns sites)
+        (def ids (flatten (filter exists? (map (\ (site) site.camera) sites))))
+        (if (empty? ids)
+            (center :child (text :text (select-locale i18n-no-cameras)))
+            (listen (wall-cameras columns) (map remote-persistent-state ids))
+        )
+    )
+
+    (def (view state sites mode)
+        (def controls (view-controls state mode))
+        (if (== mode 0)
+            (system-layout
+                :system cameras
+                :devices (\ (_) site-devices)
+                :sites (filter (has-system cameras) sites)
+                :controls controls
+            )
+            (screen-layout
+                :controls controls
+                :left screen-padding
+                :right screen-padding
+                :bottom screen-padding
+                :body (wall mode sites)
+            )
+        )
+    )
+
     (def (system-cameras-screen props)
-        (system-screen props cameras site-devices)
+        (def mode (local-state 0))
+        (def (build sites)
+            (listen (view mode sites) mode)
+        )
+        (systems-aggregate props.id build)
     )
 )

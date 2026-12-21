@@ -30,8 +30,9 @@
         )
     )
 
-    (def (xs-system-layout body)
+    (def (xs-system-layout body controls)
         (screen-layout
+            :controls controls
             :header (sized-box :height 0)
             :bottom 128
             :footer (sized-box :height 80)

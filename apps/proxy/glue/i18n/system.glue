@@ -5,6 +5,8 @@
         i18n-light
         i18n-curtains
         i18n-cameras
+        i18n-camera-sites
+        i18n-no-cameras
         i18n-multiroom
         i18n-water
         i18n-leakage
@@ -40,6 +42,16 @@
     (def i18n-cameras (
             :en "Cameras"
             :ru "Камеры"
+        ))
+
+    (def i18n-camera-sites (
+            :en "Sites"
+            :ru "Зоны"
+        ))
+
+    (def i18n-no-cameras (
+            :en "No active cameras"
+            :ru "Нет активных камер"
         ))
 
     (def i18n-multiroom (

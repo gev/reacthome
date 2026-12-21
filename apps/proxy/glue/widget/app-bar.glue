@@ -26,7 +26,7 @@
         (row
             :spacing item-spacing
             :cross-axis-alignment cross-axis-alignment.center
-            :main-axis-alignment main-axis-alignment.space-between
+            :main-axis-alignment (?? props.alignment main-axis-alignment.space-between)
             :children (flatten
                 (
                     (? props.back? (app-bar-back-button _))

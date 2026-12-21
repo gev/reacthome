@@ -72,6 +72,7 @@
         (import layout.systems-xs)
         (xs-system-layout
             (sections (section-list (header props.system)) xs-devices false props)
+            props.controls
         )
     )
 
@@ -79,6 +80,7 @@
         (import layout.systems-md)
         (md-system-layout
             (sections (section-list (header props.system)) md-devices true props)
+            props.controls
         )
     )
 

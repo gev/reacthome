@@ -28,8 +28,9 @@
         )
     )
 
-    (def (md-system-layout body)
+    (def (md-system-layout body controls)
         (screen-layout
+            :controls controls
             :header (sized-box :height 0)
             :body body
         )
