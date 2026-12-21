@@ -4,11 +4,20 @@
     (import widget.connection-indicator)
     (import widget.project-app-bar)
     (import widget.screen)
+    (import widget.site-theme)
+    (import lib.data)
+
+    (def (themed-app-bar props site)
+        (with-site-palette (\ (palette) (project-app-bar props)) site)
+    )
 
     (def (md-project-layout body props constraints)
         (screen
             :body body
-            :app-bar (project-app-bar props)
+            :app-bar (if (== props.current-screen 1)
+                (select (themed-app-bar props) props.current-site-id)
+                (project-app-bar props)
+            )
             :snack-bar (connection-indicator
                 :connected-position -48
                 :disconnected-position (+ media-query.padding.top 12)

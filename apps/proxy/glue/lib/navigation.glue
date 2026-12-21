@@ -8,6 +8,8 @@
         go
         go-root
         go-site
+        go-child-site
+        current-site
     )
 
     (import lib.indexed-screens)
@@ -15,6 +17,7 @@
     (def applet-navigator global-key)
     (def project-navigator global-key)
     (def systems-navigator global-key)
+    (def current-site (local-state _))
 
     (def back
         (\ ()
@@ -47,13 +50,27 @@
                     :target project-navigator
                     :route 'site
                     :id props.id
+                    :previous-site (read current-site)
                 )
                 (jump-or-push
                     :target project-navigator
                     :route 'index
                 )
             )
+            (write current-site props.id)
             (project-screens.select-screen 1)
+        )
+    )
+
+    (def (go-child-site props)
+        (\ ()
+            (jump-or-push
+                :target project-navigator
+                :route 'site
+                :id props.id
+                :previous-site (read current-site)
+            )
+            (write current-site props.id)
         )
     )
 )

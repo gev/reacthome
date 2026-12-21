@@ -2,27 +2,47 @@
     (export xs-project-layout)
 
     (import lib.navigation)
+    (import lib.data)
 
     (import widget.floating-bar)
     (import widget.compact-nav-bar)
     (import widget.connection-indicator)
     (import widget.screen)
+    (import widget.site-theme)
+
+    (def (project-app-bar props)
+        (row
+            :main-axis-alignment main-axis-alignment.end
+            :children (
+                (floating-bar
+                    :child (icon-button
+                        :child (icon :icon (symbol 'settings))
+                        :on-pressed (go :route 'settings :target applet-navigator)
+                    )
+                )
+            )
+        )
+    )
+
+    (def (themed-app-bar site)
+        (with-site-palette (\ (palette) (project-app-bar _)) site)
+    )
+
+    (def (themed-nav-bar props site)
+        (with-site-palette (\ (palette) (nav-bar props)) site)
+    )
 
     (def (xs-project-layout body props constraints)
         (screen
             :body body
-            :app-bar (row
-                :main-axis-alignment main-axis-alignment.end
-                :children (
-                    (floating-bar
-                        :child (icon-button
-                            :child (icon :icon (symbol 'settings))
-                            :on-pressed (go :route 'settings :target applet-navigator)
-                        )
-                    )
-                )
+            :app-bar (if (== props.current-screen 1)
+                (select themed-app-bar props.current-site-id)
+                (project-app-bar _)
             )
-            :nav-bar (nav-bar props)
+            :nav-bar (if (== props.current-screen 1)
+                (select (themed-nav-bar props) props.current-site-id)
+                (nav-bar props)
+            )
             :snack-bar (connection-indicator
                 :connected-position -48
                 :disconnected-position (+ media-query.padding.top 12)

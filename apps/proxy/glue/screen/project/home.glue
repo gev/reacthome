@@ -17,7 +17,16 @@
     )
 
     (def (site-screen props args)
-        (select (site-layout props) args.id)
+        (pop-scope
+            :on-pop-invoked (\ (did-pop)
+                (if did-pop
+                    (if (== (read current-site) args.id)
+                        (write current-site args.previous-site)
+                    )
+                )
+            )
+            :child (select (site-layout props) args.id)
+        )
     )
 
     (def (site-route props args)
