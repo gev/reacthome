@@ -18,16 +18,16 @@ package *
 source-repository-package
     type:     git
     location: https://github.com/gev/glue.git
-    tag:      169413d5536a35b6abc7d98a930eaff24d16c323
+    tag:      300b57a6bc82b9fbd72e188f8cce380aa4eef6ba
     subdir:   haskell/glue
 
 source-repository-package
     type:     git
     location: https://github.com/gev/network.git
-    tag:      297ea723ec5d2d30ad0512d613575ab8378cc50c
+    tag:      300b57a6bc82b9fbd72e188f8cce380aa4eef6ba
     post-checkout-command:   sh -c "autoreconf -i"
 
 source-repository-package
     type:     git
     location: https://github.com/SnejUgal/typedKanren.git
-    tag:      3f9bbf0eef235e3a2e86ce97b6c66d8a1139584e
+    tag:      300b57a6bc82b9fbd72e188f8cce380aa4eef6ba
