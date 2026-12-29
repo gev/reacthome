@@ -18,30 +18,25 @@ package *
 source-repository-package
     type:     git
     location: https://github.com/gev/glue.git
-    tag:      7bd08210c63979051bb13c74c0800bb9891c540c
+    tag:      2274790f495d11473da9c5ed6a2250e67677cadd
     subdir:   haskell/glue
 
 source-repository-package
     type:     git
     location: https://github.com/gev/glue.git
-    tag:      7bd08210c63979051bb13c74c0800bb9891c540c
+    tag:      2274790f495d11473da9c5ed6a2250e67677cadd
     subdir:   haskell/logic
 
 source-repository-package
     type:     git
     location: https://github.com/gev/glue.git
-    tag:      7bd08210c63979051bb13c74c0800bb9891c540c
+    tag:      2274790f495d11473da9c5ed6a2250e67677cadd
     subdir:   haskell/types
 
 source-repository-package
     type:     git
     location: https://github.com/SnejUgal/typedKanren.git
     tag:      3f9bbf0eef235e3a2e86ce97b6c66d8a1139584e
-
-source-repository-package
-    type: git
-    location: https://github.com/SnejUgal/typedKanren.git
-    tag: 3f9bbf0eef235e3a2e86ce97b6c66d8a1139584e
     
 source-repository-package
     type:     git
