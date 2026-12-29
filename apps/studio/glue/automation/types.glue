@@ -2,9 +2,10 @@
     (export
         RelayModel
         RelayModule
-        RelayChannel
+        InputRelayChannel RelayChannel
     )
 
+    (import common.types)
     (import electrical.types)
 
     ; Separate a catalog model, an installed module and a channel assignment. A module can serve
@@ -17,19 +18,22 @@
     ; :min_voltage_v and :max_voltage_v bound the contact voltage in volts, inclusively.
     ; :max_current_a records the contact rating in amperes. Validation currently compares
     ; voltage and current kind only.
-    (type RelayModel (
+    (type RelayModelFields (
             :name String
-            :channels Integer
+            :channels PositiveInteger
             :power PowerSpec
             :control ControlSpec
             :contact ContactSpec
             :power_supply Supply
             :switches_ac Bool
             :switches_dc Bool
-            :min_voltage_v Integer
-            :max_voltage_v Integer
-            :max_current_a Number
+            :min_voltage_v PositiveInteger
+            :max_voltage_v PositiveInteger
+            :max_current_a PositiveNumber
         ))
+
+    (def (ordered_voltage? model) (<= model.min_voltage_v model.max_voltage_v))
+    (type RelayModel (intersection RelayModelFields ordered_voltage?))
 
     ; :id is the project tag shared by all references to this installed unit. :model supplies
     ; its capabilities. Two units of the same model can both use channel one because their IDs
@@ -42,8 +46,9 @@
     ; :module refers to the installed device and :index selects a channel, counting from one.
     ; The pair is the allocation key. An integer outside the model range is representable so
     ; validation can report the offending load.
-    (type RelayChannel (
-            :module RelayModule
-            :index Integer
-        ))
+    (type InputRelayChannel (:module RelayModule :index Integer))
+    (def (channel_in_range? channel)
+        (valid? (Between Integer 1 channel.module.model.channels) channel.index)
+    )
+    (type RelayChannel (intersection InputRelayChannel channel_in_range?))
 )

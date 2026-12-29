@@ -12,7 +12,7 @@ Imports: [`automation.types`](../../automation/types.md), [`automation.catalog`]
 
 Exports: `main`.
 
-Private definitions: `expect`, `issue`, `with_breaker`, `without_pe`, `swap_neutral`, `reverse_link`, `second_path`, `second_links`, `two_groups`, `numeric`, `second`, `wrong_terminal`, `wrong_pugv`, `other_path`, `alternate_breaker`, `alternate_relay`, `legacy_load`, `shared_report`, `invalid_report`, `numeric_report`, `reversed_run`, `broken_run`, `invalid_branch`, `bad_channel`, `other_channel`, `dc_load`, `crossed_uses`, `zero_supply`, `zero_voltage_branch`.
+Private definitions: `expect`, `issue`, `with_breaker`, `without_pe`, `swap_neutral`, `reverse_link`, `second_path`, `second_links`, `two_groups`, `numeric`, `second`, `wrong_terminal`, `wrong_pugv`, `other_path`, `alternate_breaker`, `relay_spec`, `reference_row`, `alternate_relay`, `legacy_load`, `shared_report`, `invalid_report`, `numeric_report`, `reversed_run`, `broken_run`, `invalid_branch`, `bad_channel`, `other_channel`, `dc_load`, `crossed_uses`, `zero_supply`, `zero_voltage_branch`, `invalid_ratings`.
 
 ## Electrical type families
 
@@ -21,6 +21,31 @@ terminal names, catalog layouts and breaker sides. They also check that
 a zero voltage yields five ordered findings, and that a misplaced tap
 reaches endpoint validation. See [electrical.types](../../electrical/types.md)
 and the [full suite](tests.glue).
+
+## Numeric constraints
+
+The 35 numeric scenarios check cross-sections, conductor and channel
+indices, relay and breaker ratings, load power and inclusive catalog ranges.
+They exercise both direct type checks and the diagnostic path. For example,
+the fourth core fails for the reference cable but passes for a four-core cable.
+
+```lisp
+(expect "wire cross-section"
+    (each (lambda (area)
+        (valid? Wire (:id "W1" :spec pugv :area_mm2 area)))
+        (# -1.0 0.0 1.5 1))
+    (# false false true false))
+```
+
+```lisp
+(expect "core bounds include the first and last core"
+    (each (lambda (i) (valid? Core (:cable cable :index i)))
+        (# -1 0 1 3 4 1.5))
+    (# false false true true false false))
+(expect "core bound follows the selected cable"
+    (valid? Core (:cable (:id "C3" :installation 'exposed
+        :spec (:family nym :cores 4 :area_mm2 2.5)) :index 4)) true)
+```
 
 ## Type validation cases
 
@@ -92,9 +117,12 @@ Create a second aggregate load with its own cable and jumper. Share the relay, b
 
 ```lisp
 (def (second_path index)
-    (construct Branch (:load (construct LightingGroup (:id "L2" :supply mains :rated_power_w 70.0))
-        :channel (construct RelayChannel (:module relay :index index))
-        :breaker breaker :neutral neutral :earth earth
+    (construct InputBranch (
+        :load (construct LightingGroup (:id "L2" :supply mains :rated_power_w 70.0))
+        :channel (construct InputRelayChannel (:module relay :index index))
+        :breaker breaker
+        :neutral neutral
+        :earth earth
         :cable (construct Cable (:id "C2" :spec nym_3x15 :installation 'concealed))
         :jumper (construct Wire (:id "W2" :spec pugv :area_mm2 1.5)))))
 ```
@@ -180,15 +208,34 @@ Reuse the original breaker tag with the known lower-current model. Its capacity 
 (def alternate_breaker (construct CircuitBreaker (:id "QF1" :model nb1_c6 :required_current_a 10)))
 ```
 
+## `relay_spec` and `reference_row`
+
+Build candidates without constructing a checked model first. Tests use
+`valid?` to compare each candidate with the expected result.
+
+```lisp
+(def (relay_spec channels low high current)
+    (:name "Test relay" :channels channels
+        :power relay_power :power_supply relay_12.power_supply
+        :control relay_control :contact relay_contact
+        :switches_ac true :switches_dc false
+        :min_voltage_v low :max_voltage_v high :max_current_a current))
+(def (reference_row area low_open high_open low_hidden high_hidden low_kw high_kw)
+    (:area_mm2 area
+        :open_min_a low_open :open_max_a high_open
+        :hidden_min_a low_hidden :hidden_max_a high_hidden
+        :min_kw low_kw :max_kw high_kw))
+```
+
 ## `alternate_relay`
 
 Give the existing automation tag a different model definition. The selected second channel is within both models' ranges, so the conflict is about inconsistent device identity rather than an invalid channel.
 
 ```lisp
-(def alternate_relay (construct RelayModule (:id "A1" :model
-    (construct RelayModel (:name "Test relay" :channels 2 :power relay_power :power_supply relay_12.power_supply
-        :control relay_control :contact relay_contact :switches_ac true :switches_dc false
-        :min_voltage_v 24 :max_voltage_v 230 :max_current_a 15)))))
+(def alternate_relay
+    (construct RelayModule (
+        :id "A1"
+        :model (construct RelayModel (relay_spec 2 24 230 15)))))
 ```
 
 ## `legacy_load`

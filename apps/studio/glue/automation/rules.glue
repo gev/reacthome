@@ -20,13 +20,12 @@
 
     (def (check_channel channels channel load)
         (def model channel.module.model)
-        (type ChannelIndex (Between Integer 1 model.channels))
-        (type ExclusiveChannel (OnceBy RelayChannel channels channel_key))
+        (type ExclusiveChannel (OnceBy InputRelayChannel channels channel_key))
         (type ContactVoltage (Between Integer model.min_voltage_v model.max_voltage_v))
         (type SwitchedKind (intersection CurrentKind (switches? model)))
 
         (flatten (#
-            (require_type ChannelIndex channel.index load.id 'unknown_channel 'channel)
+            (require_type RelayChannel channel load.id 'unknown_channel 'channel)
             (require_type ExclusiveChannel channel load.id 'channel_in_use 'channel)
             (require_type ContactVoltage load.supply.voltage_v
                 load.id 'relay_voltage_mismatch 'voltage_v)

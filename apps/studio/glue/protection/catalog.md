@@ -8,7 +8,7 @@ In C10 the letter specifies the trip curve and the number gives nominal current 
 
 ## Module interface
 
-Imports: [`protection.types`](types.md).
+Imports: [`common.types`](../common/types.glue), [`protection.types`](types.md).
 
 Exports: `breaker_series`, `breaking_options_ka`, `nb1_c6`, `generic_c10`, `breaking_capacities`.
 
@@ -27,7 +27,7 @@ The family names identify alternatives in the reference material. The missing-da
 Possible values of breaking capacity expressed in kiloamperes. Even a single available choice in this list would not establish a model-to-capacity association.
 
 ```lisp
-(def breaking_options_ka (# 4.5 6 10))
+(def breaking_options_ka (construct (List PositiveNumber) (4.5 6 10)))
 ```
 
 ## `breaker_in`

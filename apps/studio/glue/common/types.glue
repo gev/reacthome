@@ -2,6 +2,7 @@
     (export
         PositiveInteger
         PositiveFloat
+        PositiveNumber
         Between
         NonEmpty
         Exactly
@@ -14,6 +15,7 @@
     ; Check the base type before calling a predicate that assumes its shape.
     (type PositiveInteger (intersection Integer positive?))
     (type PositiveFloat (intersection Float positive?))
+    (type PositiveNumber (intersection Number positive?))
     (type (Between t low high) (intersection t (between? low high)))
 
     ; Only the empty list can have all its elements in Never.

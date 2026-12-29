@@ -8,9 +8,9 @@ When replacing the model, keep the required current unchanged. This makes the co
 
 ## Module interface
 
-Imports: [`electrical.types`](../electrical/types.md).
+Imports: [`common.types`](../common/types.glue), [`electrical.types`](../electrical/types.md).
 
-Exports: `BreakerRequirement`, `TripCurve`, `IncomingSpec`, `OutgoingSpec`, `BreakerPort`, `BreakerModel`, `BreakingCapacity`, `CircuitBreaker`.
+Exports: `BreakerRequirement`, `TripCurve`, `IncomingSpec`, `OutgoingSpec`, `BreakerPort`, `BreakerModel`, `BreakingCapacity`, `InputCircuitBreaker`, `CircuitBreaker`.
 
 ## `TripCurve`
 
@@ -25,12 +25,12 @@ The lowercase symbols denote the B, C and D trip curves. The project selects its
 `:poles` specifies the required pole count and `:curve` the required trip curve for a project. The current requirement varies by circuit and is recorded on the installed breaker instead.
 
 ```lisp
-(type BreakerRequirement (:poles Integer :curve TripCurve))
+(type BreakerRequirement (:poles PositiveInteger :curve TripCurve))
 ```
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `:poles` | `Integer` | Required pole count |
+| `:poles` | `PositiveInteger` | Required pole count |
 | `:curve` | `TripCurve` | Required trip curve |
 
 ## `BreakerPort`
@@ -54,45 +54,49 @@ The lowercase symbols denote the B, C and D trip curves. The project selects its
 `:name` identifies the catalog entry. `:poles` counts poles, `:rated_current_a` is rated current in amperes and `:curve` is the trip curve. `:incoming` and `:outgoing` carry the two port definitions. Changing a terminal changes the endpoint expected by the wiring rule.
 
 ```lisp
-(type BreakerModel (:name String :poles Integer :rated_current_a Integer
+(type BreakerModel (:name String :poles PositiveInteger :rated_current_a PositiveInteger
                     :curve TripCurve :incoming IncomingSpec :outgoing OutgoingSpec))
 ```
 
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `:name` | `String` | Model designation |
-| `:poles` | `Integer` | Number of poles |
-| `:rated_current_a` | `Integer` | Nominal current in amperes |
+| `:poles` | `PositiveInteger` | Number of poles |
+| `:rated_current_a` | `PositiveInteger` | Nominal current in amperes |
 | `:curve` | `TripCurve` | Trip characteristic |
 | `:incoming` | `IncomingSpec` | Input port |
 | `:outgoing` | `OutgoingSpec` | Output port |
 
 ## `BreakingCapacity`
 
-`:model` is the complete model record used for equality in the catalog lookup. `:ka` is the breaking capacity in kiloamperes. Keeping this fact separate lets the validator distinguish unknown capacity from a measured value of zero.
+`:model` is the complete model record used for equality in the catalog lookup. `:ka` is the breaking capacity in kiloamperes. A known rating must be positive. Omit the row when the capacity is unknown.
 
 ```lisp
-(type BreakingCapacity (:model BreakerModel :ka Number))
+(type BreakingCapacity (:model BreakerModel :ka PositiveNumber))
 ```
 
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `:model` | `BreakerModel` | Exact breaker model |
-| `:ka` | `Number` | Breaking capacity in kiloamperes |
+| `:ka` | `PositiveNumber` | Breaking capacity in kiloamperes |
 
 ## `CircuitBreaker`
 
 `:id` identifies one installed breaker. `:model` is the selected model. `:required_current_a` is the current in amperes required by the design. Saving both values allows a mismatch to be reported even if every connection is present.
 
+The checked breaker requires a positive integer design current. `InputCircuitBreaker` preserves the submitted value for comparison with the model rating.
+
 ```lisp
-(type CircuitBreaker (:id String :model BreakerModel :required_current_a Integer))
+(type (BreakerOf current) (:id String :model BreakerModel :required_current_a current))
+(type InputCircuitBreaker (BreakerOf Integer))
+(type CircuitBreaker (BreakerOf PositiveInteger))
 ```
 
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `:id` | `String` | Installed breaker tag |
 | `:model` | `BreakerModel` | Selected product |
-| `:required_current_a` | `Integer` | Project current requirement in amperes |
+| `:required_current_a` | `PositiveInteger` | Project current requirement in amperes |
 
 ## Imported by
 

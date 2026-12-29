@@ -14,7 +14,7 @@ The following types capture the bounds, keys and tables supplied by a caller.
 
 | Type | Condition |
 | --- | --- |
-| `PositiveInteger`, `PositiveFloat` | Value of the declared numeric type greater than zero |
+| `PositiveInteger`, `PositiveFloat`, `PositiveNumber` | Value of the declared numeric type greater than zero |
 | `(Between t low high)` | Number of type `t` within both inclusive bounds |
 | `(NonEmpty t)` | One or more elements, each of type `t` |
 | `(Exactly t n rows related?)` | Candidate of type `t` related to exactly `n` rows |
@@ -29,10 +29,12 @@ assignment in `channels`. The two fields together identify the contact.
 ```lisp
 (def (channel_key channel)
     (:device channel.module.id :index channel.index))
-(type ExclusiveChannel (OnceBy RelayChannel channels channel_key))
+(type ExclusiveChannel (OnceBy InputRelayChannel channels channel_key))
 (require_type ExclusiveChannel channel load.id 'channel_in_use 'channel)
 ```
 
+`RelayChannel` checks the range separately. `InputRelayChannel` lets the
+checker count a submitted assignment even if its number is out of range.
 A key absent from the table fails `OnceBy`. To test a proposed assignment
 against existing rows, use `(Exactly RelayChannel 0 channels (same_key? channel_key))`.
 

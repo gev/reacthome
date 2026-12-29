@@ -30,7 +30,7 @@ Convert an installed core into a connection row. Capture the cable ID and the co
 
 ```lisp
 (def (connect core a b)
-    (construct Connection (:conductor core.cable.id :index core.index :a a :b b)))
+    (construct InputConnection (:conductor core.cable.id :index core.index :a a :b b)))
 ```
 
 ## `wire_link`
@@ -39,7 +39,7 @@ A single wire has one conductor at index one. Use the same connection shape as a
 
 ```lisp
 (def (wire_link wire a b)
-    (construct Connection (:conductor wire.id :index 1 :a a :b b)))
+    (construct InputConnection (:conductor wire.id :index 1 :a a :b b)))
 ```
 
 ## `same_ends`
@@ -62,7 +62,7 @@ Find rows with the expected conductor ID and index. Exactly one match permits an
 (type OneMatch 1)
 (def (check_link links expected role)
     (def matches (select (same_key? link_key expected) links))
-    (type ExpectedEnds (intersection Connection (same_ends expected)))
+    (type ExpectedEnds (intersection InputConnection (same_ends expected)))
     (match (length matches)
         (NoMatches (require false expected.conductor 'missing_connection role))
         (OneMatch

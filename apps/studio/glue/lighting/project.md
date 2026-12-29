@@ -6,6 +6,11 @@ This module places the intended branch next to the observed connection schedule.
 
 Change only the assigned channel from one to two. The assignment is in range, but the observed phase and jumper still address the first channel. Expect two endpoint mismatches.
 
+The editable project uses the input variants of [branch and load](types.md),
+[channel](../automation/types.md), [breaker](../protection/types.md),
+[wire and core](../wiring/types.md). This keeps
+invalid assignments available for the full report.
+
 ## Module interface
 
 Imports: [`automation.types`](../automation/types.md), [`automation.catalog`](../automation/catalog.md), [`electrical.types`](../electrical/types.md), [`marking.types`](../marking/types.md), [`protection.types`](../protection/types.md), [`protection.catalog`](../protection/catalog.md), [`wiring.types`](../wiring/types.md), [`wiring.catalog`](../wiring/catalog.md), [`wiring.connections`](../wiring/connections.md), [`lighting.types`](types.md), [`lighting.catalog`](catalog.md).
@@ -17,7 +22,7 @@ Exports: `living_room`, `relay`, `channel`, `breaker`, `cable`, `jumper`, `neutr
 The aggregate lighting load represents an entire group, regardless of the fixture count. Its ID is the external device tag. Its supply comes from project policy and the floating-point power is the total in watts. The lighting rules require the declared power to be positive.
 
 ```lisp
-(def living_room (construct LightingGroup (:id "L1" :supply mains :rated_power_w 500.0)))
+(def living_room (construct InputLightingGroup (:id "L1" :supply mains :rated_power_w 500.0)))
 ```
 
 ## `relay`
@@ -33,7 +38,7 @@ One installed relay identified by the automation prefix. The model comes from th
 Allocate the first channel of the installed module. The channel number also appears in the relay port address and in both endpoint-derived labels. When editing the channel, compare it with both rows that refer to the relay.
 
 ```lisp
-(def channel (construct RelayChannel (:module relay :index 1)))
+(def channel (construct InputRelayChannel (:module relay :index 1)))
 ```
 
 ## `breaker`
@@ -41,7 +46,7 @@ Allocate the first channel of the installed module. The channel number also appe
 The project requests the current shown on this branch. The generic model meets the nominal requirement but has no model-specific breaking capacity record. That is why the default report can contain a missing parameter and zero violations.
 
 ```lisp
-(def breaker (construct CircuitBreaker (:id "QF1" :model generic_c10 :required_current_a 10)))
+(def breaker (construct InputCircuitBreaker (:id "QF1" :model generic_c10 :required_current_a 10)))
 ```
 
 ## `cable`
@@ -54,10 +59,10 @@ One physical cable selected from the wiring catalog. The run carries three conne
 
 ## `jumper`
 
-The short panel wire has its own conductor key, material specification and area in square millimetres. Its single connection links the selected contact to the breaker port named by the source table.
+The short panel wire has its own conductor key, material specification and area in square millimetres. Setting its area to `0.0` gives an `invalid_area` finding for W1. Its single connection links the selected contact to the breaker port named by the source table.
 
 ```lisp
-(def jumper (construct Wire (:id "W1" :spec pugv :area_mm2 1.5)))
+(def jumper (construct InputWire (:id "W1" :spec pugv :area_mm2 1.5)))
 ```
 
 ## `neutral`
@@ -81,7 +86,7 @@ The protective bus has a separate role and terminal address. A link to its tap m
 Assemble the intended line from the load, selected channel, protective device, two runs and two buses. The branch states which objects belong together; the connection rows describe the actual pins supplied for checking.
 
 ```lisp
-(def branch (construct Branch (:load living_room :channel channel :breaker breaker
+(def branch (construct InputBranch (:load living_room :channel channel :breaker breaker
     :cable cable :jumper jumper :neutral neutral :earth earth)))
 ```
 
@@ -102,9 +107,9 @@ The two project tables provide four physical links. The first three rows belong 
 
 ```lisp
 (def connections (#
-    (connect (construct Core (:cable cable :index 1)) (pin "L1" 'supply 220 'L)  (pin "A1" 'contact 1 'input))
-    (connect (construct Core (:cable cable :index 2)) (pin "L1" 'supply 220 'N)  (pin "N1" 'distribution 1 'tap))
-    (connect (construct Core (:cable cable :index 3)) (pin "L1" 'supply 220 'PE) (pin "PE1" 'distribution 1 'tap))
+    (connect (construct InputCore (:cable cable :index 1)) (pin "L1" 'supply 220 'L)  (pin "A1" 'contact 1 'input))
+    (connect (construct InputCore (:cable cable :index 2)) (pin "L1" 'supply 220 'N)  (pin "N1" 'distribution 1 'tap))
+    (connect (construct InputCore (:cable cable :index 3)) (pin "L1" 'supply 220 'PE) (pin "PE1" 'distribution 1 'tap))
     (wire_link jumper (pin "A1" 'contact 1 'output) (pin "QF1" 'outgoing 1 'terminal_2))))
 ```
 

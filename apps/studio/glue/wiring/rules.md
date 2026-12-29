@@ -14,12 +14,14 @@ Exports: `check_wire`, `check_cable`.
 
 ## `check_wire`
 
-Compare the complete wire specification, including its material, with the requested product. A mismatch is attributed to the actual wire ID. This check is independent of the jumper endpoint comparison and the example wire area.
+Compare the complete wire specification, including its material, with the requested product. A mismatch is attributed to the actual wire ID. Independently, `Wire` requires a positive cross-section. The report can contain both `unsupported_wire` and `invalid_area` for the same jumper.
 
 ```lisp
 (def (check_wire wire spec)
     (type RequiredWire (eq spec))
-    (require_type RequiredWire wire.spec wire.id 'unsupported_wire 'spec))
+    (flatten (#
+        (require_type RequiredWire wire.spec wire.id 'unsupported_wire 'spec)
+        (require_type Wire wire wire.id 'invalid_area 'area_mm2))))
 ```
 
 ## `check_cable`

@@ -8,7 +8,7 @@ Change the neutral core destination from N1 to PE1. The route query still resolv
 
 ## Module interface
 
-Imports: [`common.predicates`](../common/predicates.glue), [`common.records`](../common/records.md), [`common.types`](../common/types.glue), [`electrical.types`](../electrical/types.md), [`validation.rules`](../validation/rules.md), [`wiring.types`](../wiring/types.md), [`wiring.connections`](../wiring/connections.md), [`lighting.catalog`](catalog.md).
+Imports: [`common.records`](../common/records.md), [`common.types`](../common/types.glue), [`electrical.types`](../electrical/types.md), [`validation.rules`](../validation/rules.md), [`wiring.types`](../wiring/types.md), [`wiring.connections`](../wiring/connections.md), [`lighting.catalog`](catalog.md).
 
 Exports: `check_connections`, `known_link`.
 
@@ -62,7 +62,7 @@ For one intended branch, validate the roles of the two buses, expand the catalog
     (def cable path.cable)
     (def (load_link core)
         (def (via endpoints device index)
-            (connect (construct Core (:cable cable :index core.index))
+            (connect (construct InputCore (:cable cable :index core.index))
                 (pin load.id 'supply load.supply.voltage_v endpoints.name)
                 (pin device endpoints.kind index endpoints.terminal)))
         (match core.role
@@ -81,16 +81,16 @@ For one intended branch, validate the roles of the two buses, expand the catalog
 
 ## `known_link`
 
-For one submitted row, count how many branches own this conductor and index. A cable owns its declared range of cores; a jumper owns index one. Zero owners means an unknown run or an out-of-range index. More than one owner makes the assignment ambiguous. This is the reverse direction of the expected-link check.
+For one submitted row, count how many branches own this conductor and index. `Core` checks the index against the selected cable. A jumper owns index one. Zero owners means an unknown run or an out-of-range index. More than one owner makes the assignment ambiguous. This is the reverse direction of the expected-link check.
 
 ```lisp
 (def (owned_by? item path)
     (or
         (and (eq item.conductor path.cable.id)
-             (between? 1 path.cable.spec.cores item.index))
+             (valid? Core (:cable path.cable :index item.index)))
         (and (eq item.conductor path.jumper.id) (eq item.index 1))))
 (def (known_link branches item)
-    (type OwnedConnection (Exactly Connection 1 branches owned_by?))
+    (type OwnedConnection (Exactly InputConnection 1 branches owned_by?))
     (require_type OwnedConnection item item.conductor 'unknown_or_shared_conductor 'index))
 ```
 

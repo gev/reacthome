@@ -94,6 +94,11 @@ values from checked equipment. Use `InputSupply` for an editable load and
 `ACSupply` or `DCSupply` for a checked catalog value. The wiring table keeps
 `InputTerminal` records so a bad channel or pin can be diagnosed.
 
+[Cable and wire types](glue/wiring/types.md) require positive floating-point
+cross-sections. `Core` checks the index against the selected cable, from
+one through its core count. [RelayChannel](glue/automation/types.md) uses
+the same inclusive rule with the channel count of the selected model.
+
 ## Lighting
 
 [Types](glue/lighting/types.glue) composes one aggregate load and its branch
@@ -107,7 +112,7 @@ assigns device prefixes and builds label pairs. [Rules](glue/lighting/rules.glue
 combines the findings into one report.
 
 [Project](glue/lighting/project.glue) declares the branches and their connections.
-[Tests](glue/tests/lighting/tests.glue) checks ordered findings for 70 scenarios.
+[Tests](glue/tests/lighting/tests.glue) checks ordered findings for 105 scenarios.
 [Report cases](glue/tests/lighting/report_cases.glue) supplies independent inputs for
 the CLI rendering tests. These two test modules are leaves in the import graph.
 

@@ -4,7 +4,6 @@
         known_link
     )
 
-    (import common.predicates)
     (import common.records)
     (import common.types)
     (import electrical.types)
@@ -83,7 +82,7 @@
         (def (load_link core)
             (def (via endpoints device index)
                 (connect
-                    (construct Core (:cable cable :index core.index))
+                    (construct InputCore (:cable cable :index core.index))
                     (pin load.id 'supply load.supply.voltage_v endpoints.name)
                     (pin device endpoints.kind index endpoints.terminal)
                 )
@@ -131,13 +130,13 @@
     (def (owned_by? item path)
         (or
             (and (eq item.conductor path.cable.id)
-                 (between? 1 path.cable.spec.cores item.index))
+                 (valid? Core (:cable path.cable :index item.index)))
             (and (eq item.conductor path.jumper.id) (eq item.index 1))
         )
     )
 
     (def (known_link branches item)
-        (type OwnedConnection (Exactly Connection 1 branches owned_by?))
+        (type OwnedConnection (Exactly InputConnection 1 branches owned_by?))
         (require_type OwnedConnection item item.conductor 'unknown_or_shared_conductor 'index)
     )
 )

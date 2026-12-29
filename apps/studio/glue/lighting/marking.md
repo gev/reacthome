@@ -25,9 +25,9 @@ Validate the current branch against the full project. Prefixes distinguish loads
     (def loads (each (lambda (b) b.load) branches))
     (def modules (each (lambda (b) b.channel.module) branches))
     (def breakers (each (lambda (b) b.breaker) branches))
-    (type UniqueLoad (OnceBy LightingGroup loads device_id))
+    (type UniqueLoad (OnceBy InputLightingGroup loads device_id))
     (type SharedModule (ConsistentBy RelayModule modules device_id))
-    (type SharedBreaker (ConsistentBy CircuitBreaker breakers device_id))
+    (type SharedBreaker (ConsistentBy InputCircuitBreaker breakers device_id))
 
     (lambda (path)
         (def load path.load)

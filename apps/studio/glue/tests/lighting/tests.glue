@@ -103,9 +103,9 @@
     ; buses with the reference branch. The supplied index is the only allocation variable, so
     ; valid, occupied and out-of-range cases can reuse the same topology.
     (def (second_path index)
-        (construct Branch (
+        (construct InputBranch (
             :load (construct LightingGroup (:id "L2" :supply mains :rated_power_w 70.0))
-            :channel (construct RelayChannel (:module relay :index index))
+            :channel (construct InputRelayChannel (:module relay :index index))
             :breaker breaker
             :neutral neutral
             :earth earth
@@ -223,26 +223,27 @@
         ))
     )
 
-    ; Give the existing automation tag a different model definition. The selected second channel
-    ; is within both models' ranges, so the conflict is about inconsistent device identity
-    ; rather than an invalid channel.
+    ; Build candidate rows without construct so a rejected value is testable.
+    (def (relay_spec channels low high current)
+        (:name "Test relay" :channels channels
+            :power relay_power :power_supply relay_12.power_supply
+            :control relay_control :contact relay_contact
+            :switches_ac true :switches_dc false
+            :min_voltage_v low :max_voltage_v high :max_current_a current)
+    )
+
+    (def (reference_row area low_open high_open low_hidden high_hidden low_kw high_kw)
+        (:area_mm2 area
+            :open_min_a low_open :open_max_a high_open
+            :hidden_min_a low_hidden :hidden_max_a high_hidden
+            :min_kw low_kw :max_kw high_kw)
+    )
+
+    ; A second model under the original ID. Channel two exists on both models.
     (def alternate_relay
         (construct RelayModule (
             :id "A1"
-            :model
-            (construct RelayModel (
-                :name "Test relay"
-                :channels 2
-                :power relay_power
-                :power_supply relay_12.power_supply
-                :control relay_control
-                :contact relay_contact
-                :switches_ac true
-                :switches_dc false
-                :min_voltage_v 24
-                :max_voltage_v 230
-                :max_current_a 15
-            ))
+            :model (construct RelayModel (relay_spec 2 24 230 15))
         ))
     )
 
@@ -285,8 +286,8 @@
 
     ; Keep addresses unchanged so only the four domain constraints fail.
     (def invalid_branch
-        (construct Branch (
-            :load (construct LightingGroup (
+        (construct InputBranch (
+            :load (construct InputLightingGroup (
                 :id living_room.id
                 :supply (construct Supply (:kind 'dc :voltage_v 220))
                 :rated_power_w 0.0
@@ -300,7 +301,7 @@
         ))
     )
 
-    (def bad_channel (construct RelayChannel (:module alternate_relay :index 3)))
+    (def bad_channel (construct InputRelayChannel (:module alternate_relay :index 3)))
     (def other_channel (construct RelayChannel (
         :module (construct RelayModule (:id "A2" :model relay_12))
         :index channel.index
@@ -319,12 +320,27 @@
     ; index, so the existing 220 V rows will disagree at all three cores.
     (def zero_supply (construct InputSupply (:kind 'ac :voltage_v 0)))
     (def zero_voltage_branch
-        (construct Branch (
-            :load (construct LightingGroup (:id "L1" :supply zero_supply :rated_power_w 70.0))
+        (construct InputBranch (
+            :load (construct InputLightingGroup (:id "L1" :supply zero_supply :rated_power_w 70.0))
             :channel channel
             :breaker breaker
             :cable cable
             :jumper jumper
+            :neutral neutral
+            :earth earth
+        ))
+    )
+
+    ; Both submitted values are invalid, but the equipment and wire IDs
+    ; are unambiguous. Neither error should hide the other.
+    (def invalid_ratings
+        (construct InputBranch (
+            :load living_room
+            :channel channel
+            :breaker (construct InputCircuitBreaker (
+                :id breaker.id :model breaker.model :required_current_a 0))
+            :cable cable
+            :jumper (construct InputWire (:id jumper.id :spec pugv :area_mm2 0.0))
             :neutral neutral
             :earth earth
         ))
@@ -382,7 +398,7 @@
                 )
                 (expect "no owner for core four"
                     (known_link branches
-                        (connect (construct Core (:cable cable :index 4))
+                        (connect (construct InputCore (:cable cable :index 4))
                             (pin "L1" 'supply 220 'L) (pin "A1" 'contact 1 'input)))
                     (# (issue "C1" 'unknown_or_shared_conductor 'index))
                 )
@@ -468,6 +484,106 @@
                     (valid? (List BreakerPort) (# generic_c10.incoming generic_c10.outgoing)) true)
                 (expect "incoming side cannot be used as outgoing"
                     (valid? OutgoingSpec generic_c10.incoming) false)
+                ; Cross-sections are positive floating-point values in all three schemas.
+                (expect "wire cross-section"
+                    (each (lambda (area)
+                        (valid? Wire (:id "W1" :spec pugv :area_mm2 area)))
+                        (# -1.0 0.0 1.5 1))
+                    (# false false true false))
+                (expect "cable cross-section"
+                    (each (lambda (area)
+                        (valid? CableSpec (:family vvg_ls :cores 3 :area_mm2 area)))
+                        (# -1.0 0.0 1.5 1))
+                    (# false false true false))
+                (expect "reference cross-section"
+                    (each (lambda (area)
+                        (valid? CableReference (reference_row area 21 23 15 19 3.3 4.1)))
+                        (# -1.0 0.0 1.5 1))
+                    (# false false true false))
+                (expect "positive core count"
+                    (valid? CableSpec (:family vvg_ls :cores 0 :area_mm2 1.5)) false)
+                (expect "one-based core plan"
+                    (valid? CoreUse (:index 0 :role 'L :color 'brown)) false)
+                (expect "core bounds include the first and last core"
+                    (each (lambda (i) (valid? Core (:cable cable :index i)))
+                        (# -1 0 1 3 4 1.5))
+                    (# false false true true false false))
+                (expect "core bound follows the selected cable"
+                    (valid? Core (:cable (:id "C3" :installation 'exposed
+                        :spec (:family nym :cores 4 :area_mm2 2.5)) :index 4)) true)
+                (expect "malformed cable fails before reading the core count"
+                    (valid? Core (:cable "C1" :index 1)) false)
+                (expect "checked links require a positive conductor index"
+                    (valid? Connection (connect (construct InputCore (:cable cable :index 0))
+                        (pin "L1" 'supply 220 'L) (pin "A1" 'contact 1 'input))) false)
+                (expect "bad core reaches the ownership report"
+                    (known_link branches (connect (construct InputCore (:cable cable :index 0))
+                        (pin "L1" 'supply 220 'L) (pin "A1" 'contact 1 'input)))
+                    (# (issue "C1" 'unknown_or_shared_conductor 'index)))
+                (expect "a jumper only has conductor one"
+                    (known_link branches (construct InputConnection (
+                        :conductor "W1" :index 2
+                        :a (pin "A1" 'contact 1 'output)
+                        :b (pin "QF1" 'outgoing 1 'terminal_2))))
+                    (# (issue "W1" 'unknown_or_shared_conductor 'index)))
+                (expect "a single value is an inclusive range"
+                    (valid? CableReference (reference_row 1.5 21 21 15 15 3.3 3.3)) true)
+                (expect "ordered exposed current"
+                    (valid? CableReference (reference_row 1.5 23 21 15 19 3.3 4.1)) false)
+                (expect "ordered concealed current"
+                    (valid? CableReference (reference_row 1.5 21 23 19 15 3.3 4.1)) false)
+                (expect "ordered power"
+                    (valid? CableReference (reference_row 1.5 21 23 15 19 4.1 3.3)) false)
+                (expect "positive exposed current"
+                    (valid? CableReference (reference_row 1.5 0 23 15 19 3.3 4.1)) false)
+                (expect "positive concealed current"
+                    (valid? CableReference (reference_row 1.5 21 23 0 19 3.3 4.1)) false)
+                (expect "positive reference power"
+                    (valid? CableReference (reference_row 1.5 21 23 15 19 0.0 4.1)) false)
+                (expect "channel bounds follow a two-channel model"
+                    (each (lambda (i) (valid? RelayChannel (:module alternate_relay :index i)))
+                        (# -1 0 1 2 3))
+                    (# false false true true false))
+                (expect "positive channel count" (valid? RelayModel (relay_spec 0 24 230 15)) false)
+                (expect "positive contact voltage" (valid? RelayModel (relay_spec 2 0 230 15)) false)
+                (expect "ordered voltage limits" (valid? RelayModel (relay_spec 2 230 24 15)) false)
+                (expect "single voltage and fractional current"
+                    (valid? RelayModel (relay_spec 2 24 24 1.5)) true)
+                (expect "positive contact current" (valid? RelayModel (relay_spec 2 24 230 0)) false)
+                (expect "positive required pole count"
+                    (valid? BreakerRequirement (:poles 0 :curve 'c)) false)
+                (expect "positive model pole count"
+                    (valid? BreakerModel (:name "B" :poles 0 :rated_current_a 10 :curve 'c
+                        :incoming generic_c10.incoming :outgoing generic_c10.outgoing)) false)
+                (expect "positive breaker rating"
+                    (valid? BreakerModel (:name "B" :poles 1 :rated_current_a 0 :curve 'c
+                        :incoming generic_c10.incoming :outgoing generic_c10.outgoing)) false)
+                (expect "positive design current"
+                    (valid? CircuitBreaker (:id "QF1" :model generic_c10 :required_current_a 0)) false)
+                (expect "breaking capacity accepts positive integers and floats"
+                    (each (lambda (ka) (valid? BreakingCapacity (:model generic_c10 :ka ka)))
+                        (# -1 0 0.0 4.5 6 "6"))
+                    (# false false false true true false))
+                (expect "accepted branch and checked connections"
+                    (and (valid? Branch branch) (valid? (List Connection) connections)) true)
+                (expect "checked group rejects zero power" (valid? LightingGroup invalid_branch.load) false)
+                (expect "checked group rejects zero voltage"
+                    (valid? LightingGroup zero_voltage_branch.load) false)
+                (expect "an input branch can carry several violations"
+                    (valid? Branch invalid_branch) false)
+                (expect "invalid design current and area reach the same report"
+                    (validate (# invalid_ratings) connections)
+                    (#
+                        (issue "QF1" 'rated_current_mismatch 'rated_current_a)
+                        (issue "W1" 'invalid_area 'area_mm2)
+                    ))
+                (expect "wire product and area fail independently"
+                    (check_wire (construct InputWire (:id "W1"
+                        :spec (:name "Other" :material 'copper) :area_mm2 -1.0)) pugv)
+                    (#
+                        (issue "W1" 'unsupported_wire 'spec)
+                        (issue "W1" 'invalid_area 'area_mm2)
+                    ))
                 ; Shared equipment must return both complete assignments in project order.
                 (expect "relay groups"
                     (by_relay (# branch second) relay.id)

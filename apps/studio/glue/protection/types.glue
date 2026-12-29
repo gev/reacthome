@@ -7,9 +7,10 @@
         BreakerPort
         BreakerModel
         BreakingCapacity
-        CircuitBreaker
+        InputCircuitBreaker CircuitBreaker
     )
 
+    (import common.types)
     (import electrical.types)
 
     ; Keep project requirements, selected breaker data and evidence for a particular model
@@ -27,7 +28,7 @@
     ; The current requirement varies by circuit and is recorded on the installed breaker
     ; instead.
     (type BreakerRequirement (
-            :poles Integer
+            :poles PositiveInteger
             :curve TripCurve
         ))
 
@@ -44,27 +45,25 @@
     ; definitions. Changing a terminal changes the endpoint expected by the wiring rule.
     (type BreakerModel (
             :name String
-            :poles Integer
-            :rated_current_a Integer
+            :poles PositiveInteger
+            :rated_current_a PositiveInteger
             :curve TripCurve
             :incoming IncomingSpec
             :outgoing OutgoingSpec
         ))
 
     ; :model is the complete model record used for equality in the catalog lookup. :ka is the
-    ; breaking capacity in kiloamperes. Keeping this fact separate lets the validator
-    ; distinguish unknown capacity from a measured value of zero.
+    ; breaking capacity in kiloamperes. An unknown capacity has no catalog row.
+    ; A supplied rating must be positive.
     (type BreakingCapacity (
             :model BreakerModel
-            :ka Number
+            :ka PositiveNumber
         ))
 
     ; :id identifies one installed breaker. :model is the selected model. :required_current_a is
     ; the current in amperes required by the design. Saving both values allows a mismatch to be
     ; reported even if every connection is present.
-    (type CircuitBreaker (
-            :id String
-            :model BreakerModel
-            :required_current_a Integer
-        ))
+    (type (BreakerOf current) (:id String :model BreakerModel :required_current_a current))
+    (type InputCircuitBreaker (BreakerOf Integer))
+    (type CircuitBreaker (BreakerOf PositiveInteger))
 )

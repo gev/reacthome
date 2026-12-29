@@ -8,34 +8,46 @@ For A1.1 the first component is the module ID and the final digit selects the fi
 
 ## Module interface
 
-Imports: [`electrical.types`](../electrical/types.md).
+Imports: [`common.types`](../common/types.glue), [`electrical.types`](../electrical/types.md).
 
-Exports: `RelayModel`, `RelayModule`, `RelayChannel`.
+Exports: `RelayModel`, `RelayModule`, `InputRelayChannel`, `RelayChannel`.
 
 ## `RelayModel`
 
 `:name` is the catalog designation and `:channels` the upper bound for one-based channel numbers. `:power` and `:control` describe the auxiliary interfaces. `:contact` is the pair of switched terminals repeated on each channel. `:power_supply` belongs to the module electronics. `:switches_ac` and `:switches_dc` select the supported load current kinds. `:min_voltage_v` and `:max_voltage_v` bound the contact voltage in volts, inclusively. `:max_current_a` records the contact rating in amperes. Validation currently compares voltage and current kind only.
 
+The channel count, both voltages and the contact current must be positive. Equal bounds allow one voltage. A reversed range fails when constructing the model.
+
 ```lisp
-(type RelayModel (:name String :channels Integer
-                  :power PowerSpec :control ControlSpec :contact ContactSpec
-                  :power_supply Supply :switches_ac Bool :switches_dc Bool
-                  :min_voltage_v Integer :max_voltage_v Integer :max_current_a Number))
+(type RelayModelFields (
+        :name String
+        :channels PositiveInteger
+        :power PowerSpec
+        :control ControlSpec
+        :contact ContactSpec
+        :power_supply Supply
+        :switches_ac Bool
+        :switches_dc Bool
+        :min_voltage_v PositiveInteger
+        :max_voltage_v PositiveInteger
+        :max_current_a PositiveNumber))
+(def (ordered_voltage? model) (<= model.min_voltage_v model.max_voltage_v))
+(type RelayModel (intersection RelayModelFields ordered_voltage?))
 ```
 
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `:name` | `String` | Product name |
-| `:channels` | `Integer` | Number of one-based channels |
+| `:channels` | `PositiveInteger` | Number of one-based channels |
 | `:power` | `PowerSpec` | Auxiliary power terminals |
 | `:control` | `ControlSpec` | Communications pair |
 | `:contact` | `ContactSpec` | Per-channel contact template |
 | `:power_supply` | `Supply` | Supply for the electronics |
 | `:switches_ac` | `Bool` | AC switching capability |
 | `:switches_dc` | `Bool` | DC switching capability |
-| `:min_voltage_v` | `Integer` | Lower switching limit in volts |
-| `:max_voltage_v` | `Integer` | Upper switching limit in volts |
-| `:max_current_a` | `Number` | Contact current rating in amperes |
+| `:min_voltage_v` | `PositiveInteger` | Lower switching limit in volts |
+| `:max_voltage_v` | `PositiveInteger` | Upper switching limit in volts |
+| `:max_current_a` | `PositiveNumber` | Contact current rating in amperes |
 
 ## `RelayModule`
 
@@ -52,16 +64,19 @@ Exports: `RelayModel`, `RelayModule`, `RelayChannel`.
 
 ## `RelayChannel`
 
-`:module` refers to the installed device and `:index` selects a channel, counting from one. The pair is the allocation key. An integer outside the model range is representable so validation can report the offending load.
+`:module` refers to the installed device and `:index` selects a channel, counting from one. The pair is the allocation key. `InputRelayChannel` preserves an out-of-range number for the report. `RelayChannel` checks the index against the channel count of that module.
 
 ```lisp
-(type RelayChannel (:module RelayModule :index Integer))
+(type InputRelayChannel (:module RelayModule :index Integer))
+(def (channel_in_range? channel)
+    (valid? (Between Integer 1 channel.module.model.channels) channel.index))
+(type RelayChannel (intersection InputRelayChannel channel_in_range?))
 ```
 
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `:module` | `RelayModule` | Installed module |
-| `:index` | `Integer` | One-based channel number |
+| `:index` | `(Between Integer 1 channel.module.model.channels)` | One-based channel number |
 
 ## Imported by
 

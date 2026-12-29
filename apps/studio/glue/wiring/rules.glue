@@ -8,10 +8,14 @@
     (import validation.rules)
     (import wiring.types)
 
-    ; Equality covers the whole product record, including material.
+    ; Compare the product and the cross-section independently. InputWire
+    ; already checks the ID and specification. Wire also requires positive area.
     (def (check_wire wire spec)
         (type RequiredWire (eq spec))
-        (require_type RequiredWire wire.spec wire.id 'unsupported_wire 'spec)
+        (flatten (#
+            (require_type RequiredWire wire.spec wire.id 'unsupported_wire 'spec)
+            (require_type Wire wire wire.id 'invalid_area 'area_mm2)
+        ))
     )
 
     ; Match a complete policy row. Checking each column separately could

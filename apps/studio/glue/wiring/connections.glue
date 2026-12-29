@@ -28,7 +28,7 @@
     ; so later checks can match the row without needing the full product specification. Preserve
     ; both supplied ends.
     (def (connect core a b)
-        (construct Connection (
+        (construct InputConnection (
             :conductor core.cable.id
             :index core.index
             :a a
@@ -39,7 +39,7 @@
     ; A single wire has one conductor at index one. Use the same connection shape as a cable
     ; core so missing, duplicate and swapped-end checks apply to both kinds of run.
     (def (wire_link wire a b)
-        (construct Connection (
+        (construct InputConnection (
             :conductor wire.id
             :index 1
             :a a
@@ -65,7 +65,7 @@
     (type OneMatch 1)
     (def (check_link links expected role)
         (def matches (select (same_key? link_key expected) links))
-        (type ExpectedEnds (intersection Connection (same_ends expected)))
+        (type ExpectedEnds (intersection InputConnection (same_ends expected)))
         (match (length matches)
             (NoMatches (require false expected.conductor 'missing_connection role))
             (OneMatch

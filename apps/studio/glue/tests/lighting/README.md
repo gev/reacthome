@@ -5,13 +5,16 @@ structured data. The other supplies independent fixtures for the renderer.
 
 ## Rule validation
 
-[tests.lighting.tests](tests.md) contains 70 scenarios. The local expectation
+[tests.lighting.tests](tests.md) contains 105 scenarios. The local expectation
 helper compares full values, including result order. Failed cases preserve
 the case name, expected value and actual value. The suite exercises all
-23 violation codes, including independent failures on a single record.
+24 violation codes, including independent failures on a single record.
 
 | Change to the input | Expected outcome |
 | --- | --- |
+| Set a wire, cable or reference cross-section to zero | The type rejects the value |
+| Move core 4 from a three-core to a four-core cable | Only the second selection passes |
+| Reverse a catalog range | The row fails validation |
 | Reverse both endpoints in every row | The circuit still matches |
 | Remove PE | The protective connection is missing from the cable |
 | Move the neutral to the protective bus | The core exists, but its terminal pair is wrong |

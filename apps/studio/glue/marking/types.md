@@ -34,7 +34,7 @@ Endpoint mode derives text from the device and port identifiers. Sequential mode
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `:mode` | `MarkingMode` | Label generation policy |
-| `:first` | `Integer` | Initial ordinal for sequential mode |
+| `:first` | `Integer` | Sequential mode requires `PositiveInteger`. Endpoint mode ignores this field. |
 
 ## `ValidMarking`
 
