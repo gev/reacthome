@@ -8,6 +8,7 @@
     (import common.predicates)
     (import common.records)
     (import common.types)
+    (import electrical.types)
     (import marking.rules)
     (import marking.types)
     (import protection.rules)
@@ -17,7 +18,7 @@
     (import lighting.connections)
     (import lighting.marking)
 
-    (type ProjectSupply (eq mains))
+    (type ProjectSupply (intersection Supply (eq mains)))
 
     ; Check one branch with the complete channel allocation and link table. Relay and protection
     ; rules receive the selected equipment. Supply, jumper product, required core count and

@@ -27,7 +27,7 @@
     ; The reference drawing names the incoming side and its first numbered terminal. Tests reuse
     ; this identifier to distinguish a connection on the wrong side from an absent connection.
     (def breaker_in
-        (construct BreakerPort (
+        (construct IncomingSpec (
             :kind 'incoming
             :terminal 'terminal_1
         ))
@@ -37,7 +37,7 @@
     ; validation reads the selected model's port, so another model may supply a different
     ; terminal.
     (def breaker_out
-        (construct BreakerPort (
+        (construct OutgoingSpec (
             :kind 'outgoing
             :terminal 'terminal_2
         ))

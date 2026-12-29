@@ -5,7 +5,7 @@ structured data. The other supplies independent fixtures for the renderer.
 
 ## Rule validation
 
-[tests.lighting.tests](tests.md) contains 53 scenarios. The local expectation
+[tests.lighting.tests](tests.md) contains 70 scenarios. The local expectation
 helper compares full values, including result order. Failed cases preserve
 the case name, expected value and actual value. The suite exercises all
 23 violation codes, including independent failures on a single record.

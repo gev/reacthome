@@ -20,7 +20,7 @@
     ; supply. Exact equality with this value and the contact voltage interval are independent
     ; checks.
     (def mains
-        (construct Supply (
+        (construct ACSupply (
             :kind 'ac
             :voltage_v 220
         ))

@@ -2,6 +2,8 @@
     (export
         BreakerRequirement
         TripCurve
+        IncomingSpec
+        OutgoingSpec
         BreakerPort
         BreakerModel
         BreakingCapacity
@@ -32,10 +34,10 @@
     ; :kind identifies the side of the breaker. :terminal gives the terminal on that side. The
     ; port index and the printed terminal number are separate identifiers; the connection rule
     ; compares both.
-    (type BreakerPort (
-            :kind PortKind
-            :terminal TerminalName
-        ))
+    (type (BreakerPortOf side) (:kind side :terminal BreakerTerminal))
+    (type IncomingSpec (BreakerPortOf Incoming))
+    (type OutgoingSpec (BreakerPortOf Outgoing))
+    (type BreakerPort (union IncomingSpec OutgoingSpec))
 
     ; :name identifies the catalog entry. :poles counts poles, :rated_current_a is rated current
     ; in amperes and :curve is the trip curve. :incoming and :outgoing carry the two port
@@ -45,8 +47,8 @@
             :poles Integer
             :rated_current_a Integer
             :curve TripCurve
-            :incoming BreakerPort
-            :outgoing BreakerPort
+            :incoming IncomingSpec
+            :outgoing OutgoingSpec
         ))
 
     ; :model is the complete model record used for equality in the catalog lookup. :ka is the

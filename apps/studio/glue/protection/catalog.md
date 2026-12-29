@@ -35,7 +35,7 @@ Possible values of breaking capacity expressed in kiloamperes. Even a single ava
 The reference drawing names the incoming side and its first numbered terminal. Tests reuse this identifier to distinguish a connection on the wrong side from an absent connection.
 
 ```lisp
-(def breaker_in (construct BreakerPort (:kind 'incoming :terminal 'terminal_1)))
+(def breaker_in (construct IncomingSpec (:kind 'incoming :terminal 'terminal_1)))
 ```
 
 ## `breaker_out`
@@ -43,7 +43,7 @@ The reference drawing names the incoming side and its first numbered terminal. T
 The outgoing side carries the second numbered terminal in the catalog example. Endpoint validation reads the selected model's port, so another model may supply a different terminal.
 
 ```lisp
-(def breaker_out (construct BreakerPort (:kind 'outgoing :terminal 'terminal_2)))
+(def breaker_out (construct OutgoingSpec (:kind 'outgoing :terminal 'terminal_2)))
 ```
 
 ## `nb1_c6`

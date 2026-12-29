@@ -8,7 +8,7 @@ Sharing a single breaker can produce one catalog gap for two branches. Reusing t
 
 ## Module interface
 
-Imports: [`automation.rules`](../automation/rules.md), [`common.predicates`](../common/predicates.glue), [`common.records`](../common/records.md), [`common.types`](../common/types.glue), [`marking.rules`](../marking/rules.md), [`marking.types`](../marking/types.md), [`protection.rules`](../protection/rules.md), [`validation.rules`](../validation/rules.md), [`wiring.rules`](../wiring/rules.md), [`lighting.catalog`](catalog.md), [`lighting.connections`](connections.md), [`lighting.marking`](marking.md).
+Imports: [`automation.rules`](../automation/rules.md), [`common.predicates`](../common/predicates.glue), [`common.records`](../common/records.md), [`common.types`](../common/types.glue), [`electrical.types`](../electrical/types.md), [`marking.rules`](../marking/rules.md), [`marking.types`](../marking/types.md), [`protection.rules`](../protection/rules.md), [`validation.rules`](../validation/rules.md), [`wiring.rules`](../wiring/rules.md), [`lighting.catalog`](catalog.md), [`lighting.connections`](connections.md), [`lighting.marking`](marking.md).
 
 Exports: `validate`, `report`.
 
@@ -19,7 +19,7 @@ Private definitions: `ProjectSupply`, `check_branch`.
 Check one branch with the complete channel allocation and link table. Relay and protection rules receive the selected equipment. Supply, jumper product, required core count and permitted installations come from lighting policy. The checks run in a stable order and return all findings, including connection errors after an equipment error.
 
 ```lisp
-(type ProjectSupply (eq mains))
+(type ProjectSupply (intersection Supply (eq mains)))
 (def (check_branch channels links path)
     (def load path.load)
     (flatten

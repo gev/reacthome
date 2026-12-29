@@ -8,11 +8,11 @@ Change the neutral core destination from N1 to PE1. The route query still resolv
 
 ## Module interface
 
-Imports: [`common.predicates`](../common/predicates.glue), [`common.records`](../common/records.md), [`common.types`](../common/types.glue), [`validation.rules`](../validation/rules.md), [`wiring.types`](../wiring/types.md), [`wiring.connections`](../wiring/connections.md), [`lighting.catalog`](catalog.md).
+Imports: [`common.predicates`](../common/predicates.glue), [`common.records`](../common/records.md), [`common.types`](../common/types.glue), [`electrical.types`](../electrical/types.md), [`validation.rules`](../validation/rules.md), [`wiring.types`](../wiring/types.md), [`wiring.connections`](../wiring/connections.md), [`lighting.catalog`](catalog.md).
 
 Exports: `check_connections`, `known_link`.
 
-Private definitions: `NeutralRole`, `EarthRole`, `route`, `phase_route`, `neutral_route`, `earth_route`, `owned_by?`.
+Private definitions: `route`, `phase_route`, `neutral_route`, `earth_route`, `owned_by?`.
 
 ## `route`
 
@@ -35,7 +35,7 @@ Resolve the switched core once at module evaluation. The result names the load's
 
 ## `neutral_route`
 
-Look up the N contact and a distribution tap. This route shares its target port kind with the protective conductor. The returned load terminal name selects the neutral bus for the current branch.
+Look up the N contact and a distribution tap. This route shares its target port kind with the protective conductor. The neutral role selects the neutral bus on the current branch.
 
 ```lisp
 (def neutral_route (solve (?name ?kind ?terminal) (route neutral_core ?name ?kind ?terminal)))
@@ -54,28 +54,26 @@ Resolve the protective conductor's PE name and tap. It uses the earth bus of thi
 For one intended branch, validate the roles of the two buses, expand the catalog's core plan into expected connections, and then check the panel jumper. Search the entire submitted connection list by conductor ID and index. Return findings in bus, core-plan and jumper order. Extra connections are handled in a separate project-wide pass.
 
 ```lisp
-(type NeutralRole 'N)
-(type EarthRole 'PE)
 (def (check_connections links path)
     (def load path.load)
     (def channel path.channel)
     (def model channel.module.model)
     (def breaker path.breaker)
     (def cable path.cable)
-    (def (load_link i endpoints)
-        (def target (if (eq endpoints.kind 'contact) channel.module.id
-            (if (eq endpoints.name 'N) path.neutral.id path.earth.id)))
-        (def index (if (eq endpoints.kind 'contact) channel.index 1))
-        (connect (construct Core (:cable cable :index i))
-            (pin load.id 'supply load.supply.voltage_v endpoints.name)
-            (pin target endpoints.kind index endpoints.terminal)))
+    (def (load_link core)
+        (def (via endpoints device index)
+            (connect (construct Core (:cable cable :index core.index))
+                (pin load.id 'supply load.supply.voltage_v endpoints.name)
+                (pin device endpoints.kind index endpoints.terminal)))
+        (match core.role
+            (Phase (via phase_route channel.module.id channel.index))
+            (Neutral (via neutral_route path.neutral.id 1))
+            (Earth (via earth_route path.earth.id 1))))
     (flatten (#
-        (require_type NeutralRole path.neutral.role path.neutral.id 'wrong_bus 'N)
-        (require_type EarthRole path.earth.role path.earth.id 'wrong_bus 'PE)
+        (require_type NeutralBus path.neutral path.neutral.id 'wrong_bus 'N)
+        (require_type EarthBus path.earth path.earth.id 'wrong_bus 'PE)
         (each (lambda (core)
-            (def route_info (if (eq core.role 'L) phase_route
-                (if (eq core.role 'N) neutral_route earth_route)))
-            (check_link links (load_link core.index route_info) core.role)) lighting_cores)
+            (check_link links (load_link core) core.role)) lighting_cores)
         (check_link links (wire_link path.jumper
             (pin channel.module.id model.contact.kind channel.index model.contact.second)
             (pin breaker.id breaker.model.outgoing.kind 1 breaker.model.outgoing.terminal)) 'jumper))))

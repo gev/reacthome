@@ -23,7 +23,7 @@
     ; The two supply terminals belong to the relay electronics. The first is the positive DC
     ; connection and the second is its return. The load supply is modeled separately.
     (def relay_power
-        (construct PortSpec (
+        (construct PowerSpec (
             :kind 'power
             :first 'plus_24v
             :second 'GND
@@ -33,7 +33,7 @@
     ; The ordered pair names the A and B terminals of the RS-485 interface. This describes the
     ; available port. There are no control messages or address assignments in the branch.
     (def relay_control
-        (construct PortSpec (
+        (construct ControlSpec (
             :kind 'rs485
             :first 'A
             :second 'B
@@ -44,7 +44,7 @@
     ; side. The jumper rule takes the second name from the model. Reversing a connection record
     ; preserves these names.
     (def relay_contact
-        (construct PortSpec (
+        (construct ContactSpec (
             :kind 'contact
             :first 'input
             :second 'output
@@ -60,7 +60,7 @@
             :name "Korolab Relay 12"
             :channels 12
             :power relay_power
-            :power_supply (construct Supply (:kind 'dc :voltage_v 24))
+            :power_supply (construct DCSupply (:kind 'dc :voltage_v 24))
             :control relay_control
             :contact relay_contact
             :switches_ac true

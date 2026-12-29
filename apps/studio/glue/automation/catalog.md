@@ -25,7 +25,7 @@ Family names from the project reference, in display order. They share the automa
 The two supply terminals belong to the relay electronics. The first is the positive DC connection and the second is its return. The load supply is modeled separately.
 
 ```lisp
-(def relay_power (construct PortSpec (:kind 'power :first 'plus_24v :second 'GND)))
+(def relay_power (construct PowerSpec (:kind 'power :first 'plus_24v :second 'GND)))
 ```
 
 ## `relay_control`
@@ -33,7 +33,7 @@ The two supply terminals belong to the relay electronics. The first is the posit
 The ordered pair names the A and B terminals of the RS-485 interface. This describes the available port. There are no control messages or address assignments in the branch.
 
 ```lisp
-(def relay_control (construct PortSpec (:kind 'rs485 :first 'A :second 'B)))
+(def relay_control (construct ControlSpec (:kind 'rs485 :first 'A :second 'B)))
 ```
 
 ## `relay_contact`
@@ -41,7 +41,7 @@ The ordered pair names the A and B terminals of the RS-485 interface. This descr
 Each channel repeats this contact pair. The route table expects the first name on the load side. The jumper rule takes the second name from the model. Reversing a connection record preserves these names.
 
 ```lisp
-(def relay_contact (construct PortSpec (:kind 'contact :first 'input :second 'output)))
+(def relay_contact (construct ContactSpec (:kind 'contact :first 'input :second 'output)))
 ```
 
 ## `relay_12`
@@ -50,7 +50,7 @@ Relay catalog row used by the example. Channel count bounds the channel selector
 
 ```lisp
 (def relay_12 (construct RelayModel (:name "Korolab Relay 12" :channels 12
-    :power relay_power :power_supply (construct Supply (:kind 'dc :voltage_v 24))
+    :power relay_power :power_supply (construct DCSupply (:kind 'dc :voltage_v 24))
     :control relay_control :contact relay_contact :switches_ac true :switches_dc true
     :min_voltage_v 24 :max_voltage_v 230 :max_current_a 15)))
 ```

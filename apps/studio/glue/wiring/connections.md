@@ -16,11 +16,12 @@ Private definitions: `same_ends`, `link_key`, `NoMatches`, `OneMatch`.
 
 ## `pin`
 
-Combine a device ID, port kind, numeric port index and local terminal name into a typed endpoint. For example, a relay input and output share the same channel index but have distinct names.
+Use `InputTerminal` for submitted and expected pins. Even a bad channel index
+must survive until the report can identify the load. See the [terminal types](../electrical/types.md).
 
 ```lisp
 (def (pin device kind index name)
-    (construct Terminal (:port (construct Port (:device device :kind kind :index index)) :name name)))
+    (construct InputTerminal (:port (:device device :kind kind :index index) :name name)))
 ```
 
 ## `connect`

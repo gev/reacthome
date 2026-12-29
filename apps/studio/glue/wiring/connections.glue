@@ -15,12 +15,11 @@
     ; Construct and compare physical links. A conductor key locates a row; only after that
     ; lookup succeeds does the validator compare the terminals.
 
-    ; Combine a device ID, port kind, numeric port index and local terminal name into a typed
-    ; endpoint. For example, a relay input and output share the same channel index but have
-    ; distinct names.
+    ; Both submitted and expected pins can refer to an invalid assignment.
+    ; Keep the original index until check_channel and check_link have run.
     (def (pin device kind index name)
-        (construct Terminal (
-            :port (construct Port (:device device :kind kind :index index))
+        (construct InputTerminal (
+            :port (:device device :kind kind :index index)
             :name name
         ))
     )

@@ -18,7 +18,7 @@ Exports: `RelayModel`, `RelayModule`, `RelayChannel`.
 
 ```lisp
 (type RelayModel (:name String :channels Integer
-                  :power PortSpec :control PortSpec :contact PortSpec
+                  :power PowerSpec :control ControlSpec :contact ContactSpec
                   :power_supply Supply :switches_ac Bool :switches_dc Bool
                   :min_voltage_v Integer :max_voltage_v Integer :max_current_a Number))
 ```
@@ -27,9 +27,9 @@ Exports: `RelayModel`, `RelayModule`, `RelayChannel`.
 | --- | --- | --- |
 | `:name` | `String` | Product name |
 | `:channels` | `Integer` | Number of one-based channels |
-| `:power` | `PortSpec` | Auxiliary power terminals |
-| `:control` | `PortSpec` | Communications pair |
-| `:contact` | `PortSpec` | Per-channel contact template |
+| `:power` | `PowerSpec` | Auxiliary power terminals |
+| `:control` | `ControlSpec` | Communications pair |
+| `:contact` | `ContactSpec` | Per-channel contact template |
 | `:power_supply` | `Supply` | Supply for the electronics |
 | `:switches_ac` | `Bool` | AC switching capability |
 | `:switches_dc` | `Bool` | DC switching capability |

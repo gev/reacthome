@@ -27,7 +27,8 @@ Endpoint mode derives text from the device and port identifiers. Sequential mode
 `:mode` selects the generation scheme. `:first` is the initial integer for sequential mode, where it must be positive. The endpoint scheme ignores that number. Renumbering follows the supplied branch order.
 
 ```lisp
-(type Marking (:mode MarkingMode :first Integer))
+(type (MarkingOf mode first) (:mode mode :first first))
+(type Marking (MarkingOf MarkingMode Integer))
 ```
 
 | Field | Type | Meaning |
@@ -40,8 +41,8 @@ Endpoint mode derives text from the device and port identifiers. Sequential mode
 Check the chosen mode at report time. Endpoint labels ignore the initial number. Sequential labels need a positive integer.
 
 ```lisp
-(type ByEndpoints (:mode Endpoints :first Integer))
-(type ByNumber (:mode Sequential :first PositiveInteger))
+(type ByEndpoints (MarkingOf Endpoints Integer))
+(type ByNumber (MarkingOf Sequential PositiveInteger))
 (type ValidMarking (union ByEndpoints ByNumber))
 ```
 

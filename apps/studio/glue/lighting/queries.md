@@ -17,7 +17,8 @@ assigned to a shared breaker, import `common.records` and use
 
 `(topology branches connections)` adds one possible contact edge per
 channel of each distinct installed relay module. Contacts use the model's
-terminal names. Other internal paths require explicit edges.
+terminal names. Studio constructs a single `ContactPort` for the two
+checked `Terminal` records of each internal edge. Other internal paths require explicit edges.
 
 `(trace_wire branches connections "W1")` returns the original row in
 `:link` and onward [paths](../wiring/trace.md) in `:routes`. The two

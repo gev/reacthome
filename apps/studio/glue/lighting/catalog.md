@@ -17,7 +17,7 @@ Exports: `breaker_requirement`, `jumper_spec`, `mains`, `lighting_cores`, `cable
 Expected supply at each load. The current kind and nominal voltage must match the group's supply. Exact equality with this value and the contact voltage interval are independent checks.
 
 ```lisp
-(def mains (construct Supply (:kind 'ac :voltage_v 220)))
+(def mains (construct ACSupply (:kind 'ac :voltage_v 220)))
 ```
 
 ## `breaker_requirement`

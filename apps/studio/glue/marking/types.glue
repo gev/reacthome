@@ -20,14 +20,12 @@
     ; :mode selects the generation scheme. :first is the initial integer for sequential mode,
     ; where it must be positive. The endpoint scheme ignores that number. Renumbering follows
     ; the supplied branch order.
-    (type Marking (
-            :mode MarkingMode
-            :first Integer
-        ))
+    (type (MarkingOf mode first) (:mode mode :first first))
+    (type Marking (MarkingOf MarkingMode Integer))
 
     ; Keep the input shape broad enough to report an invalid first number.
-    (type ByEndpoints (:mode Endpoints :first Integer))
-    (type ByNumber (:mode Sequential :first PositiveInteger))
+    (type ByEndpoints (MarkingOf Endpoints Integer))
+    (type ByNumber (MarkingOf Sequential PositiveInteger))
     (type ValidMarking (union ByEndpoints ByNumber))
 
     ; :conductor identifies the physical cable or wire. :start and :end are the texts for its

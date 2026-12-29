@@ -1,113 +1,147 @@
-# Electrical supplies, ports and terminals
+# Electrical type families
 
 [Studio](../README.md) / [electrical](README.md) / `electrical.types`
 
-A device ID selects the physical unit. A port locates a particular interface and a terminal selects a position within it.
+Use an input type when a submitted value must survive until the diagnostic pass.
+Use a checked type for catalog data and for contacts that Studio generates.
+All variants keep the same record fields. The tag is part of the value.
 
-The input and output of a relay channel share a port. A change to either the module or the terminal changes the endpoint used by the link comparison.
+| Input | Checked type | Additional constraint |
+| --- | --- | --- |
+| `InputSupply` | `Supply` | Positive integer voltage for AC and DC |
+| `InputPort` | `Port` | Positive integer address |
+| `InputTerminal` | `Terminal` | Checked port and a name from its interface |
+| `Bus` | `NeutralBus` or `EarthBus` | Role matches the branch slot |
 
-## Module interface
+Imports: [`common.types`](../common/types.glue).
 
-Exports: `CurrentKind`, `Role`, `PortKind`, `TerminalName`, `Supply`, `Port`, `Terminal`, `PortSpec`, `Bus`.
+## `Supply`
 
-## `CurrentKind`
-
-Distinguish AC and DC supplies. The relay check selects the matching switching capability using this value; a voltage alone cannot identify the current kind.
+`SupplyOf` takes types for the current kind and voltage. The project
+constructs its mains as `ACSupply`. The relay catalog uses `DCSupply` for
+the electronics. Both satisfy `Supply`. Matching 220 V AC is a separate
+[project rule](../lighting/rules.md).
 
 ```lisp
-(type CurrentKind 'ac 'dc)
+(type AC 'ac)
+(type DC 'dc)
+(type CurrentKind (union AC DC))
+(type (SupplyOf kind voltage) (:kind kind :voltage_v voltage))
+(type InputSupply (SupplyOf CurrentKind Integer))
+(type ACSupply (SupplyOf AC PositiveInteger))
+(type DCSupply (SupplyOf DC PositiveInteger))
+(type Supply (union ACSupply DCSupply))
 ```
 
-## `Role`
+## `Bus`
 
-L, N and PE describe the function of a core or a bus. Two links can terminate at the same kind of tap and still serve different roles. The branch chooses a specific bus for each.
+The branch accepts any bus role on input. The [connection rules](../lighting/connections.md)
+check the neutral and earth buses independently, preserving both `wrong_bus` findings
+when the roles are swapped.
 
 ```lisp
-(type Role 'L 'N 'PE)
+(type Phase 'L)
+(type Neutral 'N)
+(type Earth 'PE)
+(type Role (union Phase (union Neutral Earth)))
+(type (BusOf role) (:id String :role role))
+(type Bus (BusOf Role))
+(type NeutralBus (BusOf Neutral))
+(type EarthBus (BusOf Earth))
 ```
 
 ## `PortKind`
 
-The port kind qualifies the numeric index. The same index may identify a load supply, a switched contact, a breaker side or a bus tap. Power and serial communication belong to the automation module itself. Supply addresses the load, contact selects one switched pair, incoming and outgoing identify the two breaker sides, distribution identifies a bus tap, power belongs to the device electronics and the final kind identifies the serial interface.
+The seven port kinds form five groups. A breaker has incoming and outgoing
+sides. Power and RS-485 are auxiliary interfaces.
 
 ```lisp
-(type PortKind 'supply 'contact 'incoming 'outgoing 'distribution 'power 'rs485)
+(type SupplyKind 'supply)
+(type Contact 'contact)
+(type Distribution 'distribution)
+(type Incoming 'incoming)
+(type Outgoing 'outgoing)
+(type Power 'power)
+(type RS485 'rs485)
+(type BreakerSide (union Incoming Outgoing))
+(type AuxiliaryKind (union Power RS485))
+(type PortKind
+    (union (union SupplyKind Contact) (union Distribution (union BreakerSide AuxiliaryKind))))
+```
+
+## `Port`
+
+`PortOf` takes the kind and index types. Every record also carries the
+device ID. A supply index denotes voltage, a contact index selects a
+channel, and a distribution index selects a tap. Positive channel 13
+is a valid contact address in isolation. [Relay validation](../automation/rules.md)
+checks whether the selected module actually has that channel.
+
+```lisp
+(type (PortOf kind index) (:device String :kind kind :index index))
+(type InputPort (PortOf PortKind Integer))
+(type SupplyPort (PortOf SupplyKind PositiveInteger))
+(type ContactPort (PortOf Contact PositiveInteger))
+(type DistributionPort (PortOf Distribution PositiveInteger))
+(type ProtectionPort (PortOf BreakerSide PositiveInteger))
+(type AuxiliaryPort (PortOf AuxiliaryKind PositiveInteger))
+(type Port
+    (union (union SupplyPort ContactPort)
+           (union DistributionPort (union ProtectionPort AuxiliaryPort))))
 ```
 
 ## `TerminalName`
 
-Names are local to a port. L, N and PE are load terminals. Input and output form a contact pair. A tap belongs to a bus. Numbered terminals identify breaker connections. The remaining names describe panel power and the two serial lines. The positive and return contacts identify the low-voltage supply pair. A and B label the differential communication pair. These names are case-sensitive symbols. A terminal name accepted by the enum is checked against the selected device by the topology rule.
+All these names can appear in the submitted connection table. A supply
+uses the conductor roles L, N and PE as terminal names.
 
 ```lisp
-(type TerminalName 'L 'N 'PE 'input 'output 'tap 'terminal_1 'terminal_2 'plus_24v 'GND 'A 'B)
+(type ContactName 'input 'output)
+(type Tap 'tap)
+(type BreakerTerminal 'terminal_1 'terminal_2)
+(type PowerName 'plus_24v 'GND)
+(type ControlName 'A 'B)
+(type TerminalName
+    (union (union Role ContactName)
+           (union (union Tap BreakerTerminal) (union PowerName ControlName))))
 ```
-
-## `Supply`
-
-`:kind` selects the current kind. `:voltage_v` stores nominal volts as an integer. A load carries its own supply so the project can compare it with the specified mains and with the relay contact range.
-
-```lisp
-(type Supply (:kind CurrentKind :voltage_v Integer))
-```
-
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `:kind` | `CurrentKind` | AC or DC |
-| `:voltage_v` | `Integer` | Supply voltage in volts |
-
-## `Port`
-
-`:device` is the project device ID, `:kind` the port function and `:index` its integer key. The lighting example uses the nominal voltage for a supply, the channel number for a contact and one for the bus or breaker port. These keys have different meanings.
-
-```lisp
-(type Port (:device String :kind PortKind :index Integer))
-```
-
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `:device` | `String` | Device ID |
-| `:kind` | `PortKind` | Port function |
-| `:index` | `Integer` | Local port index |
 
 ## `Terminal`
 
-`:port` identifies the owning device and port. `:name` selects a contact within it. Equality includes both fields, so moving a contact to a different device changes the endpoint even if its printed name stays the same.
+[pin](../wiring/connections.md) preserves channel 0 and misplaced names
+such as a tap on a relay contact. The validator can then report
+`unknown_channel` or `wrong_endpoints` against the original object.
+[Internal relay edges](../lighting/queries.md) use checked terminals.
 
 ```lisp
-(type Terminal (:port Port :name TerminalName))
+(type (TerminalAt port name) (:port port :name name))
+(type InputTerminal (TerminalAt InputPort TerminalName))
+(def (name_fits? terminal)
+    (match terminal.port.kind
+        (SupplyKind (valid? Role terminal.name))
+        (Contact (valid? ContactName terminal.name))
+        (Distribution (valid? Tap terminal.name))
+        (BreakerSide (valid? BreakerTerminal terminal.name))
+        (Power (valid? PowerName terminal.name))
+        (RS485 (valid? ControlName terminal.name))))
+(type Terminal (intersection (TerminalAt Port TerminalName) name_fits?))
 ```
-
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `:port` | `Port` | Parent port |
-| `:name` | `TerminalName` | Local contact name |
 
 ## `PortSpec`
 
-A two-contact template shared by all instances of a model. `:kind` describes the interface. `:first` and `:second` preserve the catalog's order. Instantiate a concrete port with a device ID and index before addressing either terminal.
+The relay catalog pairs two distinct names of the same interface.
+The three slots in [RelayModel](../automation/types.md) require their own
+specializations, so an RS-485 pair cannot serve as a switched contact.
 
 ```lisp
-(type PortSpec (:kind PortKind :first TerminalName :second TerminalName))
+(def (distinct_ends? pair) (ne pair.first pair.second))
+(type (PortSpecOf kind name)
+    (:kind kind :first name :second name))
+(type PowerSpec (intersection (PortSpecOf Power PowerName) distinct_ends?))
+(type ControlSpec (intersection (PortSpecOf RS485 ControlName) distinct_ends?))
+(type ContactSpec (intersection (PortSpecOf Contact ContactName) distinct_ends?))
+(type PortSpec (union PowerSpec (union ControlSpec ContactSpec)))
 ```
-
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `:kind` | `PortKind` | Interface type |
-| `:first` | `TerminalName` | First terminal in the pair |
-| `:second` | `TerminalName` | Second terminal in the pair |
-
-## `Bus`
-
-`:id` identifies the physical distribution point. `:role` distinguishes the function of that bus. Several branches may refer to a common bus. The example uses one tap address per bus and does not model individual tap occupancy.
-
-```lisp
-(type Bus (:id String :role Role))
-```
-
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `:id` | `String` | Bus ID |
-| `:role` | `Role` | Conductor role served by this bus |
 
 ## Imported by
 
@@ -115,7 +149,10 @@ A two-contact template shared by all instances of a model. `:kind` describes the
 - [`automation.rules`](../automation/rules.md)
 - [`automation.types`](../automation/types.md)
 - [`lighting.catalog`](../lighting/catalog.md)
+- [`lighting.connections`](../lighting/connections.md)
 - [`lighting.project`](../lighting/project.md)
+- [`lighting.queries`](../lighting/queries.md)
+- [`lighting.rules`](../lighting/rules.md)
 - [`lighting.types`](../lighting/types.md)
 - [`protection.types`](../protection/types.md)
 - [`tests.lighting.report_cases`](../tests/lighting/report_cases.md)

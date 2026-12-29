@@ -18,7 +18,7 @@
     ; multiplies this value by a fixture count.
     (type LightingGroup (
             :id String
-            :supply Supply
+            :supply InputSupply
             :rated_power_w Float
         ))
 

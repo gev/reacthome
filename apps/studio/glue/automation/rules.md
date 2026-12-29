@@ -20,7 +20,7 @@ The channels argument includes the current assignment. Compare module ID and cha
 (def (channel_key channel)
     (:device channel.module.id :index channel.index))
 (def (switches? model kind)
-    (if (eq kind 'ac) model.switches_ac model.switches_dc))
+    (match kind (AC model.switches_ac) (DC model.switches_dc)))
 (def (check_channel channels channel load)
     (def model channel.module.model)
     (type ChannelIndex (Between Integer 1 model.channels))

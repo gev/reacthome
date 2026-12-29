@@ -65,7 +65,7 @@ The short panel wire has its own conductor key, material specification and area 
 The neutral bus is an installed object with its own tag. The N role tells the validator what this object is meant to do. The connection table independently identifies which tap receives the neutral core.
 
 ```lisp
-(def neutral (construct Bus (:id "N1" :role 'N)))
+(def neutral (construct NeutralBus (:id "N1" :role 'N)))
 ```
 
 ## `earth`
@@ -73,7 +73,7 @@ The neutral bus is an installed object with its own tag. The N role tells the va
 The protective bus has a separate role and terminal address. A link to its tap must match the PE core expected by the project. Its ID may be shared by multiple branches of the same project.
 
 ```lisp
-(def earth (construct Bus (:id "PE1" :role 'PE)))
+(def earth (construct EarthBus (:id "PE1" :role 'PE)))
 ```
 
 ## `branch`

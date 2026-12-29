@@ -8,7 +8,7 @@
     )
 
     (import common.records)
-    (import wiring.connections)
+    (import electrical.types)
     (import wiring.trace)
 
     ; These three projections return Branch records, not just names. Reusing the
@@ -47,11 +47,12 @@
         (def pair unit.model.contact)
         (def (bridge i)
             (def index (+ i 1))
+            (def port (construct ContactPort (:device unit.id :kind pair.kind :index index)))
             (
                 :relay unit.id
                 :index index
-                :a (pin unit.id pair.kind index pair.first)
-                :b (pin unit.id pair.kind index pair.second)
+                :a (construct Terminal (:port port :name pair.first))
+                :b (construct Terminal (:port port :name pair.second))
             )
         )
         (map bridge (range unit.model.channels))

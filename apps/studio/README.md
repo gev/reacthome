@@ -89,6 +89,11 @@ stop evaluation before the report could collect those findings.
 [Shared predicates and types](glue/common/README.md) live in Studio.
 Local types capture the selected equipment and the current project tables.
 
+[Electrical type families](glue/electrical/types.md) distinguish submitted
+values from checked equipment. Use `InputSupply` for an editable load and
+`ACSupply` or `DCSupply` for a checked catalog value. The wiring table keeps
+`InputTerminal` records so a bad channel or pin can be diagnosed.
+
 ## Lighting
 
 [Types](glue/lighting/types.glue) composes one aggregate load and its branch
@@ -102,7 +107,7 @@ assigns device prefixes and builds label pairs. [Rules](glue/lighting/rules.glue
 combines the findings into one report.
 
 [Project](glue/lighting/project.glue) declares the branches and their connections.
-[Tests](glue/tests/lighting/tests.glue) checks ordered findings for 53 scenarios.
+[Tests](glue/tests/lighting/tests.glue) checks ordered findings for 70 scenarios.
 [Report cases](glue/tests/lighting/report_cases.glue) supplies independent inputs for
 the CLI rendering tests. These two test modules are leaves in the import graph.
 

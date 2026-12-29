@@ -12,7 +12,15 @@ Imports: [`automation.types`](../../automation/types.md), [`automation.catalog`]
 
 Exports: `main`.
 
-Private definitions: `expect`, `issue`, `with_breaker`, `without_pe`, `swap_neutral`, `reverse_link`, `second_path`, `second_links`, `two_groups`, `numeric`, `second`, `wrong_terminal`, `wrong_pugv`, `other_path`, `alternate_breaker`, `alternate_relay`, `legacy_load`, `shared_report`, `invalid_report`, `numeric_report`, `reversed_run`, `broken_run`, `invalid_branch`, `bad_channel`, `other_channel`, `dc_load`, `crossed_uses`.
+Private definitions: `expect`, `issue`, `with_breaker`, `without_pe`, `swap_neutral`, `reverse_link`, `second_path`, `second_links`, `two_groups`, `numeric`, `second`, `wrong_terminal`, `wrong_pugv`, `other_path`, `alternate_breaker`, `alternate_relay`, `legacy_load`, `shared_report`, `invalid_report`, `numeric_report`, `reversed_run`, `broken_run`, `invalid_branch`, `bad_channel`, `other_channel`, `dc_load`, `crossed_uses`, `zero_supply`, `zero_voltage_branch`.
+
+## Electrical type families
+
+The 17 electrical scenarios cover the two current kinds, seven port kinds,
+terminal names, catalog layouts and breaker sides. They also check that
+a zero voltage yields five ordered findings, and that a misplaced tap
+reaches endpoint validation. See [electrical.types](../../electrical/types.md)
+and the [full suite](tests.glue).
 
 ## Type validation cases
 

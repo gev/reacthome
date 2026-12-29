@@ -127,15 +127,15 @@ Installation describes how a run is placed. The project compares this value toge
 `:conductor` stores the cable or wire ID. `:index` is the core number, or one for a single wire. Together these identify the row to check. :a and :b are the supplied endpoints. Their order is retained for display and ignored when checking continuity.
 
 ```lisp
-(type Connection (:conductor String :index Integer :a Terminal :b Terminal))
+(type Connection (:conductor String :index Integer :a InputTerminal :b InputTerminal))
 ```
 
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `:conductor` | `String` | Physical conductor ID |
 | `:index` | `Integer` | Core number or one for a wire |
-| `:a` | `Terminal` | First terminal |
-| `:b` | `Terminal` | Second terminal |
+| `:a` | `InputTerminal` | First terminal |
+| `:b` | `InputTerminal` | Second terminal |
 
 ## `CoreColor`
 

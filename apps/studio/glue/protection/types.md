@@ -10,7 +10,7 @@ When replacing the model, keep the required current unchanged. This makes the co
 
 Imports: [`electrical.types`](../electrical/types.md).
 
-Exports: `BreakerRequirement`, `TripCurve`, `BreakerPort`, `BreakerModel`, `BreakingCapacity`, `CircuitBreaker`.
+Exports: `BreakerRequirement`, `TripCurve`, `IncomingSpec`, `OutgoingSpec`, `BreakerPort`, `BreakerModel`, `BreakingCapacity`, `CircuitBreaker`.
 
 ## `TripCurve`
 
@@ -38,13 +38,16 @@ The lowercase symbols denote the B, C and D trip curves. The project selects its
 `:kind` identifies the side of the breaker. `:terminal` gives the terminal on that side. The port index and the printed terminal number are separate identifiers; the connection rule compares both.
 
 ```lisp
-(type BreakerPort (:kind PortKind :terminal TerminalName))
+(type (BreakerPortOf side) (:kind side :terminal BreakerTerminal))
+(type IncomingSpec (BreakerPortOf Incoming))
+(type OutgoingSpec (BreakerPortOf Outgoing))
+(type BreakerPort (union IncomingSpec OutgoingSpec))
 ```
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `:kind` | `PortKind` | Side of the breaker |
-| `:terminal` | `TerminalName` | Local terminal on this side |
+| `:kind` | `Incoming` or `Outgoing` | Side of the breaker |
+| `:terminal` | `BreakerTerminal` | Local terminal on this side |
 
 ## `BreakerModel`
 
@@ -52,7 +55,7 @@ The lowercase symbols denote the B, C and D trip curves. The project selects its
 
 ```lisp
 (type BreakerModel (:name String :poles Integer :rated_current_a Integer
-                    :curve TripCurve :incoming BreakerPort :outgoing BreakerPort))
+                    :curve TripCurve :incoming IncomingSpec :outgoing OutgoingSpec))
 ```
 
 | Field | Type | Meaning |
@@ -61,8 +64,8 @@ The lowercase symbols denote the B, C and D trip curves. The project selects its
 | `:poles` | `Integer` | Number of poles |
 | `:rated_current_a` | `Integer` | Nominal current in amperes |
 | `:curve` | `TripCurve` | Trip characteristic |
-| `:incoming` | `BreakerPort` | Input port |
-| `:outgoing` | `BreakerPort` | Output port |
+| `:incoming` | `IncomingSpec` | Input port |
+| `:outgoing` | `OutgoingSpec` | Output port |
 
 ## `BreakingCapacity`
 

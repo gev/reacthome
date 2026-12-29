@@ -99,7 +99,7 @@
     ; what this object is meant to do. The connection table independently identifies which tap
     ; receives the neutral core.
     (def neutral
-        (construct Bus (
+        (construct NeutralBus (
             :id "N1"
             :role 'N
         ))
@@ -109,7 +109,7 @@
     ; the PE core expected by the project. Its ID may be shared by multiple branches of the same
     ; project.
     (def earth
-        (construct Bus (
+        (construct EarthBus (
             :id "PE1"
             :role 'PE
         ))

@@ -20,9 +20,9 @@
     (type RelayModel (
             :name String
             :channels Integer
-            :power PortSpec
-            :control PortSpec
-            :contact PortSpec
+            :power PowerSpec
+            :control ControlSpec
+            :contact ContactSpec
             :power_supply Supply
             :switches_ac Bool
             :switches_dc Bool

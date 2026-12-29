@@ -15,7 +15,7 @@
     )
 
     (def (switches? model kind)
-        (if (eq kind 'ac) model.switches_ac model.switches_dc)
+        (match kind (AC model.switches_ac) (DC model.switches_dc))
     )
 
     (def (check_channel channels channel load)

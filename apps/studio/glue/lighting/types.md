@@ -17,13 +17,13 @@ Exports: `LightingGroup`, `Branch`.
 `:id` is the project tag for a single aggregate load. `:supply` describes the expected current kind and voltage. `:rated_power_w` is the total rated power in watts for the entire group. One chandelier and several spots can use exactly this representation. The report never multiplies this value by a fixture count.
 
 ```lisp
-(type LightingGroup (:id String :supply Supply :rated_power_w Float))
+(type LightingGroup (:id String :supply InputSupply :rated_power_w Float))
 ```
 
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `:id` | `String` | Lighting group tag |
-| `:supply` | `Supply` | Supply at the load |
+| `:supply` | `InputSupply` | Supply at the load |
 | `:rated_power_w` | `Float` | Total group power in watts |
 
 ## `Branch`

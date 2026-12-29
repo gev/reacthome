@@ -315,6 +315,21 @@
         (construct CableUse (:spec nym_3x15 :installation 'concealed))
     ))
 
+    ; The input keeps the submitted voltage. It is also the load port
+    ; index, so the existing 220 V rows will disagree at all three cores.
+    (def zero_supply (construct InputSupply (:kind 'ac :voltage_v 0)))
+    (def zero_voltage_branch
+        (construct Branch (
+            :load (construct LightingGroup (:id "L1" :supply zero_supply :rated_power_w 70.0))
+            :channel channel
+            :breaker breaker
+            :cable cable
+            :jumper jumper
+            :neutral neutral
+            :earth earth
+        ))
+    )
+
     ; Collect all failing cases into a flat list. An empty list is the success value consumed by
     ; the Cabal test runner. Each scenario below names a deliberate change to the input and
     ; states its full expected outcome.
@@ -393,6 +408,66 @@
                         (issue "W1" 'duplicate_label 'mark)
                     )
                 )
+                ; Electrical families, checked values and diagnostic inputs.
+                (expect "AC mains and DC electronics share a supertype"
+                    (valid? (List Supply) (# mains relay_12.power_supply)) true)
+                (expect "DC does not satisfy AC" (valid? ACSupply relay_12.power_supply) false)
+                (expect "AC does not satisfy DC" (valid? DCSupply mains) false)
+                (expect "zero voltage only belongs to the input schema"
+                    (valid? Supply zero_supply) false)
+                (expect "nonpositive DC voltage"
+                    (valid? DCSupply (:kind 'dc :voltage_v -1)) false)
+                (expect "zero voltage preserves independent diagnostics"
+                    (validate (# zero_voltage_branch) connections)
+                    (#
+                        (issue "L1" 'relay_voltage_mismatch 'voltage_v)
+                        (issue "L1" 'supply_mismatch 'supply)
+                        (issue "C1" 'wrong_endpoints 'L)
+                        (issue "C1" 'wrong_endpoints 'N)
+                        (issue "C1" 'wrong_endpoints 'PE)
+                    )
+                )
+                (expect "all seven kinds of ports"
+                    (valid? (List Port) (#
+                        (:device "L1" :kind 'supply :index 220)
+                        (:device "A1" :kind 'contact :index 1)
+                        (:device "N1" :kind 'distribution :index 1)
+                        (:device "QF1" :kind 'incoming :index 1)
+                        (:device "QF1" :kind 'outgoing :index 1)
+                        (:device "A1" :kind 'power :index 1)
+                        (:device "A1" :kind 'rs485 :index 1)
+                    )) true)
+                (expect "distribution is not a contact"
+                    (valid? ContactPort (:device "N1" :kind 'distribution :index 1)) false)
+                (expect "zero channel remains an input pin"
+                    (valid? Terminal (pin "A1" 'contact 0 'input)) false)
+                (expect "checked terminal matches its interface"
+                    (valid? (List Terminal) (#
+                        (pin "L1" 'supply 220 'N)
+                        (pin "A1" 'contact 1 'output)
+                        (pin "N1" 'distribution 1 'tap)
+                        (pin "QF1" 'outgoing 1 'terminal_1)
+                        (pin "A1" 'power 1 'GND)
+                        (pin "A1" 'rs485 1 'A)
+                    )) true)
+                (expect "tap on relay contact is only an input terminal"
+                    (valid? Terminal (pin "A1" 'contact 1 'tap)) false)
+                (expect "incorrect terminal still reaches the wiring report"
+                    (validate branches
+                        (append (take 3 connections)
+                            (wire_link jumper
+                                (pin "A1" 'contact 1 'tap)
+                                (pin "QF1" 'outgoing 1 'terminal_2))))
+                    (# (issue "W1" 'wrong_endpoints 'jumper)))
+                (expect "relay layouts share a supertype"
+                    (valid? (List PortSpec) (# relay_power relay_control relay_contact)) true)
+                (expect "power is not a relay contact" (valid? ContactSpec relay_power) false)
+                (expect "same terminal twice"
+                    (valid? ControlSpec (:kind 'rs485 :first 'A :second 'A)) false)
+                (expect "both breaker sides"
+                    (valid? (List BreakerPort) (# generic_c10.incoming generic_c10.outgoing)) true)
+                (expect "incoming side cannot be used as outgoing"
+                    (valid? OutgoingSpec generic_c10.incoming) false)
                 ; Shared equipment must return both complete assignments in project order.
                 (expect "relay groups"
                     (by_relay (# branch second) relay.id)
