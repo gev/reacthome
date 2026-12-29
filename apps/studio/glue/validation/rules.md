@@ -10,7 +10,7 @@ For an absent jumper, the caller passes a false condition together with the wire
 
 Imports: [`validation.types`](types.md).
 
-Exports: `require`.
+Exports: `require`, `require_type`.
 
 ## `require`
 
@@ -18,7 +18,16 @@ A true condition returns the empty list. A false condition creates one violation
 
 ```lisp
 (def (require condition subject rule detail)
-    (if condition (range 0) (# (Violation :subject subject :rule rule :detail detail))))
+    (if condition (range 0) (# (construct Violation (:subject subject :rule rule :detail detail)))))
+```
+
+## `require_type`
+
+A type and its candidate precede the usual diagnostic fields. Keep independent checks separate to preserve all findings in input order.
+
+```lisp
+(def (require_type t value subject rule detail)
+    (require (valid? t value) subject rule detail))
 ```
 
 ## Imported by

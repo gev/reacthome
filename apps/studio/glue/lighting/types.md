@@ -47,6 +47,7 @@ Exports: `LightingGroup`, `Branch`.
 
 ## Imported by
 
+- [`lighting.marking`](marking.md)
 - [`lighting.project`](project.md)
 - [`tests.lighting.report_cases`](../tests/lighting/report_cases.md)
 - [`tests.lighting.tests`](../tests/lighting/tests.md)

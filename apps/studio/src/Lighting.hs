@@ -12,12 +12,12 @@ import Glue.Lib.List qualified as Lists
 import Glue.Lib.Math.Arithmetic (arithmetic)
 import Glue.Lib.Module (moduleModule)
 import Glue.Lib.Module.Import (importModule)
+import Glue.Lib.Types (types)
 import Glue.Module (envFromModules, nativeModule)
 import Glue.Runtime (registry)
 import Logic.Glue.Lib.Prolog (prolog)
 import ModuleLoader (loadFromDirectory)
 import Paths_studio (getDataDir)
-import Types.Glue.Lib.Types (types)
 
 -- | Expose an integer as decimal text for sleeve numbers and relay channel indices. Keeping the
 -- type check here makes accidental use of floats or records a normal Glue argument error.

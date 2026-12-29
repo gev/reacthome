@@ -1,0 +1,36 @@
+(module common.predicates
+    (export
+        positive?
+        between?
+        same_key?
+        conflicts?
+        exactly?
+        member?
+    )
+
+    (import common.records)
+
+    ; Keep the candidate last so partial application gives a unary predicate.
+    (def (positive? x) (> x 0))
+    (def (between? low high x) (and (>= x low) (<= x high)))
+
+    (def (same_key? key x y) (eq (key x) (key y)))
+    (def (conflicts? key x y) (and (same_key? key x y) (ne x y)))
+
+    ; Count booleans so a row that is itself a list still counts once.
+    (def (count_matches predicate rows)
+        (length (filter (eq true) (each predicate rows)))
+    )
+
+    ; A relation takes the candidate first, then a row. A row may be a
+    ; different kind of object, e.g. a branch that owns a connection.
+    (def (exactly? n rows related? x)
+        (eq (count_matches (related? x) rows) n)
+    )
+
+    ; Compare complete records, including enum fields. Repeated catalog
+    ; entries still grant permission.
+    (def (member? rows x)
+        (> (count_matches (eq x) rows) 0)
+    )
+)

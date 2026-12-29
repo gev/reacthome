@@ -6,13 +6,13 @@ the CLI output. Test modules import the application. The normal entry point
 
 ## Run the suite
 
-From the Glue repository root:
+From the Reacthome repository root:
 
 ```sh
 cabal test studio:test:lighting-validation --test-show-details=direct
 ```
 
-The test driver in `haskell/studio/test/Main.hs` first loads independent input
+The test driver in `apps/studio/test/Main.hs` first loads independent input
 records for the renderer. It then evaluates the rule tests. Successful output
 checks and an empty failure list yield a successful process exit.
 

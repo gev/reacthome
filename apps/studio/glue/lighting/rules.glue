@@ -5,8 +5,11 @@
     )
 
     (import automation.rules)
+    (import common.predicates)
     (import common.records)
+    (import common.types)
     (import marking.rules)
+    (import marking.types)
     (import protection.rules)
     (import validation.rules)
     (import wiring.rules)
@@ -14,8 +17,7 @@
     (import lighting.connections)
     (import lighting.marking)
 
-    ; Coordinate the independent domain rules. Applications typically call report, while tests
-    ; can call validate to examine the ordered violations without generating marking data.
+    (type ProjectSupply (eq mains))
 
     ; Check one branch with the complete channel allocation and link table. Relay and protection
     ; rules receive the selected equipment. Supply, jumper product, required core count and
@@ -30,11 +32,11 @@
                 (check_channel channels path.channel load)
                 (check_breaker path.breaker breaker_requirement)
                 ; Compare the entire supply record so current kind and voltage are checked together.
-                (require (eq load.supply mains) load.id 'supply_mismatch 'supply)
+                (require_type ProjectSupply load.supply load.id 'supply_mismatch 'supply)
                 (check_wire path.jumper jumper_spec)
                 ; The group is a single aggregate load. A zero or negative nameplate power is an
                 ; invalid input.
-                (require (> load.rated_power_w 0) load.id 'invalid_power 'rated_power_w)
+                (require_type PositiveFloat load.rated_power_w load.id 'invalid_power 'rated_power_w)
                 (check_cable path.cable (length lighting_cores) cable_uses)
                 (check_connections links path)
             )
@@ -46,46 +48,15 @@
     ; unexpected or shared conductors. This last pass catches submitted rows that no expected
     ; connection would ever request.
     (def (validate branches links)
-        ; Project every branch to its channel once. The channel checker needs the allocations
-        ; across the entire project, including the current allocation.
-        (def channels
-            (each
-                (lambda (item)
-                    item.channel
-                )
-                branches
-            )
-        )
-        (if (eq (length branches) 0)
-            ; An empty branch list would otherwise satisfy every per-branch predicate vacuously.
-            (require false "project" 'empty_project 'branches)
-            (flatten
-                (#
-                    ; Identity checks precede equipment checks so conflicting definitions appear
-                    ; first.
-                    (each
-                        (lambda (path)
-                            (check_ids branches path)
-                        )
-                        branches
-                    )
-                    ; Visit every branch with the same allocation list and observed connections.
-                    (each
-                        (lambda (path)
-                            (check_branch channels links path)
-                        )
-                        branches
-                    )
-                    ; Check the reverse mapping too. Every submitted conductor must have exactly one
-                    ; owner.
-                    (each
-                        (lambda (item)
-                            (known_link branches item)
-                        )
-                        links
-                    )
-                )
+        (def channels (each (lambda (item) item.channel) branches))
+        (if (valid? (NonEmpty Any) branches)
+            (flatten (#
+                (each (id_checker branches) branches)
+                (each (check_branch channels links) branches)
+                (each (known_link branches) links)
             ))
+            (require false "project" 'empty_project 'branches)
+        )
     )
 
     ; Assemble the CLI report. Generate candidate sleeve labels and apply the project, numbering
@@ -96,23 +67,11 @@
         ; Generate candidates before validation so collisions and numbering errors can be
         ; checked together with the wiring.
         (def marks (labels branches policy))
-        ; Use the first appearance of each installed breaker for catalog reporting. Shared
-        ; protection may appear on several otherwise independent lines.
+        ; Only earlier branches can already have reported this breaker.
+        (def (breaker_id path) path.breaker.id)
         (def (first_use i)
-            ; Select the branch at zero-based offset i. The same offset bounds the history
-            ; inspected below.
             (def path (head (drop i branches)))
-            ; Only the prefix before i can contain a previous use. Comparing IDs ensures the
-            ; missing parameter appears once per installed device.
-            (def earlier
-                (select
-                    (lambda (item)
-                        (eq item.breaker.id path.breaker.id)
-                    )
-                    (take i branches)
-                )
-            )
-            (if (eq (length earlier) 0)
+            (if (exactly? 0 (take i branches) (same_key? breaker_id) path)
                 (missing_data path.breaker)
                 (range 0))
         )
@@ -125,10 +84,7 @@
                     (validate branches links)
                     ; Only the sequential scheme uses the initial number. A zero placeholder is harmless
                     ; in endpoint mode.
-                    (require
-                        (or (eq policy.mode 'endpoints) (> policy.first 0))
-                        "project" 'invalid_number 'first
-                    )
+                    (require_type ValidMarking policy "project" 'invalid_number 'first)
                     (check_labels marks)
                 )
             )

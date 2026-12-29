@@ -8,7 +8,7 @@ On a twelve-channel unit, channels 1 and 2 can serve distinct loads. Assigning b
 
 ## Module interface
 
-Imports: [`common.records`](../common/records.md), [`validation.rules`](../validation/rules.md).
+Imports: [`automation.types`](types.md), [`common.types`](../common/types.glue), [`electrical.types`](../electrical/types.md), [`validation.rules`](../validation/rules.md).
 
 Exports: `check_channel`.
 
@@ -17,25 +17,30 @@ Exports: `check_channel`.
 The channels argument includes the current assignment. Compare module ID and channel index together to find conflicting allocations. Then compare the load supply with the voltage limits and switching flags on the selected relay. Return ordered findings for the load. The channel number, ownership, voltage and current kind are independent checks, so a single load can produce several findings.
 
 ```lisp
+(def (channel_key channel)
+    (:device channel.module.id :index channel.index))
+(def (switches? model kind)
+    (if (eq kind 'ac) model.switches_ac model.switches_dc))
 (def (check_channel channels channel load)
     (def model channel.module.model)
-    (def peers (select (lambda (other)
-        (and (eq other.module.id channel.module.id)
-             (eq other.index channel.index))) channels))
+    (type ChannelIndex (Between Integer 1 model.channels))
+    (type ExclusiveChannel (OnceBy RelayChannel channels channel_key))
+    (type ContactVoltage (Between Integer model.min_voltage_v model.max_voltage_v))
+    (type SwitchedKind (intersection CurrentKind (switches? model)))
+
     (flatten (#
-        (require (and (>= channel.index 1) (<= channel.index model.channels))
-            load.id 'unknown_channel 'channel)
-        (require (eq (length peers) 1) load.id 'channel_in_use 'channel)
-        (require (and (>= load.supply.voltage_v model.min_voltage_v)
-                      (<= load.supply.voltage_v model.max_voltage_v))
+        (require_type ChannelIndex channel.index load.id 'unknown_channel 'channel)
+        (require_type ExclusiveChannel channel load.id 'channel_in_use 'channel)
+        (require_type ContactVoltage load.supply.voltage_v
             load.id 'relay_voltage_mismatch 'voltage_v)
-        (require (if (eq load.supply.kind 'ac) model.switches_ac model.switches_dc)
+        (require_type SwitchedKind load.supply.kind
             load.id 'relay_current_kind_mismatch 'kind))))
 ```
 
 ## Imported by
 
 - [`lighting.rules`](../lighting/rules.md)
+- [`tests.lighting.tests`](../tests/lighting/tests.md)
 
 ---
 

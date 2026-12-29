@@ -5,7 +5,10 @@
 
     (import automation.types)
     (import automation.catalog)
+    (import automation.rules)
     (import common.records)
+    (import common.types)
+    (import electrical.types)
     (import marking.types)
     (import marking.rules)
     (import protection.types)
@@ -15,6 +18,8 @@
     (import wiring.types)
     (import wiring.catalog)
     (import wiring.connections)
+    (import wiring.rules)
+    (import lighting.connections)
     (import lighting.types)
     (import lighting.catalog)
     (import lighting.rules)
@@ -39,26 +44,26 @@
     ; Create an expected violation directly from its three fields. This helper bypasses the
     ; production predicate and supplies literal rule and detail codes for the expected list.
     (def (issue subject rule detail)
-        (Violation
+        (construct Violation (
             :subject subject
             :rule rule
             :detail detail
-        )
+        ))
     )
 
     ; Copy the reference branch with one replacement breaker model. Preserve the device ID and
     ; requested current, so changing the catalog selection cannot silently change the design
     ; requirement being tested.
     (def (with_breaker model)
-        (Branch
+        (construct Branch (
             :load living_room
             :channel channel
             :cable cable
             :jumper jumper
             :neutral neutral
             :earth earth
-            :breaker (CircuitBreaker :id "QF1" :model model :required_current_a 10)
-        )
+            :breaker (construct CircuitBreaker (:id "QF1" :model model :required_current_a 10))
+        ))
     )
 
     ; Predicate for removing the third core. It selects by index alone because the fixture
@@ -74,7 +79,7 @@
     (def (swap_neutral item)
         (if (eq item.index 2)
             (connect
-                (Core :cable cable :index 2)
+                (construct Core (:cable cable :index 2))
                 (pin "L1" 'supply 220 'N)
                 (pin "PE1" 'distribution 1 'tap)
             )
@@ -86,27 +91,27 @@
     ; this to every row tests undirected equality independently of the order of the rows
     ; themselves.
     (def (reverse_link item)
-        (Connection
+        (construct Connection (
             :conductor item.conductor
             :index item.index
             :a item.b
             :b item.a
-        )
+        ))
     )
 
     ; Create a second aggregate load with its own cable and jumper. Share the relay, breaker and
     ; buses with the reference branch. The supplied index is the only allocation variable, so
     ; valid, occupied and out-of-range cases can reuse the same topology.
     (def (second_path index)
-        (Branch
-            :load (LightingGroup :id "L2" :supply mains :rated_power_w 70.0)
-            :channel (RelayChannel :module relay :index index)
+        (construct Branch (
+            :load (construct LightingGroup (:id "L2" :supply mains :rated_power_w 70.0))
+            :channel (construct RelayChannel (:module relay :index index))
             :breaker breaker
             :neutral neutral
             :earth earth
-            :cable (Cable :id "C2" :spec nym_3x15 :installation concealed)
-            :jumper (Wire :id "W2" :spec pugv :area_mm2 1.5)
-        )
+            :cable (construct Cable (:id "C2" :spec nym_3x15 :installation 'concealed))
+            :jumper (construct Wire (:id "W2" :spec pugv :area_mm2 1.5))
+        ))
     )
 
     ; Append the second branch's four observed links to the original table. Both relay endpoints
@@ -120,17 +125,17 @@
             connections
             (#
                 (connect
-                    (Core :cable path.cable :index 1)
+                    (construct Core (:cable path.cable :index 1))
                     (pin "L2" 'supply 220 'L)
                     (pin "A1" 'contact index 'input)
                 )
                 (connect
-                    (Core :cable path.cable :index 2)
+                    (construct Core (:cable path.cable :index 2))
                     (pin "L2" 'supply 220 'N)
                     (pin "N1" 'distribution 1 'tap)
                 )
                 (connect
-                    (Core :cable path.cable :index 3)
+                    (construct Core (:cable path.cable :index 3))
                     (pin "L2" 'supply 220 'PE)
                     (pin "PE1" 'distribution 1 'tap)
                 )
@@ -156,10 +161,10 @@
     ; A sequential policy with an initial number well above one. The two-group case checks that
     ; the first number is respected and that the second pair continues the same sequence.
     (def numeric
-        (Marking
-            :mode sequential
+        (construct Marking (
+            :mode 'sequential
             :first 45
-        )
+        ))
     )
 
     ; The standard second line uses another channel on the same relay. Other fixtures reuse its
@@ -181,51 +186,51 @@
     ; connection rows can be reused because they refer to the run by ID. This isolates product
     ; selection from endpoint comparison.
     (def (wrong_pugv wire_spec)
-        (Branch
+        (construct Branch (
             :load living_room
             :channel channel
             :cable cable
-            :jumper (Wire :id "W1" :spec wire_spec :area_mm2 1.5)
+            :jumper (construct Wire (:id "W1" :spec wire_spec :area_mm2 1.5))
             :neutral neutral
             :earth earth
             :breaker breaker
-        )
+        ))
     )
 
     ; Construct a second assignment while varying the load tag, automation module or circuit
     ; breaker. Use the same cable and jumper as the second branch. Identity tests can now
     ; distinguish a duplicate load from conflicting descriptions of shared devices.
     (def (other_path name unit protection)
-        (Branch
-            :load (LightingGroup :id name :supply mains :rated_power_w 70.0)
-            :channel (RelayChannel :module unit :index 2)
+        (construct Branch (
+            :load (construct LightingGroup (:id name :supply mains :rated_power_w 70.0))
+            :channel (construct RelayChannel (:module unit :index 2))
             :breaker protection
             :neutral neutral
             :earth earth
             :cable second.cable
             :jumper second.jumper
-        )
+        ))
     )
 
     ; Reuse the original breaker tag with the known lower-current model. Its capacity is present
     ; in the catalog. This fixture can trigger an identity conflict independently of a missing
     ; catalog field.
     (def alternate_breaker
-        (CircuitBreaker
+        (construct CircuitBreaker (
             :id "QF1"
             :model nb1_c6
             :required_current_a 10
-        )
+        ))
     )
 
     ; Give the existing automation tag a different model definition. The selected second channel
     ; is within both models' ranges, so the conflict is about inconsistent device identity
     ; rather than an invalid channel.
     (def alternate_relay
-        (RelayModule
+        (construct RelayModule (
             :id "A1"
             :model
-            (RelayModel
+            (construct RelayModel (
                 :name "Test relay"
                 :channels 2
                 :power relay_power
@@ -237,8 +242,8 @@
                 :min_voltage_v 24
                 :max_voltage_v 230
                 :max_current_a 15
-            )
-        )
+            ))
+        ))
     )
 
     ; The old group prefix contains a letter after the currently required prefix. The rest of
@@ -265,7 +270,7 @@
     ; should identify the project-level initial number. Endpoint mode would ignore the same
     ; field.
     (def numeric_report
-        (report (# branch) connections (Marking :mode sequential :first 0))
+        (report (# branch) connections (construct Marking (:mode 'sequential :first 0)))
     )
 
     ; Compare direction-independent traversal with a missing phase core.
@@ -278,12 +283,116 @@
     )
 
 
+    ; Keep addresses unchanged so only the four domain constraints fail.
+    (def invalid_branch
+        (construct Branch (
+            :load (construct LightingGroup (
+                :id living_room.id
+                :supply (construct Supply (:kind 'dc :voltage_v 220))
+                :rated_power_w 0.0
+            ))
+            :channel channel
+            :breaker breaker
+            :cable cable
+            :jumper jumper
+            :neutral (construct Bus (:id neutral.id :role 'PE))
+            :earth (construct Bus (:id earth.id :role 'N))
+        ))
+    )
+
+    (def bad_channel (construct RelayChannel (:module alternate_relay :index 3)))
+    (def other_channel (construct RelayChannel (
+        :module (construct RelayModule (:id "A2" :model relay_12))
+        :index channel.index
+    )))
+    (def dc_load (construct LightingGroup (
+        :id "L3" :supply (construct Supply (:kind 'dc :voltage_v 231)) :rated_power_w 1.0
+    )))
+
+    ; Both columns are allowed separately, but the submitted pair is absent.
+    (def crossed_uses (#
+        (construct CableUse (:spec vvg_3x15 :installation 'exposed))
+        (construct CableUse (:spec nym_3x15 :installation 'concealed))
+    ))
+
     ; Collect all failing cases into a flat list. An empty list is the success value consumed by
     ; the Cabal test runner. Each scenario below names a deliberate change to the input and
     ; states its full expected outcome.
     (def main
         (flatten
             (#
+                (expect "empty project"
+                    (validate (range 0) connections)
+                    (# (issue "project" 'empty_project 'branches))
+                )
+                (expect "independent constraints on the same branch"
+                    (validate (# invalid_branch) connections)
+                    (#
+                        (issue "L1" 'supply_mismatch 'supply)
+                        (issue "L1" 'invalid_power 'rated_power_w)
+                        (issue "N1" 'wrong_bus 'N)
+                        (issue "PE1" 'wrong_bus 'PE)
+                    )
+                )
+                (expect "channel range, ownership and both switching limits"
+                    (check_channel (# bad_channel bad_channel) bad_channel dc_load)
+                    (#
+                        (issue "L3" 'unknown_channel 'channel)
+                        (issue "L3" 'channel_in_use 'channel)
+                        (issue "L3" 'relay_voltage_mismatch 'voltage_v)
+                        (issue "L3" 'relay_current_kind_mismatch 'kind)
+                    )
+                )
+                (expect "same channel index on another module"
+                    (check_channel (# channel other_channel) channel living_room)
+                    (range 0)
+                )
+                (expect "breaker curve, poles and current"
+                    (check_breaker alternate_breaker (construct BreakerRequirement (:poles 2 :curve 'b)))
+                    (#
+                        (issue "QF1" 'breaker_spec_mismatch 'poles_or_curve)
+                        (issue "QF1" 'rated_current_mismatch 'rated_current_a)
+                    )
+                )
+                (expect "cable count and complete policy pair"
+                    (check_cable cable 4 crossed_uses)
+                    (#
+                        (issue "C1" 'wrong_core_count 'cores)
+                        (issue "C1" 'unsupported_cable 'installation)
+                    )
+                )
+                (expect "repeated permission still allows a cable"
+                    (check_cable cable 3 (concat cable_uses cable_uses))
+                    (range 0)
+                )
+                (expect "no owner for core four"
+                    (known_link branches
+                        (connect (construct Core (:cable cable :index 4))
+                            (pin "L1" 'supply 220 'L) (pin "A1" 'contact 1 'input)))
+                    (# (issue "C1" 'unknown_or_shared_conductor 'index))
+                )
+                (expect "two branches claim the same core"
+                    (known_link (# branch branch) (head connections))
+                    (# (issue "C1" 'unknown_or_shared_conductor 'index))
+                )
+                (expect "endpoint mode ignores zero"
+                    (valid? ValidMarking (:mode 'endpoints :first 0)) true)
+                (expect "non-numeric input fails before the range predicate"
+                    (valid? (Between Integer 1 12) "1") false)
+                (expect "a positive integer is not a float"
+                    (valid? PositiveFloat 1) false)
+                (expect "invalid ordinal with leading zero" (valid_id "QF01" "QF") false)
+                (expect "duplicate start and mismatched end"
+                    (check_labels (#
+                        (construct Label (:conductor "C1" :start "45" :end "46"))
+                        (label "W1" "45")
+                    ))
+                    (#
+                        (issue "C1" 'label_mismatch 'ends)
+                        (issue "C1" 'duplicate_label 'mark)
+                        (issue "W1" 'duplicate_label 'mark)
+                    )
+                )
                 ; Shared equipment must return both complete assignments in project order.
                 (expect "relay groups"
                     (by_relay (# branch second) relay.id)
@@ -344,7 +453,7 @@
                 ; though both lines visit the breaker.
                 (expect "one rating per shared breaker"
                     shared_report.missing
-                    (# (MissingData :subject "QF1" :field 'breaking_capacity_ka))
+                    (# (construct MissingData (:subject "QF1" :field 'breaking_capacity_ka)))
                 )
                 ; Keep the protection ID and substitute a different model. Shared use is legal only
                 ; for matching records.
@@ -376,10 +485,10 @@
                 ; Build the two endpoint strings explicitly, including the channel separator. Check
                 ; both ends of each run and the conductor IDs in cable-first order.
                 (expect "endpoint labels"
-                    (labels (# branch) (Marking :mode endpoints :first 1))
+                    (labels (# branch) (construct Marking (:mode 'endpoints :first 1)))
                     (#
-                        (Label :conductor "C1" :start "L1-A1.1" :end "L1-A1.1")
-                        (Label :conductor "W1" :start "A1.1-QF1" :end "A1.1-QF1")
+                        (construct Label (:conductor "C1" :start "L1-A1.1" :end "L1-A1.1"))
+                        (construct Label (:conductor "W1" :start "A1.1-QF1" :end "A1.1-QF1"))
                     )
                 )
                 ; Number two branches together. The jumper consumes the next number after its cable.
@@ -391,7 +500,7 @@
                 ; Supply different texts for one physical run. Its start is unique, so only the end
                 ; comparison should fail.
                 (expect "wrong marking on one end"
-                    (check_labels (# (Label :conductor "C1" :start "45" :end "46")))
+                    (check_labels (# (construct Label (:conductor "C1" :start "45" :end "46"))))
                     ((issue "C1" 'label_mismatch 'ends))
                 )
                 ; Give two runs the same text on both ends. Expect a finding for each owner in the
@@ -428,7 +537,7 @@
                 ; alone does not satisfy the product requirement.
                 (expect "panel wire"
                     (validate
-                        ((wrong_pugv (WireSpec :name "Other" :material copper)))
+                        ((wrong_pugv (construct WireSpec (:name "Other" :material 'copper))))
                         connections
                     )
                     ((issue "W1" 'unsupported_wire 'spec))
@@ -437,7 +546,7 @@
                 ; and symbolic name of the missing field.
                 (expect "missing catalog rating"
                     (missing_data branch.breaker)
-                    ((MissingData :subject "QF1" :field 'breaking_capacity_ka))
+                    ((construct MissingData (:subject "QF1" :field 'breaking_capacity_ka)))
                 )
                 ; The product-card model has a known breaking capacity. This isolated lookup is
                 ; independent of its mismatch with the example rated current.

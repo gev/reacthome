@@ -1,6 +1,6 @@
 # Studio — lighting circuit validation
 
-From the Glue repository root:
+From the Reacthome repository root:
 
 ```sh
 cabal run studio:exe:studio
@@ -8,8 +8,8 @@ cabal test studio:test:lighting-validation
 cabal run studio:exe:studio -- main.glue
 ```
 
-Studio uses the Prolog binding from the logic package and the structural
-type constructors from the types package. The lighting example lives in
+Studio uses the Prolog binding from the logic package and the type system
+from `Glue.Lib.Types`. The lighting example lives in
 the `glue/lighting` directory.
 
 The default entry point is [main.glue](glue/main.glue). Run `cabal run studio`
@@ -50,7 +50,7 @@ lighting.project. A file named demo.glue can declare a simple symbol:
     (def main (report (# branch) connections marking)))
 ```
 
-Cabal sets the package data directory to `haskell/studio/glue`. Studio resolves
+Cabal sets the package data directory to `apps/studio/glue`. Studio resolves
 relative entry paths and filesystem imports against this single directory,
 independently of the current working directory. For example, an import of
 `lighting.catalog` resolves to `glue/lighting/catalog.glue`. An absolute path
@@ -75,7 +75,19 @@ imported independently of the lighting example.
 | [wiring](glue/wiring) | Cables, wires, cores, installation data and endpoint checks |
 | [marking](glue/marking) | Identifier format, sleeve labels and uniqueness checks |
 | [validation](glue/validation) | Violations, missing data and the shared requirement helper |
-| [common.records](glue/common/records.glue) | Iteration and filtering over records with enum fields |
+| [common](glue/common/README.md) | Record traversal, reusable predicates and parameterized types |
+
+## Validation types
+
+Use `construct` with the input schema and quote symbolic data, for example
+`(construct Marking (:mode 'sequential :first 0))`. The resulting record
+can be inspected even though numbering starts below the allowed range.
+The report checks `ValidMarking` with `require_type` and returns
+`invalid_number` alongside any wiring errors. A failed `construct` would
+stop evaluation before the report could collect those findings.
+
+[Shared predicates and types](glue/common/README.md) live in Studio.
+Local types capture the selected equipment and the current project tables.
 
 ## Lighting
 
@@ -90,7 +102,7 @@ assigns device prefixes and builds label pairs. [Rules](glue/lighting/rules.glue
 combines the findings into one report.
 
 [Project](glue/lighting/project.glue) declares the branches and their connections.
-[Tests](glue/tests/lighting/tests.glue) checks ordered findings for 31 scenarios.
+[Tests](glue/tests/lighting/tests.glue) checks ordered findings for 53 scenarios.
 [Report cases](glue/tests/lighting/report_cases.glue) supplies independent inputs for
 the CLI rendering tests. These two test modules are leaves in the import graph.
 
@@ -105,7 +117,7 @@ treated as a legacy label.
 Edit the marking declaration in the project to select a scheme:
 
 ```lisp
-(def marking (Marking :mode endpoints :first 1))
+(def marking (construct Marking (:mode 'endpoints :first 1)))
 ```
 
 The phase path identifies the cable as L1-A1.1. The jumper is A1.1-QF1.
@@ -113,7 +125,7 @@ Both ends carry the same text. C1 and W1 are internal conductor keys.
 To number all runs starting at 45, use this declaration instead:
 
 ```lisp
-(def marking (Marking :mode sequential :first 45))
+(def marking (construct Marking (:mode 'sequential :first 45)))
 ```
 
 Branches consume numbers in project order, cable first and jumper second.

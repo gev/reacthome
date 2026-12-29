@@ -12,7 +12,7 @@ common studio-options
   default-language: GHC2024
   default-extensions: OverloadedStrings
   ghc-options: -Wall
-  build-depends: base, containers, filepath, glue, logic, text, types
+  build-depends: base, containers, filepath, glue, logic, text
   hs-source-dirs: src
   other-modules: Lighting, ModuleLoader, Paths_studio, Report
   autogen-modules: Paths_studio

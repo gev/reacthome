@@ -66,6 +66,8 @@ Exports: `RelayModel`, `RelayModule`, `RelayChannel`.
 ## Imported by
 
 - [`automation.catalog`](catalog.md)
+- [`automation.rules`](rules.md)
+- [`lighting.marking`](../lighting/marking.md)
 - [`lighting.project`](../lighting/project.md)
 - [`lighting.types`](../lighting/types.md)
 - [`tests.lighting.report_cases`](../tests/lighting/report_cases.md)

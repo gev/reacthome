@@ -15,7 +15,7 @@ Exports: `CurrentKind`, `Role`, `PortKind`, `TerminalName`, `Supply`, `Port`, `T
 Distinguish AC and DC supplies. The relay check selects the matching switching capability using this value; a voltage alone cannot identify the current kind.
 
 ```lisp
-(type CurrentKind ac dc)
+(type CurrentKind 'ac 'dc)
 ```
 
 ## `Role`
@@ -23,7 +23,7 @@ Distinguish AC and DC supplies. The relay check selects the matching switching c
 L, N and PE describe the function of a core or a bus. Two links can terminate at the same kind of tap and still serve different roles. The branch chooses a specific bus for each.
 
 ```lisp
-(type Role L N PE)
+(type Role 'L 'N 'PE)
 ```
 
 ## `PortKind`
@@ -31,7 +31,7 @@ L, N and PE describe the function of a core or a bus. Two links can terminate at
 The port kind qualifies the numeric index. The same index may identify a load supply, a switched contact, a breaker side or a bus tap. Power and serial communication belong to the automation module itself. Supply addresses the load, contact selects one switched pair, incoming and outgoing identify the two breaker sides, distribution identifies a bus tap, power belongs to the device electronics and the final kind identifies the serial interface.
 
 ```lisp
-(type PortKind supply contact incoming outgoing distribution power rs485)
+(type PortKind 'supply 'contact 'incoming 'outgoing 'distribution 'power 'rs485)
 ```
 
 ## `TerminalName`
@@ -39,7 +39,7 @@ The port kind qualifies the numeric index. The same index may identify a load su
 Names are local to a port. L, N and PE are load terminals. Input and output form a contact pair. A tap belongs to a bus. Numbered terminals identify breaker connections. The remaining names describe panel power and the two serial lines. The positive and return contacts identify the low-voltage supply pair. A and B label the differential communication pair. These names are case-sensitive symbols. A terminal name accepted by the enum is checked against the selected device by the topology rule.
 
 ```lisp
-(type TerminalName L N PE input output tap terminal_1 terminal_2 plus_24v GND A B)
+(type TerminalName 'L 'N 'PE 'input 'output 'tap 'terminal_1 'terminal_2 'plus_24v 'GND 'A 'B)
 ```
 
 ## `Supply`
@@ -112,12 +112,14 @@ A two-contact template shared by all instances of a model. `:kind` describes the
 ## Imported by
 
 - [`automation.catalog`](../automation/catalog.md)
+- [`automation.rules`](../automation/rules.md)
 - [`automation.types`](../automation/types.md)
 - [`lighting.catalog`](../lighting/catalog.md)
 - [`lighting.project`](../lighting/project.md)
 - [`lighting.types`](../lighting/types.md)
 - [`protection.types`](../protection/types.md)
 - [`tests.lighting.report_cases`](../tests/lighting/report_cases.md)
+- [`tests.lighting.tests`](../tests/lighting/tests.md)
 - [`wiring.connections`](../wiring/connections.md)
 - [`wiring.types`](../wiring/types.md)
 

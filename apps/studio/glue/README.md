@@ -4,7 +4,7 @@ Studio checks a lighting circuit against its connection schedule. The example
 assigns one lighting group to a relay channel, with a three-core cable to
 the load and a jumper between the relay and the circuit breaker.
 
-Run these commands from the Glue repository root:
+Run these commands from the Reacthome repository root:
 
 ```sh
 cabal run studio:exe:studio
@@ -36,7 +36,7 @@ See [project queries](query.md) for assignment lookups and terminal traversal.
 | [wiring](wiring/README.md) | Cables, jumpers, cores and terminal comparisons |
 | [marking](marking/README.md) | Device identifiers and sleeve labels |
 | [validation](validation/README.md) | Findings and the shared requirement helper |
-| [common](common/README.md) | Iteration and filtering over records |
+| [common](common/README.md) | Record traversal, predicates and parameterized types |
 | [tests](tests/README.md) | Validation scenarios and CLI report fixtures |
 
 ## Module layout

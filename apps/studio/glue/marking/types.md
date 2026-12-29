@@ -8,14 +8,18 @@ Sequential numbering assigns two adjacent ordinals per branch. Endpoint mode sha
 
 ## Module interface
 
-Exports: `MarkingMode`, `Marking`, `Label`.
+Imports: [`common.types`](../common/types.glue).
+
+Exports: `MarkingMode`, `Marking`, `ValidMarking`, `Label`.
 
 ## `MarkingMode`
 
 Endpoint mode derives text from the device and port identifiers. Sequential mode assigns increasing decimal numbers in branch order, sharing a sequence between cables and jumpers.
 
 ```lisp
-(type MarkingMode endpoints sequential)
+(type Endpoints 'endpoints)
+(type Sequential 'sequential)
+(type MarkingMode (union Endpoints Sequential))
 ```
 
 ## `Marking`
@@ -30,6 +34,16 @@ Endpoint mode derives text from the device and port identifiers. Sequential mode
 | --- | --- | --- |
 | `:mode` | `MarkingMode` | Label generation policy |
 | `:first` | `Integer` | Initial ordinal for sequential mode |
+
+## `ValidMarking`
+
+Check the chosen mode at report time. Endpoint labels ignore the initial number. Sequential labels need a positive integer.
+
+```lisp
+(type ByEndpoints (:mode Endpoints :first Integer))
+(type ByNumber (:mode Sequential :first PositiveInteger))
+(type ValidMarking (union ByEndpoints ByNumber))
+```
 
 ## `Label`
 
@@ -48,6 +62,7 @@ Endpoint mode derives text from the device and port identifiers. Sequential mode
 ## Imported by
 
 - [`lighting.project`](../lighting/project.md)
+- [`lighting.rules`](../lighting/rules.md)
 - [`marking.rules`](rules.md)
 - [`tests.lighting.report_cases`](../tests/lighting/report_cases.md)
 - [`tests.lighting.tests`](../tests/lighting/tests.md)

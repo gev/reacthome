@@ -8,11 +8,11 @@ Change the neutral core destination from N1 to PE1. The route query still resolv
 
 ## Module interface
 
-Imports: [`common.records`](../common/records.md), [`validation.rules`](../validation/rules.md), [`wiring.types`](../wiring/types.md), [`wiring.connections`](../wiring/connections.md), [`lighting.catalog`](catalog.md).
+Imports: [`common.predicates`](../common/predicates.glue), [`common.records`](../common/records.md), [`common.types`](../common/types.glue), [`validation.rules`](../validation/rules.md), [`wiring.types`](../wiring/types.md), [`wiring.connections`](../wiring/connections.md), [`lighting.catalog`](catalog.md).
 
 Exports: `check_connections`, `known_link`.
 
-Private definitions: `route`, `phase_route`, `neutral_route`, `earth_route`.
+Private definitions: `NeutralRole`, `EarthRole`, `route`, `phase_route`, `neutral_route`, `earth_route`, `owned_by?`.
 
 ## `route`
 
@@ -54,6 +54,8 @@ Resolve the protective conductor's PE name and tap. It uses the earth bus of thi
 For one intended branch, validate the roles of the two buses, expand the catalog's core plan into expected connections, and then check the panel jumper. Search the entire submitted connection list by conductor ID and index. Return findings in bus, core-plan and jumper order. Extra connections are handled in a separate project-wide pass.
 
 ```lisp
+(type NeutralRole 'N)
+(type EarthRole 'PE)
 (def (check_connections links path)
     (def load path.load)
     (def channel path.channel)
@@ -64,12 +66,12 @@ For one intended branch, validate the roles of the two buses, expand the catalog
         (def target (if (eq endpoints.kind 'contact) channel.module.id
             (if (eq endpoints.name 'N) path.neutral.id path.earth.id)))
         (def index (if (eq endpoints.kind 'contact) channel.index 1))
-        (connect (Core :cable cable :index i)
+        (connect (construct Core (:cable cable :index i))
             (pin load.id 'supply load.supply.voltage_v endpoints.name)
             (pin target endpoints.kind index endpoints.terminal)))
     (flatten (#
-        (require (eq path.neutral.role 'N) path.neutral.id 'wrong_bus 'N)
-        (require (eq path.earth.role 'PE) path.earth.id 'wrong_bus 'PE)
+        (require_type NeutralRole path.neutral.role path.neutral.id 'wrong_bus 'N)
+        (require_type EarthRole path.earth.role path.earth.id 'wrong_bus 'PE)
         (each (lambda (core)
             (def route_info (if (eq core.role 'L) phase_route
                 (if (eq core.role 'N) neutral_route earth_route)))
@@ -84,17 +86,20 @@ For one intended branch, validate the roles of the two buses, expand the catalog
 For one submitted row, count how many branches own this conductor and index. A cable owns its declared range of cores; a jumper owns index one. Zero owners means an unknown run or an out-of-range index. More than one owner makes the assignment ambiguous. This is the reverse direction of the expected-link check.
 
 ```lisp
+(def (owned_by? item path)
+    (or
+        (and (eq item.conductor path.cable.id)
+             (between? 1 path.cable.spec.cores item.index))
+        (and (eq item.conductor path.jumper.id) (eq item.index 1))))
 (def (known_link branches item)
-    (def owners (select (lambda (path)
-        (or (and (eq item.conductor path.cable.id)
-                 (and (>= item.index 1) (<= item.index path.cable.spec.cores)))
-            (and (eq item.conductor path.jumper.id) (eq item.index 1)))) branches))
-    (require (eq (length owners) 1) item.conductor 'unknown_or_shared_conductor 'index))
+    (type OwnedConnection (Exactly Connection 1 branches owned_by?))
+    (require_type OwnedConnection item item.conductor 'unknown_or_shared_conductor 'index))
 ```
 
 ## Imported by
 
 - [`lighting.rules`](rules.md)
+- [`tests.lighting.tests`](../tests/lighting/tests.md)
 
 ---
 

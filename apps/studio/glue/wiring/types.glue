@@ -23,7 +23,7 @@
     ; The two enum values classify the conductor metal. The same cross-sectional area may occur
     ; in multiple product families. The family or wire specification retains its material.
     (type Material
-        copper aluminium
+        'copper 'aluminium
     )
 
     ; Installation describes how a run is placed. The project compares this value together with
@@ -32,7 +32,7 @@
     ; available to describe internal wiring. Only methods listed in a supplied use record can
     ; pass the installation check.
     (type Installation
-        concealed exposed panel
+        'concealed 'exposed 'panel
     )
 
     ; :name is the family designation. :material is the metal used for its conductors. A family
@@ -109,7 +109,7 @@
     ; are metadata in the project plan. Swapping them alone leaves the structural endpoint
     ; comparison unchanged.
     (type CoreColor
-        brown blue yellow_green
+        'brown 'blue 'yellow_green
     )
 
     ; :index selects a core, :role assigns its circuit function and :color records its color. A

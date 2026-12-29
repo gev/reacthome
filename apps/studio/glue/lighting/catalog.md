@@ -17,7 +17,7 @@ Exports: `breaker_requirement`, `jumper_spec`, `mains`, `lighting_cores`, `cable
 Expected supply at each load. The current kind and nominal voltage must match the group's supply. Exact equality with this value and the contact voltage interval are independent checks.
 
 ```lisp
-(def mains (Supply :kind ac :voltage_v 220))
+(def mains (construct Supply (:kind 'ac :voltage_v 220)))
 ```
 
 ## `breaker_requirement`
@@ -25,7 +25,7 @@ Expected supply at each load. The current kind and nominal voltage must match th
 The specified pole count and curve apply to every branch in this example. The required current is a separate per-breaker input. A different project can pass its own requirement to the protection rule.
 
 ```lisp
-(def breaker_requirement (BreakerRequirement :poles 1 :curve c))
+(def breaker_requirement (construct BreakerRequirement (:poles 1 :curve 'c)))
 ```
 
 ## `jumper_spec`
@@ -42,9 +42,9 @@ The three rows are the project's core plan. The index identifies a physical core
 
 ```lisp
 (def lighting_cores (#
-    (CoreUse :index 1 :role L :color brown)
-    (CoreUse :index 2 :role N :color blue)
-    (CoreUse :index 3 :role PE :color yellow_green)))
+    (construct CoreUse (:index 1 :role 'L :color 'brown))
+    (construct CoreUse (:index 2 :role 'N :color 'blue))
+    (construct CoreUse (:index 3 :role 'PE :color 'yellow_green))))
 ```
 
 ## `cable_uses`
@@ -53,8 +53,8 @@ Permitted pairs of cable specification and installation method. Both examples us
 
 ```lisp
 (def cable_uses (#
-    (CableUse :spec vvg_3x15 :installation concealed)
-    (CableUse :spec nym_3x15 :installation concealed)))
+    (construct CableUse (:spec vvg_3x15 :installation 'concealed))
+    (construct CableUse (:spec nym_3x15 :installation 'concealed))))
 ```
 
 ## Imported by

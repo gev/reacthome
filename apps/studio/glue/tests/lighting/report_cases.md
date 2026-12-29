@@ -20,19 +20,19 @@ Build one artificial branch with a chosen relay index, breaker terminal and mark
 
 ```lisp
 (def (sample index terminal_name policy)
-    (def load (LightingGroup :id "L37" :supply mains :rated_power_w 70.0))
-    (def unit (RelayModule :id "A18" :model relay_12))
-    (def model (BreakerModel :name "Fixture" :poles 1 :curve c :rated_current_a 10
-            :incoming generic_c10.incoming :outgoing (BreakerPort :kind outgoing :terminal terminal_name)))
-    (def protection (CircuitBreaker :id "QF52" :model model :required_current_a 10))
-    (def line (Cable :id "Cable-X" :spec vvg_3x15 :installation concealed))
-    (def wire (Wire :id "Wire-Y" :spec pugv :area_mm2 1.5))
-    (def neutral (Bus :id "N94" :role N))
-    (def earth (Bus :id "PE68" :role PE))
-    (def path (Branch :load load :channel (RelayChannel :module unit :index index)
-            :breaker protection :neutral neutral :earth earth :cable line :jumper wire))
+    (def load (construct LightingGroup (:id "L37" :supply mains :rated_power_w 70.0)))
+    (def unit (construct RelayModule (:id "A18" :model relay_12)))
+    (def model (construct BreakerModel (:name "Fixture" :poles 1 :curve 'c :rated_current_a 10
+            :incoming generic_c10.incoming :outgoing (construct BreakerPort (:kind 'outgoing :terminal terminal_name)))))
+    (def protection (construct CircuitBreaker (:id "QF52" :model model :required_current_a 10)))
+    (def line (construct Cable (:id "Cable-X" :spec vvg_3x15 :installation 'concealed)))
+    (def wire (construct Wire (:id "Wire-Y" :spec pugv :area_mm2 1.5)))
+    (def neutral (construct Bus (:id "N94" :role 'N)))
+    (def earth (construct Bus (:id "PE68" :role 'PE)))
+    (def path (construct Branch (:load load :channel (construct RelayChannel (:module unit :index index))
+            :breaker protection :neutral neutral :earth earth :cable line :jumper wire)))
     (def (load_pin name) (pin load.id 'supply mains.voltage_v name))
-    (def (core i) (Core :cable line :index i))
+    (def (core i) (construct Core (:cable line :index i)))
     (def links (#
             (wire_link wire (pin protection.id 'outgoing 1 terminal_name) (pin unit.id 'contact index 'output))
             (connect (core 3) (load_pin 'PE) (pin earth.id 'distribution 1 'tap))
@@ -48,8 +48,8 @@ Both samples use the same generator. The first uses the last available channel, 
 
 ```lisp
 (def main (#
-        (sample 12 'terminal_1 (Marking :mode endpoints :first 1))
-        (sample 7 'terminal_2 (Marking :mode sequential :first 87))))
+        (sample 12 'terminal_1 (construct Marking (:mode 'endpoints :first 1)))
+        (sample 7 'terminal_2 (construct Marking (:mode 'sequential :first 87)))))
 ```
 
 ---

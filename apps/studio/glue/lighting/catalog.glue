@@ -20,20 +20,20 @@
     ; supply. Exact equality with this value and the contact voltage interval are independent
     ; checks.
     (def mains
-        (Supply
-            :kind ac
+        (construct Supply (
+            :kind 'ac
             :voltage_v 220
-        )
+        ))
     )
 
     ; The specified pole count and curve apply to every branch in this example. The required
     ; current is a separate per-breaker input. A different project can pass its own requirement
     ; to the protection rule.
     (def breaker_requirement
-        (BreakerRequirement
+        (construct BreakerRequirement (
             :poles 1
-            :curve c
-        )
+            :curve 'c
+        ))
     )
 
     ; Choose one wire specification from the wiring catalog for the panel jumper. This alias
@@ -49,12 +49,12 @@
         (#
             ; Core one carries the switched role and supplies the channel address used in the cable
             ; label.
-            (CoreUse :index 1 :role L :color brown)
+            (construct CoreUse (:index 1 :role 'L :color 'brown))
             ; Core two targets the return bus independently of the relay channel.
-            (CoreUse :index 2 :role N :color blue)
+            (construct CoreUse (:index 2 :role 'N :color 'blue))
             ; Core three targets the protective bus. Omitting its row produces a separate
             ; missing-connection finding.
-            (CoreUse :index 3 :role PE :color yellow_green)
+            (construct CoreUse (:index 3 :role 'PE :color 'yellow_green))
         )
     )
 
@@ -64,10 +64,10 @@
     (def cable_uses
         (#
             ; The first permitted combination is used by the default branch.
-            (CableUse :spec vvg_3x15 :installation concealed)
+            (construct CableUse (:spec vvg_3x15 :installation 'concealed))
             ; The second combination changes the product family while retaining the installation
             ; method.
-            (CableUse :spec nym_3x15 :installation concealed)
+            (construct CableUse (:spec nym_3x15 :installation 'concealed))
         )
     )
 )

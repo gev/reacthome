@@ -30,15 +30,16 @@ Keep every row for which predicate returns true, preserving order and duplicates
 
 ## Imported by
 
-- [`automation.rules`](../automation/rules.md)
+- [`common.predicates`](predicates.glue)
 - [`lighting.connections`](../lighting/connections.md)
 - [`lighting.marking`](../lighting/marking.md)
+- [`lighting.queries`](../lighting/queries.md)
 - [`lighting.rules`](../lighting/rules.md)
 - [`marking.rules`](../marking/rules.md)
 - [`protection.rules`](../protection/rules.md)
 - [`tests.lighting.tests`](../tests/lighting/tests.md)
 - [`wiring.connections`](../wiring/connections.md)
-- [`wiring.rules`](../wiring/rules.md)
+- [`wiring.trace`](../wiring/trace.md)
 
 ---
 

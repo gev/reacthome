@@ -17,13 +17,13 @@
     ; Distinguish AC and DC supplies. The relay check selects the matching switching capability
     ; using this value; a voltage alone cannot identify the current kind.
     (type CurrentKind
-        ac dc
+        'ac 'dc
     )
 
     ; L, N and PE describe the function of a core or a bus. Two links can terminate at the same
     ; kind of tap and still serve different roles. The branch chooses a specific bus for each.
     (type Role
-        L N PE
+        'L 'N 'PE
     )
 
     ; The port kind qualifies the numeric index. The same index may identify a load supply, a
@@ -33,7 +33,7 @@
     ; identify the two breaker sides, distribution identifies a bus tap, power belongs to the
     ; device electronics and the final kind identifies the serial interface.
     (type PortKind
-        supply contact incoming outgoing distribution power rs485
+        'supply 'contact 'incoming 'outgoing 'distribution 'power 'rs485
     )
 
     ; Names are local to a port. L, N and PE are load terminals. Input and output form a contact
@@ -43,7 +43,7 @@
     ; differential communication pair. These names are case-sensitive symbols. A terminal name
     ; accepted by the enum is checked against the selected device by the topology rule.
     (type TerminalName
-        L N PE input output tap terminal_1 terminal_2 plus_24v GND A B
+        'L 'N 'PE 'input 'output 'tap 'terminal_1 'terminal_2 'plus_24v 'GND 'A 'B
     )
 
     ; :kind selects the current kind. :voltage_v stores nominal volts as an integer. A load

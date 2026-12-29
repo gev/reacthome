@@ -8,31 +8,41 @@ In endpoint mode, both runs include the same relay channel address. In sequentia
 
 ## Module interface
 
-Imports: [`common.records`](../common/records.md), [`marking.rules`](../marking/rules.md), [`validation.rules`](../validation/rules.md).
+Imports: [`automation.types`](../automation/types.md), [`common.records`](../common/records.md), [`common.types`](../common/types.glue), [`lighting.types`](types.md), [`marking.rules`](../marking/rules.md), [`protection.types`](../protection/types.md), [`validation.rules`](../validation/rules.md).
 
-Exports: `check_ids`, `labels`.
+Exports: `check_ids`, `id_checker`, `labels`.
 
 ## `check_ids`
 
 Validate the current branch against the full project. Prefixes distinguish loads, automation modules and breakers. A lighting group must occur exactly once. Repeating a relay or breaker is legal when the complete installed record agrees. A conflict is attached to the reused ID, so both versions can be located.
 
 ```lisp
+(type LightingId (DeviceId "L"))
+(type ModuleId (DeviceId "A"))
+(type BreakerId (DeviceId "QF"))
+(def (device_id device) device.id)
+(def (id_checker branches)
+    (def loads (each (lambda (b) b.load) branches))
+    (def modules (each (lambda (b) b.channel.module) branches))
+    (def breakers (each (lambda (b) b.breaker) branches))
+    (type UniqueLoad (OnceBy LightingGroup loads device_id))
+    (type SharedModule (ConsistentBy RelayModule modules device_id))
+    (type SharedBreaker (ConsistentBy CircuitBreaker breakers device_id))
+
+    (lambda (path)
+        (def load path.load)
+        (def unit path.channel.module)
+        (def breaker path.breaker)
+        (flatten (#
+            (require_type LightingId load.id load.id 'invalid_id 'lighting)
+            (require_type ModuleId unit.id unit.id 'invalid_id 'automation)
+            (require_type BreakerId breaker.id breaker.id 'invalid_id 'breaker)
+            (require_type UniqueLoad load load.id 'duplicate_id 'lighting)
+            (require_type SharedModule unit unit.id 'conflicting_id 'automation)
+            (require_type SharedBreaker breaker breaker.id 'conflicting_id 'breaker)))))
 (def (check_ids branches path)
-    (def load path.load)
-    (def unit path.channel.module)
-    (def breaker path.breaker)
-    (def loads (select (lambda (other) (eq other.load.id load.id)) branches))
-    (def modules (select (lambda (other)
-        (and (eq other.channel.module.id unit.id) (ne other.channel.module unit))) branches))
-    (def breakers (select (lambda (other)
-        (and (eq other.breaker.id breaker.id) (ne other.breaker breaker))) branches))
-    (flatten (#
-        (require (valid_id load.id "L") load.id 'invalid_id 'lighting)
-        (require (valid_id unit.id "A") unit.id 'invalid_id 'automation)
-        (require (valid_id breaker.id "QF") breaker.id 'invalid_id 'breaker)
-        (require (eq (length loads) 1) load.id 'duplicate_id 'lighting)
-        (require (eq (length modules) 0) unit.id 'conflicting_id 'automation)
-        (require (eq (length breakers) 0) breaker.id 'conflicting_id 'breaker))))
+    (def check (id_checker branches))
+    (check path))
 ```
 
 ## `labels`

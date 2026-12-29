@@ -27,57 +27,57 @@
     ; The reference drawing names the incoming side and its first numbered terminal. Tests reuse
     ; this identifier to distinguish a connection on the wrong side from an absent connection.
     (def breaker_in
-        (BreakerPort
-            :kind incoming
-            :terminal terminal_1
-        )
+        (construct BreakerPort (
+            :kind 'incoming
+            :terminal 'terminal_1
+        ))
     )
 
     ; The outgoing side carries the second numbered terminal in the catalog example. Endpoint
     ; validation reads the selected model's port, so another model may supply a different
     ; terminal.
     (def breaker_out
-        (BreakerPort
-            :kind outgoing
-            :terminal terminal_2
-        )
+        (construct BreakerPort (
+            :kind 'outgoing
+            :terminal 'terminal_2
+        ))
     )
 
     ; The separate product card describes a single-pole device with a lower rated current than
     ; the example project requests. Tests deliberately select this entry to exercise a current
     ; mismatch while retaining the same ports.
     (def nb1_c6
-        (BreakerModel
+        (construct BreakerModel (
             :name "CHINT NB1-63"
             :poles 1
             :incoming breaker_in
             :outgoing breaker_out
             :rated_current_a 6
-            :curve c
-        )
+            :curve 'c
+        ))
     )
 
     ; An explicit rating associated with the product-card model. The number here is in kA. It is
     ; independent of the model's nominal current in A even if the numeric values happen to
     ; coincide.
     (def nb1_rating
-        (BreakingCapacity
+        (construct BreakingCapacity (
             :model nb1_c6
             :ka 6
-        )
+        ))
     )
 
     ; A generic model captures the requested current, pole count and trip curve. The description
     ; provides a port map for testing. A specific product's breaking capacity is still unknown.
     (def generic_c10
-        (BreakerModel
+        (construct BreakerModel (
             :name "Generic C10"
             :poles 1
             :incoming breaker_in
             :outgoing breaker_out
             :rated_current_a 10
-            :curve c
-        )
+            :curve 'c
+        ))
     )
 
     ; Lookup rows keyed by complete breaker models. Only the model supported by the separate

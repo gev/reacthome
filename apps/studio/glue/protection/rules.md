@@ -8,7 +8,7 @@ The generic C10 satisfies the specified current and lacks a capacity row. The C6
 
 ## Module interface
 
-Imports: [`common.records`](../common/records.md), [`protection.catalog`](catalog.md), [`validation.types`](../validation/types.md), [`validation.rules`](../validation/rules.md).
+Imports: [`common.predicates`](../common/predicates.glue), [`common.records`](../common/records.md), [`protection.catalog`](catalog.md), [`validation.types`](../validation/types.md), [`validation.rules`](../validation/rules.md).
 
 Exports: `check_breaker`, `missing_data`.
 
@@ -18,10 +18,12 @@ Compare both the pole count and the trip curve against spec as one finding. Comp
 
 ```lisp
 (def (check_breaker breaker spec)
+    (type RequiredSpec (eq spec))
+    (type RequiredCurrent breaker.required_current_a)
+    (def actual (:poles breaker.model.poles :curve breaker.model.curve))
     (flatten (#
-        (require (and (eq breaker.model.poles spec.poles) (eq breaker.model.curve spec.curve))
-            breaker.id 'breaker_spec_mismatch 'poles_or_curve)
-        (require (eq breaker.model.rated_current_a breaker.required_current_a)
+        (require_type RequiredSpec actual breaker.id 'breaker_spec_mismatch 'poles_or_curve)
+        (require_type RequiredCurrent breaker.model.rated_current_a
             breaker.id 'rated_current_mismatch 'rated_current_a))))
 ```
 
@@ -30,11 +32,12 @@ Compare both the pole count and the trip curve against spec as one finding. Comp
 Look up the selected model by structural equality in the capacity catalog. Any matching row satisfies the presence check. With no row, return one missing-data record against the installed ID. The project report handles a breaker used by multiple loads only once.
 
 ```lisp
+(def rated_models (each (lambda (rating) rating.model) breaking_capacities))
+(type RatedModel (member? rated_models))
 (def (missing_data breaker)
-    (def ratings (select (lambda (rating) (eq rating.model breaker.model)) breaking_capacities))
-    (if (eq (length ratings) 0)
-        (# (MissingData :subject breaker.id :field 'breaking_capacity_ka))
-        (range 0)))
+    (if (valid? RatedModel breaker.model)
+        (range 0)
+        (# (construct MissingData (:subject breaker.id :field 'breaking_capacity_ka)))))
 ```
 
 ## Imported by

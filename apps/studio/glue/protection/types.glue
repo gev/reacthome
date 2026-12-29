@@ -18,7 +18,7 @@
     ; For example, the lighting policy selects the middle alternative. A model with the same
     ; current rating but a different curve fails the combined pole-and-curve check.
     (type TripCurve
-        b c d
+        'b 'c 'd
     )
 
     ; :poles specifies the required pole count and :curve the required trip curve for a project.

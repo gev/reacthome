@@ -1,7 +1,7 @@
 # Validation results
 
 [validation.types](types.md) defines the findings consumed by Glue tests
-and the CLI renderer in `haskell/studio/src/Report.hs`.
+and the CLI renderer in `apps/studio/src/Report.hs`.
 
 | Record | Fields | Example |
 | --- | --- | --- |
@@ -10,7 +10,8 @@ and the CLI renderer in `haskell/studio/src/Report.hs`.
 
 ## Combining checks
 
-The `require` helper in [validation.rules](rules.md) returns an empty list
+`require_type` checks a value with `valid?` and passes the result to
+`require`. The `require` helper in [validation.rules](rules.md) returns an empty list
 when the condition holds and a singleton violation otherwise. The caller
 flattens the lists in check order. A model mismatch and a missing jumper
 can therefore appear together.

@@ -17,7 +17,7 @@ Exports: `living_room`, `relay`, `channel`, `breaker`, `cable`, `jumper`, `neutr
 The aggregate lighting load represents an entire group, regardless of the fixture count. Its ID is the external device tag. Its supply comes from project policy and the floating-point power is the total in watts. The lighting rules require the declared power to be positive.
 
 ```lisp
-(def living_room (LightingGroup :id "L1" :supply mains :rated_power_w 500.0))
+(def living_room (construct LightingGroup (:id "L1" :supply mains :rated_power_w 500.0)))
 ```
 
 ## `relay`
@@ -25,7 +25,7 @@ The aggregate lighting load represents an entire group, regardless of the fixtur
 One installed relay identified by the automation prefix. The model comes from the device catalog. Additional loads on this same module must refer to the same module record and reserve distinct channel numbers.
 
 ```lisp
-(def relay (RelayModule :id "A1" :model relay_12))
+(def relay (construct RelayModule (:id "A1" :model relay_12)))
 ```
 
 ## `channel`
@@ -33,7 +33,7 @@ One installed relay identified by the automation prefix. The model comes from th
 Allocate the first channel of the installed module. The channel number also appears in the relay port address and in both endpoint-derived labels. When editing the channel, compare it with both rows that refer to the relay.
 
 ```lisp
-(def channel (RelayChannel :module relay :index 1))
+(def channel (construct RelayChannel (:module relay :index 1)))
 ```
 
 ## `breaker`
@@ -41,7 +41,7 @@ Allocate the first channel of the installed module. The channel number also appe
 The project requests the current shown on this branch. The generic model meets the nominal requirement but has no model-specific breaking capacity record. That is why the default report can contain a missing parameter and zero violations.
 
 ```lisp
-(def breaker (CircuitBreaker :id "QF1" :model generic_c10 :required_current_a 10))
+(def breaker (construct CircuitBreaker (:id "QF1" :model generic_c10 :required_current_a 10)))
 ```
 
 ## `cable`
@@ -49,7 +49,7 @@ The project requests the current shown on this branch. The generic model meets t
 One physical cable selected from the wiring catalog. The run carries three connection rows but receives one label at each end. Installation is an example project choice checked against the paired cable policy.
 
 ```lisp
-(def cable (Cable :id "C1" :spec vvg_3x15 :installation concealed))
+(def cable (construct Cable (:id "C1" :spec vvg_3x15 :installation 'concealed)))
 ```
 
 ## `jumper`
@@ -57,7 +57,7 @@ One physical cable selected from the wiring catalog. The run carries three conne
 The short panel wire has its own conductor key, material specification and area in square millimetres. Its single connection links the selected contact to the breaker port named by the source table.
 
 ```lisp
-(def jumper (Wire :id "W1" :spec pugv :area_mm2 1.5))
+(def jumper (construct Wire (:id "W1" :spec pugv :area_mm2 1.5)))
 ```
 
 ## `neutral`
@@ -65,7 +65,7 @@ The short panel wire has its own conductor key, material specification and area 
 The neutral bus is an installed object with its own tag. The N role tells the validator what this object is meant to do. The connection table independently identifies which tap receives the neutral core.
 
 ```lisp
-(def neutral (Bus :id "N1" :role N))
+(def neutral (construct Bus (:id "N1" :role 'N)))
 ```
 
 ## `earth`
@@ -73,7 +73,7 @@ The neutral bus is an installed object with its own tag. The N role tells the va
 The protective bus has a separate role and terminal address. A link to its tap must match the PE core expected by the project. Its ID may be shared by multiple branches of the same project.
 
 ```lisp
-(def earth (Bus :id "PE1" :role PE))
+(def earth (construct Bus (:id "PE1" :role 'PE)))
 ```
 
 ## `branch`
@@ -81,8 +81,8 @@ The protective bus has a separate role and terminal address. A link to its tap m
 Assemble the intended line from the load, selected channel, protective device, two runs and two buses. The branch states which objects belong together; the connection rows describe the actual pins supplied for checking.
 
 ```lisp
-(def branch (Branch :load living_room :channel channel :breaker breaker
-    :cable cable :jumper jumper :neutral neutral :earth earth))
+(def branch (construct Branch (:load living_room :channel channel :breaker breaker
+    :cable cable :jumper jumper :neutral neutral :earth earth)))
 ```
 
 ## `branches`
@@ -102,9 +102,9 @@ The two project tables provide four physical links. The first three rows belong 
 
 ```lisp
 (def connections (#
-    (connect (Core :cable cable :index 1) (pin "L1" 'supply 220 'L)  (pin "A1" 'contact 1 'input))
-    (connect (Core :cable cable :index 2) (pin "L1" 'supply 220 'N)  (pin "N1" 'distribution 1 'tap))
-    (connect (Core :cable cable :index 3) (pin "L1" 'supply 220 'PE) (pin "PE1" 'distribution 1 'tap))
+    (connect (construct Core (:cable cable :index 1)) (pin "L1" 'supply 220 'L)  (pin "A1" 'contact 1 'input))
+    (connect (construct Core (:cable cable :index 2)) (pin "L1" 'supply 220 'N)  (pin "N1" 'distribution 1 'tap))
+    (connect (construct Core (:cable cable :index 3)) (pin "L1" 'supply 220 'PE) (pin "PE1" 'distribution 1 'tap))
     (wire_link jumper (pin "A1" 'contact 1 'output) (pin "QF1" 'outgoing 1 'terminal_2))))
 ```
 
@@ -113,7 +113,7 @@ The two project tables provide four physical links. The first three rows belong 
 Choose the sleeve scheme for the report. Endpoint mode derives both texts from the device and channel IDs. To use one numeric sequence across cables and jumpers, switch to sequential mode and supply the first positive number.
 
 ```lisp
-(def marking (Marking :mode endpoints :first 1))
+(def marking (construct Marking (:mode 'endpoints :first 1)))
 ```
 
 ## Imported by

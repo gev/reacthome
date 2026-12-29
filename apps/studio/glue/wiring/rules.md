@@ -8,7 +8,7 @@ If you change only the installation method of an approved three-core cable, the 
 
 ## Module interface
 
-Imports: [`common.records`](../common/records.md), [`validation.rules`](../validation/rules.md).
+Imports: [`common.predicates`](../common/predicates.glue), [`validation.rules`](../validation/rules.md), [`wiring.types`](types.md).
 
 Exports: `check_wire`, `check_cable`.
 
@@ -18,7 +18,8 @@ Compare the complete wire specification, including its material, with the reques
 
 ```lisp
 (def (check_wire wire spec)
-    (require (eq wire.spec spec) wire.id 'unsupported_wire 'spec))
+    (type RequiredWire (eq spec))
+    (require_type RequiredWire wire.spec wire.id 'unsupported_wire 'spec))
 ```
 
 ## `check_cable`
@@ -27,16 +28,18 @@ The cores argument is the number of roles in the selected core plan. The uses li
 
 ```lisp
 (def (check_cable cable cores uses)
-    (def allowed (select (lambda (entry)
-        (and (eq entry.spec cable.spec) (eq entry.installation cable.installation))) uses))
+    (type CoreCount cores)
+    (type AllowedUse (intersection CableUse (member? uses)))
+    (def use (:spec cable.spec :installation cable.installation))
     (flatten (#
-        (require (eq cable.spec.cores cores) cable.id 'wrong_core_count 'cores)
-        (require (> (length allowed) 0) cable.id 'unsupported_cable 'installation))))
+        (require_type CoreCount cable.spec.cores cable.id 'wrong_core_count 'cores)
+        (require_type AllowedUse use cable.id 'unsupported_cable 'installation))))
 ```
 
 ## Imported by
 
 - [`lighting.rules`](../lighting/rules.md)
+- [`tests.lighting.tests`](../tests/lighting/tests.md)
 
 ---
 

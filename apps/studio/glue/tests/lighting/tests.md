@@ -8,11 +8,15 @@ Run cabal test studio:test:lighting-validation from the repository root. The hos
 
 ## Module interface
 
-Imports: [`automation.types`](../../automation/types.md), [`automation.catalog`](../../automation/catalog.md), [`common.records`](../../common/records.md), [`marking.types`](../../marking/types.md), [`marking.rules`](../../marking/rules.md), [`protection.types`](../../protection/types.md), [`protection.catalog`](../../protection/catalog.md), [`protection.rules`](../../protection/rules.md), [`validation.types`](../../validation/types.md), [`wiring.types`](../../wiring/types.md), [`wiring.catalog`](../../wiring/catalog.md), [`wiring.connections`](../../wiring/connections.md), [`lighting.types`](../../lighting/types.md), [`lighting.catalog`](../../lighting/catalog.md), [`lighting.rules`](../../lighting/rules.md), [`lighting.marking`](../../lighting/marking.md), [`lighting.project`](../../lighting/project.md).
+Imports: [`automation.types`](../../automation/types.md), [`automation.catalog`](../../automation/catalog.md), [`automation.rules`](../../automation/rules.md), [`common.records`](../../common/records.md), [`common.types`](../../common/types.glue), [`electrical.types`](../../electrical/types.md), [`marking.types`](../../marking/types.md), [`marking.rules`](../../marking/rules.md), [`protection.types`](../../protection/types.md), [`protection.catalog`](../../protection/catalog.md), [`protection.rules`](../../protection/rules.md), [`validation.types`](../../validation/types.md), [`wiring.types`](../../wiring/types.md), [`wiring.catalog`](../../wiring/catalog.md), [`wiring.connections`](../../wiring/connections.md), [`wiring.rules`](../../wiring/rules.md), [`lighting.connections`](../../lighting/connections.md), [`lighting.types`](../../lighting/types.md), [`lighting.catalog`](../../lighting/catalog.md), [`lighting.rules`](../../lighting/rules.md), [`lighting.marking`](../../lighting/marking.md), [`lighting.project`](../../lighting/project.md), [`lighting.queries`](../../lighting/queries.md), [`wiring.trace`](../../wiring/trace.md).
 
 Exports: `main`.
 
-Private definitions: `expect`, `issue`, `with_breaker`, `without_pe`, `swap_neutral`, `reverse_link`, `second_path`, `second_links`, `two_groups`, `numeric`, `second`, `wrong_terminal`, `wrong_pugv`, `other_path`, `alternate_breaker`, `alternate_relay`, `legacy_load`, `shared_report`, `invalid_report`, `numeric_report`.
+Private definitions: `expect`, `issue`, `with_breaker`, `without_pe`, `swap_neutral`, `reverse_link`, `second_path`, `second_links`, `two_groups`, `numeric`, `second`, `wrong_terminal`, `wrong_pugv`, `other_path`, `alternate_breaker`, `alternate_relay`, `legacy_load`, `shared_report`, `invalid_report`, `numeric_report`, `reversed_run`, `broken_run`, `invalid_branch`, `bad_channel`, `other_channel`, `dc_load`, `crossed_uses`.
+
+## Type validation cases
+
+The [executable suite](tests.glue) also checks the empty project, conflicting channel assignments, incompatible power supplies, bus roles, breaker requirements, cable policy pairs, ownership and label collisions. It includes a nonnumeric range candidate to verify that the base type guards the numeric predicate.
 
 ## `expect`
 
@@ -30,7 +34,7 @@ Create an expected violation directly from its three fields. This helper bypasse
 
 ```lisp
 (def (issue subject rule detail)
-    (Violation :subject subject :rule rule :detail detail))
+    (construct Violation (:subject subject :rule rule :detail detail)))
 ```
 
 ## `with_breaker`
@@ -39,9 +43,9 @@ Copy the reference branch with one replacement breaker model. Preserve the devic
 
 ```lisp
 (def (with_breaker model)
-    (Branch :load living_room :channel channel :cable cable :jumper jumper
+    (construct Branch (:load living_room :channel channel :cable cable :jumper jumper
         :neutral neutral :earth earth
-        :breaker (CircuitBreaker :id "QF1" :model model :required_current_a 10)))
+        :breaker (construct CircuitBreaker (:id "QF1" :model model :required_current_a 10)))))
 ```
 
 ## `without_pe`
@@ -60,7 +64,7 @@ Rebuild the second core with the correct neutral terminal at the load and an ear
 ```lisp
 (def (swap_neutral item)
     (if (eq item.index 2)
-        (connect (Core :cable cable :index 2)
+        (connect (construct Core (:cable cable :index 2))
             (pin "L1" 'supply 220 'N) (pin "PE1" 'distribution 1 'tap))
         item))
 ```
@@ -71,7 +75,7 @@ Exchange the two ends of one connection and retain the conductor and core number
 
 ```lisp
 (def (reverse_link item)
-    (Connection :conductor item.conductor :index item.index :a item.b :b item.a))
+    (construct Connection (:conductor item.conductor :index item.index :a item.b :b item.a)))
 ```
 
 ## `second_path`
@@ -80,11 +84,11 @@ Create a second aggregate load with its own cable and jumper. Share the relay, b
 
 ```lisp
 (def (second_path index)
-    (Branch :load (LightingGroup :id "L2" :supply mains :rated_power_w 70.0)
-        :channel (RelayChannel :module relay :index index)
+    (construct Branch (:load (construct LightingGroup (:id "L2" :supply mains :rated_power_w 70.0))
+        :channel (construct RelayChannel (:module relay :index index))
         :breaker breaker :neutral neutral :earth earth
-        :cable (Cable :id "C2" :spec nym_3x15 :installation concealed)
-        :jumper (Wire :id "W2" :spec pugv :area_mm2 1.5)))
+        :cable (construct Cable (:id "C2" :spec nym_3x15 :installation 'concealed))
+        :jumper (construct Wire (:id "W2" :spec pugv :area_mm2 1.5)))))
 ```
 
 ## `second_links`
@@ -95,9 +99,9 @@ Append the second branch's four observed links to the original table. Both relay
 (def (second_links path)
     (def index path.channel.index)
     (concat connections (#
-        (connect (Core :cable path.cable :index 1) (pin "L2" 'supply 220 'L) (pin "A1" 'contact index 'input))
-        (connect (Core :cable path.cable :index 2) (pin "L2" 'supply 220 'N) (pin "N1" 'distribution 1 'tap))
-        (connect (Core :cable path.cable :index 3) (pin "L2" 'supply 220 'PE) (pin "PE1" 'distribution 1 'tap))
+        (connect (construct Core (:cable path.cable :index 1)) (pin "L2" 'supply 220 'L) (pin "A1" 'contact index 'input))
+        (connect (construct Core (:cable path.cable :index 2)) (pin "L2" 'supply 220 'N) (pin "N1" 'distribution 1 'tap))
+        (connect (construct Core (:cable path.cable :index 3)) (pin "L2" 'supply 220 'PE) (pin "PE1" 'distribution 1 'tap))
         (wire_link path.jumper (pin "A1" 'contact index 'output) (pin "QF1" 'outgoing 1 'terminal_2)))))
 ```
 
@@ -116,7 +120,7 @@ Build the second branch and its matching connection table together. Return just 
 A sequential policy with an initial number well above one. The two-group case checks that the first number is respected and that the second pair continues the same sequence.
 
 ```lisp
-(def numeric (Marking :mode sequential :first 45))
+(def numeric (construct Marking (:mode 'sequential :first 45)))
 ```
 
 ## `second`
@@ -144,9 +148,9 @@ Substitute an arbitrary wire specification on a jumper that keeps its ID and siz
 
 ```lisp
 (def (wrong_pugv wire_spec)
-    (Branch :load living_room :channel channel :cable cable
-        :jumper (Wire :id "W1" :spec wire_spec :area_mm2 1.5)
-        :neutral neutral :earth earth :breaker breaker))
+    (construct Branch (:load living_room :channel channel :cable cable
+        :jumper (construct Wire (:id "W1" :spec wire_spec :area_mm2 1.5))
+        :neutral neutral :earth earth :breaker breaker)))
 ```
 
 ## `other_path`
@@ -155,9 +159,9 @@ Construct a second assignment while varying the load tag, automation module or c
 
 ```lisp
 (def (other_path name unit protection)
-    (Branch :load (LightingGroup :id name :supply mains :rated_power_w 70.0)
-        :channel (RelayChannel :module unit :index 2) :breaker protection :neutral neutral :earth earth
-        :cable second.cable :jumper second.jumper))
+    (construct Branch (:load (construct LightingGroup (:id name :supply mains :rated_power_w 70.0))
+        :channel (construct RelayChannel (:module unit :index 2)) :breaker protection :neutral neutral :earth earth
+        :cable second.cable :jumper second.jumper)))
 ```
 
 ## `alternate_breaker`
@@ -165,7 +169,7 @@ Construct a second assignment while varying the load tag, automation module or c
 Reuse the original breaker tag with the known lower-current model. Its capacity is present in the catalog. This fixture can trigger an identity conflict independently of a missing catalog field.
 
 ```lisp
-(def alternate_breaker (CircuitBreaker :id "QF1" :model nb1_c6 :required_current_a 10))
+(def alternate_breaker (construct CircuitBreaker (:id "QF1" :model nb1_c6 :required_current_a 10)))
 ```
 
 ## `alternate_relay`
@@ -173,10 +177,10 @@ Reuse the original breaker tag with the known lower-current model. Its capacity 
 Give the existing automation tag a different model definition. The selected second channel is within both models' ranges, so the conflict is about inconsistent device identity rather than an invalid channel.
 
 ```lisp
-(def alternate_relay (RelayModule :id "A1" :model
-    (RelayModel :name "Test relay" :channels 2 :power relay_power :power_supply relay_12.power_supply
+(def alternate_relay (construct RelayModule (:id "A1" :model
+    (construct RelayModel (:name "Test relay" :channels 2 :power relay_power :power_supply relay_12.power_supply
         :control relay_control :contact relay_contact :switches_ac true :switches_dc false
-        :min_voltage_v 24 :max_voltage_v 230 :max_current_a 15)))
+        :min_voltage_v 24 :max_voltage_v 230 :max_current_a 15)))))
 ```
 
 ## `legacy_load`
@@ -208,7 +212,7 @@ Keep the three cable cores and omit the jumper. This report must suppress the en
 Use a correct topology with a sequential policy starting at zero. The only violation should identify the project-level initial number. Endpoint mode would ignore the same field.
 
 ```lisp
-(def numeric_report (report (# branch) connections (Marking :mode sequential :first 0)))
+(def numeric_report (report (# branch) connections (construct Marking (:mode 'sequential :first 0))))
 ```
 
 ## `main`
@@ -221,7 +225,7 @@ The same device protects both lines. Its absent rating must appear once even tho
 
 ```lisp
 (expect "one rating per shared breaker" shared_report.missing
-    (# (MissingData :subject "QF1" :field 'breaking_capacity_ka)))
+    (# (construct MissingData (:subject "QF1" :field 'breaking_capacity_ka))))
 ```
 
 ### 2. Conflicting breaker definitions
@@ -280,9 +284,9 @@ Append a letter after a valid load ordinal. Every character in the suffix must b
 Build the two endpoint strings explicitly, including the channel separator. Check both ends of each run and the conductor IDs in cable-first order.
 
 ```lisp
-(expect "endpoint labels" (labels (# branch) (Marking :mode endpoints :first 1))
-    (# (Label :conductor "C1" :start "L1-A1.1" :end "L1-A1.1")
-       (Label :conductor "W1" :start "A1.1-QF1" :end "A1.1-QF1")))
+(expect "endpoint labels" (labels (# branch) (construct Marking (:mode 'endpoints :first 1)))
+    (# (construct Label (:conductor "C1" :start "L1-A1.1" :end "L1-A1.1"))
+       (construct Label (:conductor "W1" :start "A1.1-QF1" :end "A1.1-QF1"))))
 ```
 
 ### 9. One sequence across branches
@@ -300,7 +304,7 @@ Supply different texts for one physical run. Its start is unique, so only the en
 
 ```lisp
 (expect "wrong marking on one end" (check_labels (#
-    (Label :conductor "C1" :start "45" :end "46")))
+    (construct Label (:conductor "C1" :start "45" :end "46"))))
     (# (issue "C1" 'label_mismatch 'ends)))
 ```
 
@@ -361,7 +365,7 @@ Preserve the jumper key and breaker tag but change the terminal. The validator s
 Replace the panel wire with a different copper product. Equal conductor material alone does not satisfy the product requirement.
 
 ```lisp
-(expect "panel wire" (validate (# (wrong_pugv (WireSpec :name "Other" :material copper))) connections)
+(expect "panel wire" (validate (# (wrong_pugv (construct WireSpec (:name "Other" :material 'copper)))) connections)
     (# (issue "W1" 'unsupported_wire 'spec)))
 ```
 
@@ -371,7 +375,7 @@ The generic breaker has no model-specific catalog row. Check the installed subje
 
 ```lisp
 (expect "missing catalog rating" (missing_data branch.breaker)
-    (# (MissingData :subject "QF1" :field 'breaking_capacity_ka)))
+    (# (construct MissingData (:subject "QF1" :field 'breaking_capacity_ka))))
 ```
 
 ### 19. Known breaking capacity

@@ -4,11 +4,16 @@
         known_link
     )
 
+    (import common.predicates)
     (import common.records)
+    (import common.types)
     (import validation.rules)
     (import wiring.types)
     (import wiring.connections)
     (import lighting.catalog)
+
+    (type NeutralRole 'N)
+    (type EarthRole 'PE)
 
     ; Translate conductor roles into expected endpoint pairs. The relation supplies terminal
     ; vocabulary. The branch supplies device identity and physical channel numbers. The observed
@@ -95,7 +100,7 @@
                     1)
             )
             (connect
-                (Core :cable cable :index i)
+                (construct Core (:cable cable :index i))
                 (pin load.id 'supply load.supply.voltage_v endpoints.name)
                 (pin target endpoints.kind index endpoints.terminal)
             )
@@ -103,10 +108,10 @@
         (flatten
             (#
                 ; The bus named by the neutral field must also declare the neutral role.
-                (require (eq path.neutral.role 'N) path.neutral.id 'wrong_bus 'N)
+                (require_type NeutralRole path.neutral.role path.neutral.id 'wrong_bus 'N)
                 ; Check the earth role independently. A correct-looking bus name alone is
                 ; insufficient.
-                (require (eq path.earth.role 'PE) path.earth.id 'wrong_bus 'PE)
+                (require_type EarthRole path.earth.role path.earth.id 'wrong_bus 'PE)
                 ; The index locates the actual physical row and the role selects its expected route.
                 ; Their combination distinguishes a missing PE row from a neutral row connected to
                 ; the wrong bus.
@@ -147,37 +152,17 @@
         )
     )
 
-    ; For one submitted row, count how many branches own this conductor and index. A cable owns
-    ; its declared range of cores; a jumper owns index one. Zero owners means an unknown run or
-    ; an out-of-range index. More than one owner makes the assignment ambiguous. This is the
-    ; reverse direction of the expected-link check.
+    ; Count owning branches, even if a single branch matches both forms.
+    (def (owned_by? item path)
+        (or
+            (and (eq item.conductor path.cable.id)
+                 (between? 1 path.cable.spec.cores item.index))
+            (and (eq item.conductor path.jumper.id) (eq item.index 1))
+        )
+    )
+
     (def (known_link branches item)
-        ; Search both ownership forms. A key shared by different branches is ambiguous even if
-        ; one of its rows happens to have the expected terminals.
-        (def owners
-            (select
-                (lambda (path)
-                    (or
-                        (and
-                            (eq item.conductor path.cable.id)
-                            (and (>= item.index 1) (<= item.index path.cable.spec.cores))
-                        )
-                        (and
-                            (eq item.conductor path.jumper.id)
-                            (eq item.index 1)
-                        )
-                    )
-                )
-                branches
-            )
-        )
-        ; The count includes the branch that declared the run. Zero or multiple owners make the
-        ; key unusable.
-        (require
-            (eq (length owners) 1)
-            item.conductor
-            'unknown_or_shared_conductor
-            'index
-        )
+        (type OwnedConnection (Exactly Connection 1 branches owned_by?))
+        (require_type OwnedConnection item item.conductor 'unknown_or_shared_conductor 'index)
     )
 )

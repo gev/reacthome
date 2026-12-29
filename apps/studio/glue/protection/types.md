@@ -17,7 +17,7 @@ Exports: `BreakerRequirement`, `TripCurve`, `BreakerPort`, `BreakerModel`, `Brea
 The lowercase symbols denote the B, C and D trip curves. The project selects its required curve explicitly. This enum carries no timing calculation. For example, the lighting policy selects the middle alternative. A model with the same current rating but a different curve fails the combined pole-and-curve check.
 
 ```lisp
-(type TripCurve b c d)
+(type TripCurve 'b 'c 'd)
 ```
 
 ## `BreakerRequirement`
@@ -94,6 +94,7 @@ The lowercase symbols denote the B, C and D trip curves. The project selects its
 ## Imported by
 
 - [`lighting.catalog`](../lighting/catalog.md)
+- [`lighting.marking`](../lighting/marking.md)
 - [`lighting.project`](../lighting/project.md)
 - [`lighting.types`](../lighting/types.md)
 - [`protection.catalog`](catalog.md)

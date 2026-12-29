@@ -35,7 +35,7 @@ Possible values of breaking capacity expressed in kiloamperes. Even a single ava
 The reference drawing names the incoming side and its first numbered terminal. Tests reuse this identifier to distinguish a connection on the wrong side from an absent connection.
 
 ```lisp
-(def breaker_in (BreakerPort :kind incoming :terminal terminal_1))
+(def breaker_in (construct BreakerPort (:kind 'incoming :terminal 'terminal_1)))
 ```
 
 ## `breaker_out`
@@ -43,7 +43,7 @@ The reference drawing names the incoming side and its first numbered terminal. T
 The outgoing side carries the second numbered terminal in the catalog example. Endpoint validation reads the selected model's port, so another model may supply a different terminal.
 
 ```lisp
-(def breaker_out (BreakerPort :kind outgoing :terminal terminal_2))
+(def breaker_out (construct BreakerPort (:kind 'outgoing :terminal 'terminal_2)))
 ```
 
 ## `nb1_c6`
@@ -51,8 +51,8 @@ The outgoing side carries the second numbered terminal in the catalog example. E
 The separate product card describes a single-pole device with a lower rated current than the example project requests. Tests deliberately select this entry to exercise a current mismatch while retaining the same ports.
 
 ```lisp
-(def nb1_c6 (BreakerModel :name "CHINT NB1-63" :poles 1 :incoming breaker_in :outgoing breaker_out
-    :rated_current_a 6 :curve c))
+(def nb1_c6 (construct BreakerModel (:name "CHINT NB1-63" :poles 1 :incoming breaker_in :outgoing breaker_out
+    :rated_current_a 6 :curve 'c)))
 ```
 
 ## `nb1_rating`
@@ -60,7 +60,7 @@ The separate product card describes a single-pole device with a lower rated curr
 An explicit rating associated with the product-card model. The number here is in kA. It is independent of the model's nominal current in A even if the numeric values happen to coincide.
 
 ```lisp
-(def nb1_rating (BreakingCapacity :model nb1_c6 :ka 6))
+(def nb1_rating (construct BreakingCapacity (:model nb1_c6 :ka 6)))
 ```
 
 ## `generic_c10`
@@ -68,8 +68,8 @@ An explicit rating associated with the product-card model. The number here is in
 A generic model captures the requested current, pole count and trip curve. The description provides a port map for testing. A specific product's breaking capacity is still unknown.
 
 ```lisp
-(def generic_c10 (BreakerModel :name "Generic C10" :poles 1 :incoming breaker_in :outgoing breaker_out
-    :rated_current_a 10 :curve c))
+(def generic_c10 (construct BreakerModel (:name "Generic C10" :poles 1 :incoming breaker_in :outgoing breaker_out
+    :rated_current_a 10 :curve 'c)))
 ```
 
 ## `breaking_capacities`

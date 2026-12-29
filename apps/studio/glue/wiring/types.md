@@ -17,7 +17,7 @@ Exports: `Material`, `Installation`, `CableFamily`, `CableSpec`, `CableUse`, `Ca
 The two enum values classify the conductor metal. The same cross-sectional area may occur in multiple product families. The family or wire specification retains its material.
 
 ```lisp
-(type Material copper aluminium)
+(type Material 'copper 'aluminium)
 ```
 
 ## `Installation`
@@ -25,7 +25,7 @@ The two enum values classify the conductor metal. The same cross-sectional area 
 Installation describes how a run is placed. The project compares this value together with the complete cable specification against its list of permitted combinations. Concealed and exposed distinguish the two run conditions in the example. Panel is available to describe internal wiring. Only methods listed in a supplied use record can pass the installation check.
 
 ```lisp
-(type Installation concealed exposed panel)
+(type Installation 'concealed 'exposed 'panel)
 ```
 
 ## `CableFamily`
@@ -142,7 +142,7 @@ Installation describes how a run is placed. The project compares this value toge
 Color vocabulary for the three example cores. A color is catalog metadata. The connection check follows the assigned conductor role and index. The example assigns brown to L, blue to N and the two-color token to PE. These spellings are metadata in the project plan. Swapping them alone leaves the structural endpoint comparison unchanged.
 
 ```lisp
-(type CoreColor brown blue yellow_green)
+(type CoreColor 'brown 'blue 'yellow_green)
 ```
 
 ## `CoreUse`
@@ -188,6 +188,7 @@ Color vocabulary for the three example cores. A color is catalog metadata. The c
 - [`tests.lighting.tests`](../tests/lighting/tests.md)
 - [`wiring.catalog`](catalog.md)
 - [`wiring.connections`](connections.md)
+- [`wiring.rules`](rules.md)
 
 ---
 

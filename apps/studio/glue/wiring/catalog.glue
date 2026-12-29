@@ -21,85 +21,85 @@
     ; Copper family used as the basis of the first three-core example. The family record carries
     ; a designation and metal only; geometry is supplied by the specification below.
     (def vvg_ls
-        (CableFamily
+        (construct CableFamily (
             :name "VVGng(A)-LS"
-            :material copper
-        )
+            :material 'copper
+        ))
     )
 
     ; A second copper family with a distinct designation. A similar name or an identical
     ; cross-section cannot substitute for an exact match of the selected cable specification.
     (def vvg_frls
-        (CableFamily
+        (construct CableFamily (
             :name "VVGng(A)-FRLS"
-            :material copper
-        )
+            :material 'copper
+        ))
     )
 
     ; A copper flexible cable entry from the family list. No installation combination in the
     ; sample policy refers to this family.
     (def pvs
-        (CableFamily
+        (construct CableFamily (
             :name "PVS"
-            :material copper
-        )
+            :material 'copper
+        ))
     )
 
     ; A separate copper cord family. It can be referenced by a new specification without
     ; changing the constructors or the existing installation policy.
     (def shvvp
-        (CableFamily
+        (construct CableFamily (
             :name "ShVVP"
-            :material copper
-        )
+            :material 'copper
+        ))
     )
 
     ; The aluminium example ensures the catalog can represent another material. The family name
     ; alone does not determine the number of cores in a CableSpec.
     (def sip_4
-        (CableFamily
+        (construct CableFamily (
             :name "SIP-4"
-            :material aluminium
-        )
+            :material 'aluminium
+        ))
     )
 
     ; The alternative copper family behind the second accepted cable. The two example families
     ; are distinct even though both project specifications have the same dimensions.
     (def nym
-        (CableFamily
+        (construct CableFamily (
             :name "NYM"
-            :material copper
-        )
+            :material 'copper
+        ))
     )
 
     ; The first concrete size used by the lighting project. The area is measured per core in
     ; square millimeters. An installed cable adds an ID and installation method to this shared
     ; value.
     (def vvg_3x15
-        (CableSpec
+        (construct CableSpec (
             :family vvg_ls
             :cores 3
             :area_mm2 1.5
-        )
+        ))
     )
 
     ; An alternative with the same core count and area but a different family. The two-group
     ; test uses it to exercise the second permitted installation row.
     (def nym_3x15
-        (CableSpec
+        (construct CableSpec (
             :family nym
             :cores 3
             :area_mm2 1.5
-        )
+        ))
     )
 
     ; The panel wire specification chosen for the jumper. Each cut length stores its own ID and
     ; area. The current rule compares the wire specification, leaving area as project input.
     (def pugv
-        (WireSpec
+        (construct WireSpec (
             :name "PuGV"
-            :material copper
-        )
+            :material 'copper
+        ))
     )
 
     ; Reference table indexed by conductor area in square millimeters. Each row preserves the
@@ -110,7 +110,7 @@
         (#
             ; This is the size referenced by both catalog examples. The project still matches the
             ; complete product and installation pair.
-            (CableReference
+            (construct CableReference (
                 :area_mm2 1.5
                 :open_min_a 21
                 :open_max_a 23
@@ -118,10 +118,10 @@
                 :hidden_max_a 19
                 :min_kw 3.3
                 :max_kw 4.1
-            )
+            ))
             ; This row illustrates a larger cross-section. It does not create another permitted
             ; installation in the project policy.
-            (CableReference
+            (construct CableReference (
                 :area_mm2 2.5
                 :open_min_a 27
                 :open_max_a 30
@@ -129,10 +129,10 @@
                 :hidden_max_a 27
                 :min_kw 4.6
                 :max_kw 5.9
-            )
+            ))
             ; Keep the power interval associated with the entire row, including both current ranges.
             ; Its units differ from the watt value on a lighting group.
-            (CableReference
+            (construct CableReference (
                 :area_mm2 4.0
                 :open_min_a 36
                 :open_max_a 41
@@ -140,10 +140,10 @@
                 :hidden_max_a 38
                 :min_kw 5.9
                 :max_kw 8.3
-            )
+            ))
             ; A lookup by this area may return a range. No single current is selected from its lower
             ; and upper limits by Studio.
-            (CableReference
+            (construct CableReference (
                 :area_mm2 6.0
                 :open_min_a 46
                 :open_max_a 50
@@ -151,10 +151,10 @@
                 :hidden_max_a 46
                 :min_kw 7.4
                 :max_kw 10.1
-            )
+            ))
             ; This is the largest listed cross-section. The table contains no extrapolation rule for
             ; a larger one.
-            (CableReference
+            (construct CableReference (
                 :area_mm2 10.0
                 :open_min_a 63
                 :open_max_a 80
@@ -162,7 +162,7 @@
                 :hidden_max_a 70
                 :min_kw 11.0
                 :max_kw 15.4
-            )
+            ))
         )
     )
 )

@@ -5,9 +5,10 @@ structured data. The other supplies independent fixtures for the renderer.
 
 ## Rule validation
 
-[tests.lighting.tests](tests.md) contains 31 scenarios. The local expectation
+[tests.lighting.tests](tests.md) contains 53 scenarios. The local expectation
 helper compares full values, including result order. Failed cases preserve
-the case name, expected value and actual value.
+the case name, expected value and actual value. The suite exercises all
+23 violation codes, including independent failures on a single record.
 
 | Change to the input | Expected outcome |
 | --- | --- |
@@ -24,7 +25,7 @@ the case name, expected value and actual value.
 own device IDs, channel numbers, outgoing breaker terminals and marking modes.
 Each has a complete report and a second report with the jumper removed.
 
-The Haskell driver in `haskell/studio/test/Main.hs` derives the expected text
+The Haskell driver in `apps/studio/test/Main.hs` derives the expected text
 from the original branch and policy. It compares the full output and exit
 status, catching cases such as a correct label printed against the wrong run.
 

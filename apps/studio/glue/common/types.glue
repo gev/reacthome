@@ -1,0 +1,30 @@
+(module common.types
+    (export
+        PositiveInteger
+        PositiveFloat
+        Between
+        NonEmpty
+        Exactly
+        OnceBy
+        ConsistentBy
+    )
+
+    (import common.predicates)
+
+    ; Check the base type before calling a predicate that assumes its shape.
+    (type PositiveInteger (intersection Integer positive?))
+    (type PositiveFloat (intersection Float positive?))
+    (type (Between t low high) (intersection t (between? low high)))
+
+    ; Only the empty list can have all its elements in Never.
+    (type (NonEmpty t) (difference (List t) (List Never)))
+
+    (type (Exactly t n rows related?)
+        (intersection t (exactly? n rows related?))
+    )
+
+    ; The collection includes the submitted row. A unique key must occur
+    ; once. A shared key may recur if all its records agree.
+    (type (OnceBy t rows key) (Exactly t 1 rows (same_key? key)))
+    (type (ConsistentBy t rows key) (Exactly t 0 rows (conflicts? key)))
+)
