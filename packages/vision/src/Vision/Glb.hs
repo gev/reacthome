@@ -29,8 +29,8 @@ tile w h f
 
 corners :: Section -> Either Text [Corner]
 corners (Revolution _ rings _) = Right $ concatMap lathe (zip rings (drop 1 rings))
-corners (Box w end edges radius holes _) = roundedBox w end edges radius holes
-corners (Plate w side [Edge (lo,_) base,Edge (hi,_) _,Edge (_,h) lid,_] rings) = do
+corners (Box w end edges m radius holes _) = roundedBox w end m edges radius holes
+corners (Plate w _ [Edge (lo,_) base,Edge (hi,_) side,Edge (_,h) lid,_] rings) = do
     caps <- triangulatePlate rings
     pure (concatMap ends caps ++ concatMap wall (concatMap pairs rings))
   where
@@ -38,18 +38,19 @@ corners (Plate w side [Edge (lo,_) base,Edge (hi,_) _,Edge (_,h) lid,_] rings) =
     top (x,y) = Corner (x,y,h) (0,0,1) (tile w depth lid) (0.5+x/w,(hi-y)/depth)
     bottom (x,y) = Corner (x,y,0) (0,0,-1) (tile w depth base) (0.5+x/w,(y-lo)/depth)
     ends (a,b,c) = map top [a,b,c] ++ map bottom [c,b,a]
-    plain = tile 1 1 (Finish side [] [] Nothing Nothing Matte)
+    plain = tile 1 1 side
     wall (p@(x,y),q@(u,v)) =
         let len = sqrt ((v-y)^(2::Int)+(u-x)^(2::Int))
             vertex (a,b) z = Corner (a,b,z) ((v-y)/len,(x-u)/len,0) plain (0.5,0.5)
         in [vertex p 0,vertex q 0,vertex q h,vertex p 0,vertex q h,vertex p h]
 corners Plate{} = Left "Expected four bounding edges"
-corners sec@(Section _ end _) = do
+corners sec@(Section _ end _ m) = do
     caps <- triangulate (map point sec.profile)
-    pure (concatMap ends caps ++ concatMap wall (pairs sec.profile))
+    sides <- traverse wall (pairs sec.profile)
+    pure (concatMap ends caps ++ concat sides)
   where
     half = sec.width/2
-    solid = tile 1 1 (Finish end [] [] Nothing Nothing Matte)
+    solid = tile 1 1 (Finish end [] [] Nothing Nothing m [])
     cap side (y,z) = Corner (side*half,y,z) (side,0,0) solid (0.5,0.5)
     ends (a,b,c) = map (cap 1) [a,b,c] ++ map (cap (-1)) [c,b,a]
     wall (Edge (y,z) f, Edge (y',z') _) =
@@ -61,13 +62,50 @@ corners sec@(Section _ end _) = do
             b = make (-half,y',z') (0,1)
             c = make (half,y',z') (1,1)
             d = make (half,y,z) (1,0)
-        in [a,b,c,a,c,d]
+        in if null f.relief then Right [a,b,c,a,c,d]
+           else reliefFace sec.width 0 (y,z) (y',z') f
+
+-- Cut a repeated face one pitch at a time. Each contour removes its
+-- footprint from its parent and contributes an inset cap and side walls.
+reliefFace :: Double -> Double -> Point -> Point -> Finish -> Either Text [Corner]
+reliefFace w margin (y,z) (y2,z2) f = do
+    let count = round (w/step) :: Int
+        panel i =
+            let x = fromIntegral i * step
+                lo = if i == 0 then margin else 0
+                hi = if i+1 == count then step-margin else step
+            in cap x 0 (tile w h f{relief=[]}) [(lo,0),(hi,0),(hi,h),(lo,h)] f.relief
+    concat <$> traverse panel [0..count-1]
+  where
+    h = sqrt ((y2-y)^(2::Int)+(z2-z)^(2::Int))
+    step = maybe w id f.pitch
+    a = (y2-y)/h
+    b = (z2-z)/h
+    point3 x d (u,v) = (x+u-w/2,y+a*v-b*d,z+b*v+a*d)
+    patch m c = tile 1 1 (Finish c [] [] Nothing Nothing m [])
+    cap x d texture rim nested = do
+        tris <- triangulatePlate (rim : map (reverse . reliefRing) nested)
+        let at p@(u,v) = Corner (point3 x d p) (0,b,-a) texture
+                (if d == 0 then ((x+u)/w,v/h) else (0.5,0.5))
+            top (p,q,r) = [at p,at r,at q]
+        details <- traverse (feature x d) nested
+        pure (concatMap top tris ++ concat details)
+    feature x previous d = do
+        let ring = reliefRing d
+            wall (p@(u,v),q@(s,t)) =
+                let len = sqrt ((s-u)^(2::Int)+(t-v)^(2::Int))
+                    sign = signum (d.depth-previous)
+                    normal = (sign*(v-t)/len,sign*a*(s-u)/len,sign*b*(s-u)/len)
+                    at l pt = Corner (point3 x l pt) normal (patch d.wallMaterial d.wallColor) (0.5,0.5)
+                in [at previous p,at d.depth p,at d.depth q,at previous p,at d.depth q,at previous q]
+        top <- cap x d.depth (patch d.material d.tint) ring d.children
+        pure (top ++ if d.depth == previous then [] else concatMap wall (pairs ring))
 
 -- The lid and base share the same perimeter as the walls. Each quarter
 -- circle has eight segments with continuous normals along the rounded edge.
-roundedBox :: Double -> Text -> [Edge] -> Double -> [[Point]] -> Either Text [Corner]
-roundedBox w end [Edge (lo,b) base, Edge (hi,_) back, Edge (_,t) lid, Edge _ front] r holes =
-    Right (concatMap strip (pairs perimeter))
+roundedBox :: Double -> Text -> FaceMaterial -> [Edge] -> Double -> [[Point]] -> Either Text [Corner]
+roundedBox w end endFinish [Edge (lo,b) base, Edge (hi,_) back, Edge (_,t) lid, Edge _ front] r holes =
+    concat <$> traverse strip (pairs perimeter)
   where
     half = w/2
     depth = hi-lo
@@ -90,7 +128,7 @@ roundedBox w end [Edge (lo,b) base, Edge (hi,_) back, Edge (_,t) lid, Edge _ fro
               | otherwise = Tile w depth base (map (map (\(u,v) -> (u,depth-v))) holes)
     bottom (x,y) = Corner (x,y,b) (0,0,-1) underside (0.5+x/w,(y-lo)/depth)
     center = (0,(lo+hi)/2)
-    plain = Finish end [] [] Nothing Nothing Matte
+    plain = Finish end [] [] Nothing Nothing endFinish []
     strip ((p@(x0,y),n),(q@(x1,y'),m)) =
         let f | y == hi && y' == hi = back
               | y == lo && y' == lo = front
@@ -104,9 +142,13 @@ roundedBox w end [Edge (lo,b) base, Edge (hi,_) back, Edge (_,t) lid, Edge _ fro
                            | otherwise = normal
             a = wall p (outward n) b
             c = wall q (outward m) t
-        in [top center,top p,top q,bottom center,bottom q,bottom p,
-            a,wall q (outward m) b,c,a,c,wall p (outward n) t]
-roundedBox _ _ _ _ _ = Left "Expected four rectangular edges"
+        in do
+            side <- if null f.relief
+                then Right [a,wall q (outward m) b,c,a,c,wall p (outward n) t]
+                else if y == hi then reliefFace w r (hi,b) (hi,t) f
+                     else reliefFace w r (lo,t) (lo,b) f
+            pure ([top center,top p,top q,bottom center,bottom q,bottom p] ++ side)
+roundedBox _ _ _ _ _ _ = Left "Expected four rectangular edges"
 
 -- Reuse the first direction at the seam. A band touching the axis
 -- contributes one triangle per sector instead of a degenerate quad.
@@ -183,17 +225,18 @@ renderGlb scene = do
         sections = nub (map section parts)
         ids = M.fromList (zip sections [0::Int ..])
     geometryBySection <- either (fail . T.unpack) pure (traverse corners sections)
-    let isGlass (Corner _ _ (Tile _ _ f _) _) = f.faceMaterial == Glass
+    let finishOf (Corner _ _ (Tile _ _ f _) _) = f.faceMaterial
         -- All three corners of a triangle carry the same tile. Keep a single
         -- instanced mesh, with a separate primitive for each surface finish.
-        split Revolution{metallic = True} cs = [(metalId, cs)]
-        split _ cs = [(fromEnum glossy, group) | glossy <- [False, True],
-            let group = filter ((== glossy) . isGlass) cs, not (null group)]
+        used Metal = any (any ((== Metal) . finishOf)) geometryBySection ||
+            or [metal | Revolution{metallic = metal} <- sections]
+        used m = any (any ((== m) . finishOf)) geometryBySection
+        finishes = zip [0::Int ..] (Matte : filter used [Glass .. maxBound])
+        split Revolution{metallic = True} cs = [(i,cs) | (i,Metal) <- finishes]
+        split _ cs = [(i,group) | (i,m) <- finishes,
+            let group = filter ((== m) . finishOf) cs, not (null group)]
         groups = zipWith split sections geometryBySection
         meshes = map snd (concat groups)
-        hasGlass = any (any isGlass) geometryBySection
-        hasMetal = or [metal | Revolution{metallic = metal} <- sections]
-        metalId = 1 + fromEnum hasGlass
     (slots,w,h,png) <- atlas (nub [t | cs <- geometryBySection, Corner _ _ t _ <- cs])
     let vertex (Corner (x,y,z) (nx,ny,nz) t@(Tile tw th _ _) (u,v)) =
             let a = (1 + u*tw) / fromIntegral w
@@ -228,11 +271,18 @@ renderGlb scene = do
             ++ ["rotation" .= [0,0,1,0::Int] | turn]
         mask = ["alphaMode" .= ("MASK" :: Text), "doubleSided" .= True]
         masked = or [not (null holes) | Box{openings = holes} <- sections]
-        material metalness roughness = object $ ["pbrMetallicRoughness" .= object
+        material name metalness roughness = object $ ["name" .= show name, "pbrMetallicRoughness" .= object
             ["baseColorTexture" .= object ["index" .= (0::Int)],
              "metallicFactor" .= (metalness::Double), "roughnessFactor" .= (roughness::Double)]] ++ if masked then mask else []
-        materials = [material 0 0.84] ++ [material 0 0.22 | hasGlass]
-            ++ [material 0.88 0.18 | hasMetal]
+        surfaceMaterial Matte = material Matte 0 0.84
+        surfaceMaterial Glass = material Glass 0 0.22
+        surfaceMaterial Metal = material Metal 0.88 0.18
+        surfaceMaterial AnodizedAluminum = material AnodizedAluminum 0.72 0.43
+        surfaceMaterial Aluminum = material Aluminum 0.90 0.32
+        surfaceMaterial Plastic = material Plastic 0 0.62
+        surfaceMaterial Copper = material Copper 0.96 0.27
+        surfaceMaterial Steel = material Steel 0.90 0.22
+        materials = map (surfaceMaterial . snd) finishes
         json = object
             ["asset" .= object ["version" .= ("2.0"::Text)], "scene" .= (0::Int),
              "scenes" .= [object ["nodes" .= [0 .. length parts-1]]],

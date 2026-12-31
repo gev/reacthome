@@ -87,6 +87,18 @@ faceImage p = case M.lookup "image" p of
             _ -> Left "Expected non-negative left, top, right and bottom insets"
     _ -> Left "Expected a texture-asset"
 
+readMaterial :: Props -> Text -> FaceMaterial -> Check FaceMaterial
+readMaterial p key fallback = case M.lookup key p of
+    Nothing -> Right fallback
+    Just (String "matte") -> Right Matte
+    Just (String "glass") -> Right Glass
+    Just (String "anodized-aluminum") -> Right AnodizedAluminum
+    Just (String "aluminum") -> Right Aluminum
+    Just (String "plastic") -> Right Plastic
+    Just (String "copper") -> Right Copper
+    Just (String "steel") -> Right Steel
+    _ -> Left ("Unknown material for :" <> key)
+
 edge :: Props -> Check Edge
 edge p = do
     y <- field p "y" >>= number
@@ -97,12 +109,31 @@ edge p = do
     pitch <- traverse number (M.lookup "pitch" p)
     when (maybe False (<= 0) pitch) (Left "Pitch must be positive")
     picture <- faceImage p
-    material <- case M.lookup "material" p of
-        Nothing -> Right Matte
-        Just (String "matte") -> Right Matte
-        Just (String "glass") -> Right Glass
-        _ -> Left "Expected matte or glass for :material"
-    pure (Edge (y,z) (Finish color drawing marking pitch picture material))
+    material <- readMaterial p "material" Matte
+    details <- readRelief p
+    pure (Edge (y,z) (Finish color drawing marking pitch picture material details))
+
+readRelief :: Props -> Check [Relief]
+readRelief p = case M.lookup "relief" p of
+    Nothing -> Right []
+    Just (List xs) -> traverse item xs
+    _ -> Left "Expected a list of relief contours"
+  where
+    item (Object q) = do
+        outline <- field q "outline" >>= figure
+        _ <- boundaryPoints outline
+        depth <- field q "depth" >>= number
+        when (depth < 0) $ Left "Negative relief depth"
+        tint <- field q "color" >>= rgb
+        wall <- maybe (Right tint) rgb (M.lookup "wall" q)
+        material <- case M.lookup "metallic" q of
+            Nothing -> readMaterial q "material" Matte
+            Just _ | M.member "material" q -> Left "Specify either :material or :metallic"
+            Just (Bool b) -> Right (if b then Metal else Matte)
+            _ -> Left "Expected boolean :metallic"
+        wallFinish <- readMaterial q "wall-material" material
+        Relief outline depth tint wall material wallFinish <$> readRelief q
+    item _ = Left "Expected a relief contour"
 
 readProfile :: Props -> Check [Edge]
 readProfile p = field p "profile" >>= \case
@@ -113,11 +144,7 @@ readProfile p = field p "profile" >>= \case
     asEdge _ = Left "Expected edge-yz"
 
 boundary :: Expr -> Check [Point]
-boundary shape = figure shape >>= \case
-    Contours [ring] -> Right ring
-    Circle (x,y) r -> Right [(x+r*cos a,y+r*sin a) | i <- [0..23 :: Int],
-        let a = fromIntegral i * pi/12]
-    _ -> Left "Expected a circle or a single contour"
+boundary shape = figure shape >>= boundaryPoints
 
 extrudeZ :: Props -> Check Scene
 extrudeZ p = do
@@ -132,17 +159,21 @@ extrudeZ p = do
     lid <- maybe (Right side) rgb (M.lookup "top" p)
     artwork <- paint (M.lookup "marking" p)
     underside <- paint (M.lookup "bottom-marking" p)
-    pure <$> plateWithMarkings outer holes h side base lid artwork underside
+    material <- readMaterial p "material" Matte
+    topMaterial <- readMaterial p "top-material" material
+    pure <$> plateWithMaterial material topMaterial outer holes h side base lid artwork underside
 
 turnProfile :: Props -> Check Scene
 turnProfile p = do
     profile <- readProfile p
-    when (any ((== Glass) . faceMaterial . finish) profile) $
-        Left "Glass faces require an X extrusion"
+    when (any (not . null . relief . finish) profile) $
+        Left "Relief requires a planar face"
     metal <- case M.lookup "metallic" p of
         Nothing -> Right False
         Just (Bool b) -> Right b
         _ -> Left "Expected boolean :metallic"
+    when (metal && any ((/= Matte) . faceMaterial . finish) profile) $
+        Left "Specify either edge materials or :metallic"
     solid <- revolveWithMetal metal profile
     pure [Part solid (0,0,0) False]
 
@@ -158,10 +189,25 @@ extrude p = do
         Just (List rings@(_:_)) -> traverse contour rings
         _ -> Left "Expected polygon contours in :openings-z"
     contents <- maybe (Right []) scene (M.lookup "inside" p)
-    solid <- extrusion width color profile radius holes contents
+    endMaterial <- readMaterial p "end-material" Matte
+    solid <- extrusionWithMaterial endMaterial width color profile radius holes contents
     mapM_ (checkPitch width) [d | Edge _ Finish{pitch = Just d} <- profile]
+    mapM_ (checkFace width solid) (pairs profile)
     pure [Part solid (0,0,0) False]
   where
+    checkFace w solid (Edge (y,z) f,Edge (y2,z2) _)
+        | null f.relief = pure ()
+        | otherwise = do
+            let h = sqrt ((y2-y)^(2::Int)+(z2-z)^(2::Int))
+                step = maybe w id f.pitch
+                margin = case solid of Box{radiusZ = r} -> r; _ -> 0
+            case solid of
+                Box{} | y /= y2 -> Left "Box relief requires a vertical side"
+                _ -> pure ()
+            checkLoops [(margin,0),(step-margin,0),(step-margin,h),(margin,h)] f.relief
+    checkLoops rim details = do
+        _ <- triangulatePlate (rim : map (reverse . reliefRing) details)
+        mapM_ (\d -> checkLoops (reliefRing d) d.children) details
     checkPitch w d = let count = w/d in
         unless (count >= 1 && count <= 10000 && abs (count - fromIntegral (round count :: Int)) < 1e-7)
             (Left "Pitch must divide the width into 1 to 10000 tiles")

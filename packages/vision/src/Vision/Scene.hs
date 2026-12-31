@@ -19,7 +19,33 @@ newtype ImageAsset = ImageAsset Text deriving (Eq, Ord, Show)
 data FaceImage = FaceImage ImageAsset Double Double Double Double
     deriving (Eq, Ord, Show)
 
-data FaceMaterial = Matte | Glass deriving (Eq, Ord, Show)
+data FaceMaterial = Matte | Glass | Metal | AnodizedAluminum | Aluminum | Plastic | Copper | Steel
+    deriving (Eq, Ord, Show, Enum, Bounded)
+
+-- Face-local contours. Depth is measured inward from the original surface,
+-- so an island within a recess can rise back towards the viewer.
+data Relief = Relief
+    { outline :: Figure
+    , depth :: Double
+    , tint :: Text
+    , wallColor :: Text
+    , material :: FaceMaterial
+    , wallMaterial :: FaceMaterial
+    , children :: [Relief]
+    } deriving (Eq, Ord, Show)
+
+boundaryPoints :: Figure -> Either Text [Point]
+boundaryPoints shape = case shape of
+    Contours [ring] -> Right ring
+    Circle (x,y) r -> Right [(x+r*cos a,y+r*sin a) | i <- [0..23 :: Int],
+        let a = fromIntegral i * pi/12]
+    _ -> Left "Expected a circle or a single contour"
+
+-- Local U follows X, V follows the edge. The outward normal is -U cross V.
+reliefRing :: Relief -> [Point]
+reliefRing detail = case boundaryPoints detail.outline of
+    Right ps -> if sum [x*v-y*u | ((x,y),(u,v)) <- pairs ps] > 0 then ps else reverse ps
+    Left _ -> []
 
 data Finish = Finish
     { color :: Text
@@ -28,6 +54,7 @@ data Finish = Finish
     , pitch :: Maybe Double
     , image :: Maybe FaceImage
     , faceMaterial :: FaceMaterial
+    , relief :: [Relief]
     } deriving (Eq, Ord, Show)
 
 -- | Finish applies from this vertex to the next (profile winds CCW).
@@ -38,11 +65,13 @@ data Section = Section
     { width :: Double
     , endColor :: Text
     , profile :: [Edge]
+    , endMaterial :: FaceMaterial
     }
     | Box
     { width :: Double
     , endColor :: Text
     , profile :: [Edge]
+    , endMaterial :: FaceMaterial
     , radiusZ :: Double
     , openings :: [[Point]]
     , inside :: Scene
@@ -95,17 +124,20 @@ bounds scene = case unzip3 (concatMap vertices scene) of
 -- A positive radius rounds the four vertical edges of a rectangular solid.
 -- Keep the full face coordinates so artwork stays in place as the radius changes.
 extrusion :: Double -> Text -> [Edge] -> Double -> [[Point]] -> Scene -> Either Text Section
-extrusion w _ edges _ _ _
+extrusion = extrusionWithMaterial Matte
+
+extrusionWithMaterial :: FaceMaterial -> Double -> Text -> [Edge] -> Double -> [[Point]] -> Scene -> Either Text Section
+extrusionWithMaterial _ w _ edges _ _ _
     | any invalid (pairs edges) = Left "Image insets must fit the face"
   where
     invalid (Edge (y,z) f, Edge (y',z') _) = case f.image of
         Just (FaceImage _ l t r b) ->
             l+r >= w || (t+b)^(2::Int) >= (y'-y)^(2::Int) + (z'-z)^(2::Int)
         Nothing -> False
-extrusion w end edges 0 [] [] = do
+extrusionWithMaterial material w end edges 0 [] [] = do
     _ <- triangulate (map point edges)
-    pure (Section w end edges)
-extrusion w end edges radius holes contents = case map point edges of
+    pure (Section w end edges material)
+extrusionWithMaterial material w end edges radius holes contents = case map point edges of
     [(l,b),(r,b'),(r',t),(l',t')]
         | l == l' && r == r' && b == b' && t == t' && t > b
         , radius >= 0 && 2 * radius < min w (r-l) -> do
@@ -117,7 +149,7 @@ extrusion w end edges radius holes contents = case map point edges of
             if null holes /= null contents || not (all fits (concat holes))
                 || not (all enclosed (concatMap vertices contents))
                 then Left "Expected :openings-z within the caps and :inside within the box"
-                else Right (Box w end edges radius holes contents)
+                else Right (Box w end edges material radius holes contents)
     _ -> Left "Expected a rectangular profile from the lower left and a fitting :radius-z"
 
 -- Extrude an XY outline with through bores. Centre the local X span just
@@ -127,7 +159,11 @@ plate outer holes h side base lid artwork =
     plateWithMarkings outer holes h side base lid artwork []
 
 plateWithMarkings :: [Point] -> [[Point]] -> Double -> Text -> Text -> Text -> Drawing -> Drawing -> Either Text Part
-plateWithMarkings outer holes h side base lid artwork underside = do
+plateWithMarkings = plateWithMaterial Matte Matte
+
+plateWithMaterial :: FaceMaterial -> FaceMaterial -> [Point] -> [[Point]] -> Double -> Text -> Text -> Text
+                  -> Drawing -> Drawing -> Either Text Part
+plateWithMaterial material topMaterial outer holes h side base lid artwork underside = do
     let ring ccw ps =
             let area = sum [x*v-y*u | ((x,y),(u,v)) <- pairs ps]
             in if (area > 0) == ccw then ps else reverse ps
@@ -138,8 +174,9 @@ plateWithMarkings outer holes h side base lid artwork underside = do
         hi = maximum ys
         center = map (\(x,y) -> (x-cx,y))
         loops = map center (ring True outer : map (ring False) holes)
-        edge y z c ink = Edge (y,z) (Finish c [] ink Nothing Nothing Matte)
-        edges = [edge lo 0 base underside,edge hi 0 side [],edge hi h lid artwork,edge lo h side []]
+        edge y z c ink finish = Edge (y,z) (Finish c [] ink Nothing Nothing finish [])
+        edges = [edge lo 0 base underside material, edge hi 0 side [] material,
+                 edge hi h lid artwork topMaterial, edge lo h side [] material]
     if h <= 0 || any ((< 3) . length) (outer:holes)
         then Left "Expected a positive height and closed contours"
         else do
@@ -160,7 +197,8 @@ revolveWithMetal metal edges@(Edge (0,z0) _ : Edge (_,z1) _ : _ : _)
             else pure (Revolution (2 * maximum (map (fst . point) edges)) rings metal)
   where
     top = snd (point (last edges))
-    rings = edges ++ [Edge (0,top) (Finish (color (finish (last edges))) [] [] Nothing Nothing Matte)]
+    lastFace = finish (last edges)
+    rings = edges ++ [Edge (0,top) (Finish (color lastFace) [] [] Nothing Nothing lastFace.faceMaterial [])]
     foldsBack (Edge (r,z) _, Edge (s,w) _, Edge (t,u) _) =
         z == w && w == u && (s-r)*(t-s) < 0
     checkBand (Edge (r,z) f, Edge (s,w) _)
@@ -226,16 +264,20 @@ triangulatePlate (rim:holes)
         (v > y) /= (t > y), x < u + (s-u)*(y-v)/(t-v)])
     rightmost ps = let (a,b) = break (== maximum ps) ps in b ++ a
     join ps [] = triangulate ps
-    join ps (qs@(q@(x,y):_):rest) =
-        let distance (u,v) = (x-u)^(2::Int)+(y-v)^(2::Int)
-            visible p@(u,v) =
-                let mid = ((u+x)/2,(v+y)/2)
-                -- A second bridge at the same vertex would need its own
-                -- insertion order to keep the spliced contour simple.
-                in length (filter (== p) ps) == 1 && within rim mid &&
-                   not (any (\hole -> within hole mid) holes) &&
-                   not (any (crosses (q,p)) (pairs ps ++ segments))
-        in case filter visible (sortOn distance ps) of
-            [] -> Left "Cannot bridge the plate opening"
-            (p:_) -> let (a,b) = break (== p) ps in join (a ++ [p] ++ qs ++ [q] ++ b) rest
-    join _ _ = Left "Empty opening"
+    join ps (qs:rest) = case bridges of
+        [] -> Left "Cannot bridge the plate opening"
+        (p,q,ring):_ ->
+            let (a,b) = break (== p) ps in join (a ++ [p] ++ ring ++ [q] ++ b) rest
+      where
+        -- A row of sockets can hide every unused vertex from the rightmost
+        -- corner. Try the other corners without changing the ring winding.
+        bridges = [(p,q,ring) | i <- [0..length qs-1],
+            let (before,after) = splitAt i qs
+                ring = after ++ before,
+            q:_ <- [ring], p <- sortOn (distance q) ps, visible q p]
+        distance (x,y) (u,v) = (x-u)^(2::Int)+(y-v)^(2::Int)
+        visible q@(x,y) p@(u,v) =
+            let mid = ((u+x)/2,(v+y)/2)
+            in length (filter (== p) ps) == 1 && within rim mid &&
+               not (any (\hole -> within hole mid) holes) &&
+               not (any (crosses (q,p)) (pairs ps ++ segments))

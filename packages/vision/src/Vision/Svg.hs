@@ -67,6 +67,8 @@ renderSvg scene = case bounds scene of
 project :: Text -> Scene -> Text
 project prefix scene = T.concat (map snd (sortOn fst faces))
   where
+    front f = f{drawing = f.drawing ++ concatMap flatten f.relief}
+    flatten d = (d.tint,d.outline) : concatMap flatten d.children
     faces =
         [ (z + (za+zb)/2, translated x (-y) (rotate <> local <> "</g>"))
         | (i, Part sec (x,y,z) turn) <- zip [0 :: Int ..] scene
@@ -75,7 +77,7 @@ project prefix scene = T.concat (map snd (sortOn fst faces))
         , let len = sqrt ((ya-yb)^(2::Int) + (za-zb)^(2::Int))
               rotate = if turn then "<g transform=\"rotate(180)\">" else "<g>"
               scaled = "<g transform=\"scale(1 " <> decimal ((ya-yb)/len) <> ")\">"
-                    <> surface sec.width len f <> "</g>"
+                    <> surface sec.width len (front f) <> "</g>"
               local = case sec of
                 Section{} -> translated (-sec.width/2) (-ya) scaled
                 Plate{footprint = loops} ->

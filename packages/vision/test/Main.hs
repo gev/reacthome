@@ -26,6 +26,14 @@ main = do
                     check (T.unpack name ++ " matches individual export") (parts == single)
                     verify parts
                 _ -> fail ("Expected exactly one catalog entry for " ++ T.unpack name)
+    let housings = [sec | (name, Part sec _ _ : _) <- models, name /= "LKG"]
+        graphite sec = all (\e -> e.finish.color == "#444343" && e.finish.faceMaterial == Plastic)
+                           sec.profile && case sec of
+            Revolution{} -> True
+            Plate{} -> sec.endColor == "#444343"
+            _ -> sec.endColor == "#444343" && sec.endMaterial == Plastic
+    check "Graphite enclosures use the same plastic on faces and bevels" $
+        length housings == length models - 1 && all graphite housings
     checkModel "DIM12" "dins.dim12" "dim12" checkDim12
     checkModel "Relay12" "dins.relay12" "relay12" checkRelay12
     checkModel "Hub4" "dins.hub4" "hub4" checkHub4
@@ -41,6 +49,14 @@ main = do
     checkModel "TouchPanel" "panels.touch10" "touch10" checkTouchPanel
     checkModel "MIX-H" "heating.mix-h" "mix-h" checkMixH
     checkGlass models
+    checkModel "Smart 2AT" "switches.smart" "smart-2at" (checkAT "2at" 2 1 21 10892)
+    checkModel "Smart 4AT" "switches.smart" "smart-4at" (checkAT "4at" 4 1 28 11816)
+    checkModel "Smart 4ATD" "switches.smart" "smart-4atd" (checkAT "4atd" 4 2 34 12520)
+    checkModel "Smart 6AT" "switches.smart" "smart-6at" (checkAT "6at" 6 2 34 12704)
+    checkModel "Ethernet" "sockets.ethernet" "ethernet" (checkOutlet "Ethernet" 34 4 5 1616)
+    checkModel "C13" "sockets.c13" "c13" (checkOutlet "C13" 41 4 7 2480)
+    checkModel "Schuko" "sockets.schuko" "schuko" (checkOutlet "Schuko" 57 1 7 2284)
+    checkModel "USB" "sockets.usb" "usb" (checkOutlet "USB" 57 3 10 3188)
     checkRevolution
     checkPlate
 
@@ -59,7 +75,7 @@ checkDim12 parts = do
     check "DIM12 29 contacts" $ T.count "<circle " svg == 58
     check "DIM12 indicator and ink" $
         "#FEC2A8" `T.isInfixOf` svg && "#A9A6A5" `T.isInfixOf` svg
-    checkGlb 4 304 parts
+    checkGlb 4 12200 parts
 
 checkRelay12 :: Scene -> IO ()
 checkRelay12 parts = do
@@ -68,32 +84,44 @@ checkRelay12 parts = do
     check "rows" $ map reversed parts == replicate 7 False ++ replicate 7 True
     check "RSS location" $ any ((== (41.22,-34.5,7.45)) . origin) parts
     let faces = [f | part <- parts, Edge _ f <- part.section.profile]
-        figures = concatMap drawing faces
         marks = concatMap marking faces
-    check "circle dimensions from Glue" $
-        [r | (_, Circle (2.5, 5.3) r) <- figures] == concat (replicate 13 [2,1.641])
+        wells = [w | p <- drop 1 parts, [_, w] <- [(p.section.profile !! 2).finish.relief]]
+        inlets = [port | p <- drop 1 parts, [mouth, _] <- [(p.section.profile !! 1).finish.relief],
+                         [port] <- [mouth.children]]
+        slotted well = well.outline == Circle (2.5, 5.3) 2 && well.depth == 2.9 &&
+            case well.children of
+                [base] -> base.depth == 2.2 && base.material == Metal &&
+                    map (\land -> (land.depth, land.material)) base.children == replicate 2 (1.5, Metal)
+                _ -> False
+    check "Slotted metal screws inside each well" $ length wells == 13 && all slotted wells
+    check "Copper at the bottom of each insulated wire port" $
+        map (\d -> (d.depth, d.material, d.wallMaterial)) inlets == replicate 13 (6.9, Copper, Matte)
     check "retain all rings in each marking" $
         [length rings | (_, Contours rings) <- marks] == [20,9,25,11]
-    check "wire port outline" $ ("#449B6B", Contours
-        [[(0,14.4),(5,14.4),(5,12.804),(4.65,12.804),
-          (4.65,8.638),(0.35,8.638),(0.35,12.804),(0,12.804)]]) `elem` figures
     svg <- either (fail . T.unpack) pure (renderSvg parts)
     check "two circles per visible contact" $ T.count "<circle " svg == 56
     check "even-odd compound outlines" $
-        T.count "fill-rule=\"evenodd\"" svg == 28 + length marks
+        T.count "fill-rule=\"evenodd\"" svg == length marks
     check "front projection" $ "viewBox=\"0 0 110 91.98\"" `T.isInfixOf` svg
     check "Relay12 lettering" $ "#A9A6A6" `T.isInfixOf` svg
     check "indicator" $ "#FEA8FE" `T.isInfixOf` svg
-    check "terminal pins" $ T.count "#ADADAD" svg == 28
+    check "terminal pins" $ T.count "#ADADAD" svg == 56
     check "degenerate section" $ case triangulate [(0,0),(0,0),(1,1)] of
         Left _ -> True
         _ -> False
-    checkGlb 4 304 parts
+    checkGlb 4 11788 parts
+
+checkEthernet :: Edge -> IO ()
+checkEthernet edge = check "Recessed RJ45 with eight contacts" $ case edge.finish.relief of
+    rim : _ -> case rim.children of
+        jack : _ -> jack.depth == 9 &&
+            map (\pin -> (pin.depth, pin.material)) jack.children == replicate 8 (5.6, Copper)
+        _ -> False
+    _ -> False
 
 checkHub4 :: Scene -> IO ()
 checkHub4 parts = do
     let housing ps = [e | part <- take 1 ps, e <- part.section.profile]
-        port ps = concat [f.drawing | Edge (-34.5,56.7) f <- housing ps]
         outlines = [length rings | Edge _ f <- housing parts, (_, Contours rings) <- f.marking]
     check "Hub4 bounds" $ bounds parts == Just ((-55,-45.99,0),(55,45.99,68.3))
     check "Hub4 terminals" $
@@ -107,13 +135,13 @@ checkHub4 parts = do
         [(-43.76261,34.5,7.44296),(-19.3,34.5,7.45),
          (12.61,34.5,7.45),(39.7,34.5,7.45)]
     check "Hub4 legends" $ outlines == [40,7,36]
-    check "RJ45 pins" $ [length pins | ("#8A746B", Contours pins) <- port parts] == [8]
+    checkEthernet (last (housing parts))
     svg <- either (fail . T.unpack) pure (renderSvg parts)
-    check "Hub4 contacts" $ T.count "#ADADAD" svg == 33
+    check "Hub4 contacts" $ T.count "#ADADAD" svg == 66
     check "Hub4 indicator and ink" $
         "#FEFEA7" `T.isInfixOf` svg && "#A9A6A5" `T.isInfixOf` svg
-    check "side port hidden from front" $ not ("#8A746B" `T.isInfixOf` svg)
-    checkGlb 5 224 parts
+    check "side port hidden from front" $ not ("#C77D52" `T.isInfixOf` svg)
+    checkGlb 5 14040 parts
 
 checkLed12 :: Scene -> IO ()
 checkLed12 parts = do
@@ -128,10 +156,10 @@ checkLed12 parts = do
     check "LED12 legends" $
         [length rings | (_, Contours rings) <- concatMap marking faces] == [20,6,25,11]
     svg <- either (fail . T.unpack) pure (renderSvg parts)
-    check "LED12 contacts" $ T.count "#ADADAD" svg == 28
+    check "LED12 contacts" $ T.count "#ADADAD" svg == 56
     check "LED12 indicator and ink" $
         "#688DF2" `T.isInfixOf` svg && "#A8A6A6" `T.isInfixOf` svg
-    checkGlb 3 304 parts
+    checkGlb 3 11788 parts
 
 checkMix12_6 :: Scene -> IO ()
 checkMix12_6 parts = do
@@ -148,15 +176,14 @@ checkMix12_6 parts = do
     check "MIX12_6 legends" $
         [length rings | (_, Contours rings) <- concatMap marking faces] == [32,8,20,11]
     svg <- either (fail . T.unpack) pure (renderSvg parts)
-    check "MIX12_6 contacts" $ T.count "#ADADAD" svg == 34
+    check "MIX12_6 contacts" $ T.count "#ADADAD" svg == 68
     check "MIX12_6 indicator and ink" $
         "#90FEFE" `T.isInfixOf` svg && "#B2B0AE" `T.isInfixOf` svg
-    checkGlb 4 244 parts
+    checkGlb 4 14212 parts
 
 checkSrv :: Scene -> IO ()
 checkSrv parts = do
     let housing ps = [e | part <- take 1 ps, e <- part.section.profile]
-        panel ps = concat [f.drawing | Edge (-34.5,56.7) f <- housing ps]
     check "SRV bounds" $ bounds parts == Just ((-55,-45.99,0),(55,45.99,68.3))
     check "SRV terminal blocks" $
         map (width . section) parts == [110,15,15,15,15,10,15,30,30,20]
@@ -164,41 +191,57 @@ checkSrv parts = do
         map reversed parts == [False] ++ replicate 5 True ++ replicate 4 False
     check "SRV legends" $
         [length rings | Edge _ f <- housing parts, (_, Contours rings) <- f.marking] == [40,4,36]
-    check "SRV Ethernet port" $
-        [length pins | ("#8A746B", Contours pins) <- panel parts] == [8]
+    checkEthernet (last (housing parts))
     svg <- either (fail . T.unpack) pure (renderSvg parts)
-    check "SRV front view" $ T.count "#ADADAD" svg == 33 && not ("#8A746B" `T.isInfixOf` svg)
+    check "SRV front view" $ T.count "#ADADAD" svg == 66 && not ("#C77D52" `T.isInfixOf` svg)
     check "SRV indicator and ink" $
         "#A8FEA8" `T.isInfixOf` svg && "#A8A6A5" `T.isInfixOf` svg
-    checkGlb 5 224 parts
+    checkGlb 5 14040 parts
 
 checkDoppler :: Double -> Double -> Scene -> IO ()
 checkDoppler height rim parts = do
     check "Doppler bounds" $ bounds parts == Just ((-39.4,-39.4,0),(39.4,39.4,height))
     check "Doppler head" $ case reverse parts of
         Part Revolution{profile = rings} _ _ : _ ->
-            take 2 (reverse (map point rings)) == [(0,height),(rim,height)]
+            take 2 (reverse (map point rings)) == [(0,height),(rim,height)] &&
+            all (\e -> e.finish.color == "#FFFFFF" && e.finish.faceMaterial == Plastic) rings
         _ -> False
     check "Doppler 2P, 4P and 6P plugs" $
         map (width . section) (take 3 (drop 5 parts)) == [8.41,16.03,23.65]
+    let plugs = take 3 (drop 5 parts)
+    check "Doppler wire ports and recessed screw heads" $
+        [inlet.depth | p <- plugs, Edge _ f <- take 1 p.section.profile,
+                       mouth <- f.relief, inlet <- mouth.children, inlet.material == Copper] == replicate 12 2.1 &&
+        [screw.depth | p <- plugs, well <- (p.section.profile !! 7).finish.relief,
+                       screw <- well.children, screw.material == Metal] == replicate 12 0.6
     let legends ps = [length rs | p <- ps, Edge _ f <- p.section.profile, (_, Contours rs) <- f.marking]
     check "Doppler rear labels" $ legends parts == [28]
     svg <- either (fail . T.unpack) pure (renderSvg parts)
     check "Doppler front disc" $ "r=\"39.4\"" `T.isInfixOf` svg
     check "Doppler 5 offset dot" $ ("#B3B0AE" `T.isInfixOf` svg) == (height == 57)
-    checkGlb 7 2472 parts
+    checkGlb 7 5352 parts
 
 checkLkg :: Scene -> IO ()
 checkLkg parts = do
+    let bore x r ring = length ring == 24 &&
+            all (\(u,v) -> abs ((u-x)^(2::Int) + v*v - r*r) < 1e-8) ring
+    check "LKG rear wall has a cable outlet and a smaller offset bore" $ case parts of
+        Part Plate{footprint = [_,center,side], profile = edges} (0,0,0) _ : _ ->
+            bore 0 2 center && bore (-5) 1.5 side && maximum (map (snd . point) edges) == 1
+        _ -> False
+    let shell = [f | (i,p) <- zip [0::Int ..] parts, i /= 3, Edge _ f <- p.section.profile]
+    check "LKG silver shell and indicator" $
+        [f.color | f <- shell, f.faceMaterial /= AnodizedAluminum] == ["#FE9292"] &&
+        all (\f -> f.color == "#C3C7C9" || f.color == "#FE9292") shell
     check "LKG bounds" $ bounds parts == Just ((-19,-19,0),(19,19,12.5))
     svg <- either (fail . T.unpack) pure (renderSvg parts)
     check "LKG red ring" $
         "r=\"10.5\" fill=\"#FE9292\"" `T.isInfixOf` svg && "r=\"7.5\"" `T.isInfixOf` svg
-    checkGlb 1 1920 parts
+    checkGlb 6 3756 parts
 
 checkRevolution :: IO ()
 checkRevolution = do
-    let edge p = Edge p (Finish "#123456" [] [] Nothing Nothing Matte)
+    let edge p = Edge p (Finish "#123456" [] [] Nothing Nothing Matte [])
         rejected ps = case revolve (map edge ps) of
             Left _ -> True
             Right _ -> False
@@ -209,7 +252,7 @@ checkRevolution = do
 checkSoundBox :: Scene -> IO ()
 checkSoundBox [] = fail "Missing enclosure"
 checkSoundBox parts@(Part shell _ _ : _) = do
-    let windows ps = [holes | Part (Box _ _ _ _ holes _) _ _ <- ps]
+    let windows ps = [holes | Part Box{openings = holes} _ _ <- ps]
         components ps = concat [inner | Part Box{inside = inner} _ _ <- ps]
         boards = [p | p <- components parts, width p.section > 10]
         chips = [p | p <- components parts, width p.section == 9]
@@ -227,12 +270,18 @@ checkSoundBox parts@(Part shell _ _ : _) = do
     check "SoundBox retains both 57-slot grilles" $
         map length (windows parts) == [114] &&
         all ((== 6) . length) (concat (windows parts))
-    check "SoundBox rear port" $
-        [length pins | p <- parts, Edge _ f <- p.section.profile,
-            ("#8A746B", Contours pins) <- f.drawing] == [8]
+    let panel = shell.profile !! 1
+    checkEthernet panel
+    check "SoundBox power inlet and two pins" $ case panel.finish.relief of
+        [_, power] -> case power.children of
+            [well] -> well.depth == 10 && map depth well.children == [1.7,1.7] &&
+                [tip.depth | pin <- well.children, pin.material == Steel,
+                             tip <- pin.children, tip.material == Steel] == [1.3,1.3]
+            _ -> False
+        _ -> False
     svg <- either (fail . T.unpack) pure (renderSvg parts)
     check "SoundBox lid and screws" $
-        "rx=\"9\"" `T.isInfixOf` svg && T.count "#ADADAD" svg == 8
+        "rx=\"9\"" `T.isInfixOf` svg && T.count "#ADADAD" svg == 16
     check "SoundBox print layer" $
         "#B0AEAD" `T.isInfixOf` svg
     check "Inside is clipped to the openings" $
@@ -240,21 +289,33 @@ checkSoundBox parts@(Part shell _ _ : _) = do
         all (`T.isInfixOf` svg) ["#3C7A51","#458259","#262A2A"]
     let invalid = extrusion 160 shell.endColor shell.profile 9 [[(0,0),(1,0),(1,1)]] shell.inside
     check "Openings outside the box are invalid" $ either (const True) (const False) invalid
-    checkGlb 5 296 parts
+    checkGlb 5 4360 parts
 
 checkTouchPanel :: Scene -> IO ()
 checkTouchPanel parts = do
     check "Touch10 assembly including the magnets" $
         bounds parts == Just ((-129,-88,0),(129,88,37.5)) &&
-        [pos | Part Revolution{width = 20, metallic = True} pos _ <- parts] ==
+        [pos | Part Revolution{width = 20, profile = rings} pos _ <- parts,
+               all ((== Steel) . faceMaterial . finish) rings] ==
             [(-45.5,55,0),(45.5,55,0),(-45.5,-55,0),(45.5,-55,0)]
+    frame <- loadScene "equipment" "panels.touch10.frame" "frame"
+    back <- loadScene "equipment" "panels.touch10.back" "back"
+    let silver sec = all (\e -> e.finish.faceMaterial == AnodizedAluminum &&
+                               e.finish.color == "#C3C7C9") sec.profile &&
+            sec.endColor == "#C3C7C9" && case sec of
+                Plate{} -> True
+                _ -> sec.endMaterial == AnodizedAluminum
+    check "Separate silver frame and graphite rear cover" $
+        init parts == back ++ frame && all (silver . section) frame &&
+        all (\f -> f.faceMaterial == Plastic && f.color == "#444343")
+            [e.finish | p <- back, p.section.width >= 120, e <- p.section.profile]
     socket <- loadScene "equipment" "components.rj45" "rj45-socket"
     check "Two recessed RJ45 sockets at 16.6 mm pitch" $
         all (\y -> all (\part -> place (-59,y,7.059) False part `elem` parts) socket)
             [-49.2,-32.6] &&
-        length [() | Part Section{endColor = "#C4A46C"} _ _ <- socket] == 8
+        length [() | Part Section{endColor = "#C77D52", endMaterial = Copper} _ _ <- socket] == 8
     check "RJ45 ports fit the rear cover opening" $
-        length [() | Part Section{endColor = "#C4A46C"} _ _ <- parts] == 16 &&
+        length [() | Part Section{endColor = "#C77D52", endMaterial = Copper} _ _ <- parts] == 16 &&
         case bounds socket of
             Just ((x0,0,0),(x1,w,h)) -> x0 > -1 && x1 <= 17 && w < 16.6 && h <= 12.4
             _ -> False
@@ -278,7 +339,11 @@ checkGlass models = do
     base <- loadScene "equipment" "switches.bottom" "bottom"
     check "Glass common base" $ bounds base == Just ((-47.2,-47.2,0),(47.2,47.2,29.5))
     check "Glass terminal and mounting apertures" $
-        [length rings - 1 | Part Plate{footprint = rings} _ _ <- base] == [28,0,0,1,73,1]
+        [length rings - 1 | Part Plate{footprint = rings} _ _ <- base] == [28,1,1,1,1,1,4,1,73,1]
+    check "Glass rear connector cavities and metal pins" $
+        [pin.depth | p <- base, Edge _ f <- take 1 p.section.profile, well <- f.relief,
+                     collar <- well.children, pin <- collar.children, pin.material == Copper] ==
+            replicate 15 1.6
     check "Glass rear print" $
         [length rings | p <- base, Edge _ f <- take 1 p.section.profile,
             ("#898584", Contours rings) <- f.marking] == [33]
@@ -299,7 +364,67 @@ checkGlass models = do
                 T.count "#F9EFA9" svg == buttons && not ("#B8D5EF10" `T.isInfixOf` svg) &&
                 not ("#898584" `T.isInfixOf` svg) &&
                 ("#5278FF" `T.isInfixOf` svg) == (suffix == "4gd")
-            checkGlb (length combined) (if suffix == "4gd" then 6076 else 5832) combined
+            checkGlb 15 (if suffix == "4gd" then 9956 else 9712) combined
+
+checkOutlet :: T.Text -> Double -> Int -> Int -> Int -> Scene -> IO ()
+checkOutlet name thickness apertures meshes triangles parts = do
+    check "Outlet dimensions" $ bounds parts == Just ((-50,-50,0),(50,50,thickness))
+    let (body,inserts) = splitAt 4 parts
+        bores ps = [length loops - 1 | Part Plate{footprint = loops} _ _ <- ps]
+    check "Rear shell, mounting plate and perforated aluminum face" $
+        map (width . section) body == [69,69,95,100] &&
+        bores body == 0 : replicate 3 apertures &&
+        all (\e -> e.finish.faceMaterial == AnodizedAluminum && e.finish.color == "#14191D")
+            (last body).section.profile
+    svg <- either (fail . T.unpack) pure (renderSvg parts)
+    check "Outlet flat projection" $ "viewBox=\"0 0 100 100\"" `T.isInfixOf` svg
+    case name of
+        "Ethernet" -> do
+            let ports = [e | p <- inserts, e <- p.section.profile, not (null e.finish.relief)]
+            check "Four RJ45 sockets with outward latches" $
+                length ports == 4 && map reversed inserts == [False,False,True,True] &&
+                T.count "#C77D52" svg == 32
+            mapM_ checkEthernet ports
+        "C13" -> check "Four recessed C13 inserts, each with three slots" $
+            bores inserts == concat (replicate 4 [0,1,3])
+        _ -> do
+            cup <- loadScene "equipment" "sockets.schuko" "cup"
+            check "Shared Schuko cup with two open pin holes" $
+                take 3 inserts == map (place (0,0,thickness) False) cup && bores cup == [0,2,1]
+            let extra = drop 3 inserts
+            if name == "USB"
+                then check "Two USB-C sockets with steel liners" $
+                    bores extra == [0,1,0,0,1,0] &&
+                    [y | Part Plate{profile = edges} (_,y,_) _ <- extra,
+                         all ((== Steel) . faceMaterial . finish) edges] == [29,-29]
+                else check "Schuko only" (null extra)
+    checkGlb meshes triangles parts
+
+checkAT :: T.Text -> Int -> Int -> Int -> Int -> Scene -> IO ()
+checkAT suffix keys strips meshes triangles parts = do
+    base <- loadScene "equipment" "switches.bottom" "bottom"
+    unit <- loadScene "equipment" "switches.at" ("top-" <> suffix)
+    check "AT interchangeable head" $
+        parts == base ++ map (place (0,0,18.39) False) unit &&
+        bounds parts == Just ((-50,-50,0),(50,50,33.5)) &&
+        bounds unit == Just ((-50,-50,0),(50,50,15.11))
+    let tops = [(p,f) | p <- unit, Edge _ f <- take 1 (drop 2 p.section.profile)]
+        bare = [f | (_,f) <- tops, f.faceMaterial == Aluminum]
+        coating = [(p,f) | (p,f) <- tops, f.faceMaterial == AnodizedAluminum]
+        guides = [z | (Part _ (_,_,z) _, f) <- tops, f.color == "#FFFFFF"]
+        screens = [(f.color, map fst f.marking) | (_,f) <- tops, f.faceMaterial == Glass]
+    check "AT engraved keys expose aluminum" $
+        length bare == keys && all ((== "#E1E3E4") . color) bare && all (null . marking) bare &&
+        length [() | (Part Plate{footprint = _:_:_} _ _, _) <- coating] >= keys &&
+        and [f.color == "#14191D" && null f.marking && abs (z - 15.05) < 1e-8
+            | (Part _ (_,_,z) _,f) <- coating]
+    check "AT recessed light guides" $ guides == replicate strips 11.11
+    check "AT display is black glass with the Glass indicators" $
+        screens == [("#000000", ["#5278FF", "#ED2038"]) | suffix == "4atd"]
+    svg <- either (fail . T.unpack) pure (renderSvg parts)
+    check "AT flat projection" $ "#E1E3E4" `T.isInfixOf` svg &&
+        ("#5278FF" `T.isInfixOf` svg) == (suffix == "4atd")
+    checkGlb meshes triangles parts
 
 checkMixH :: Scene -> IO ()
 checkMixH parts = do
@@ -331,12 +456,14 @@ checkMixH parts = do
             w == z, any (\edge -> snd edge.point == h) edges, bore ((0,0),r) hole]
     check "MIX-H stepped screw wells" $
         posts 26.1 14 3.3 == corners && posts 17.6 8.5 1.65 == corners
-    check "MIX-H board and nine connectors" $
-        length [() | Part Plate{width = 180.6} (0,0,7) _ <- parts] == 1 &&
-        length [() | Part _ (_,_,8.6) _ <- parts] == 9
+    let terminals = [p | p@(Part _ (_,_,8.6) _) <- parts]
+    check "All nine MIX-H terminals have recessed screws" $
+        length terminals == 9 && all (\p -> not (null (p.section.profile !! 2).finish.relief)) terminals
+    check "MIX-H board" $
+        length [() | Part Plate{width = 180.6} (0,0,7) _ <- parts] == 1
     svg <- either (fail . T.unpack) pure (renderSvg parts)
     check "MIX-H lettering is visible once" $ T.count "#C2BFBD" svg == 1
-    checkGlb 17 6224 parts
+    checkGlb 17 14276 parts
 
 checkPlate :: IO ()
 checkPlate = do
@@ -396,12 +523,21 @@ checkGlb meshCount triangles parts = do
                     pure (length meshes, map (sum . map fst) instances, map (map snd) instances)
             (numMeshes,counts,finishes) <- either fail pure (parseEither inspect val)
             check "instanced meshes" $ numMeshes == meshCount
-            let expected p = case p.section of
-                    Revolution{metallic = True} -> [(0.88,0.18)]
-                    sec -> (0,0.84) : [(0,0.22) | any ((== Glass) . faceMaterial . finish) sec.profile]
+            let detail d = d.material : d.wallMaterial : concatMap detail d.children
+                edgeFinishes e = e.finish.faceMaterial : concatMap detail e.finish.relief
+                declared sec = case sec of
+                    Revolution{metallic = True} -> [Metal]
+                    Revolution{} -> concatMap edgeFinishes (init sec.profile)
+                    Plate{} -> concatMap edgeFinishes sec.profile
+                    _ -> sec.endMaterial : concatMap edgeFinishes sec.profile
+                expected p = [values | (m,values) <-
+                    [(Matte,(0,0.84)), (Glass,(0,0.22)), (Metal,(0.88,0.18)),
+                     (AnodizedAluminum,(0.72,0.43)), (Aluminum,(0.90,0.32)),
+                     (Plastic,(0,0.62)), (Copper,(0.96,0.27)), (Steel,(0.90,0.22))],
+                    m `elem` declared p.section]
                 flattened p = p : case p.section of
                     Box{inside = children} -> concatMap flattened children
                     _ -> []
-            check "Each node uses its declared material" $
+            check ("Each node uses its declared material, triangle count " ++ show triangles) $
                 finishes == map expected (concatMap flattened parts)
             check "triangle count" $ sum counts == triangles*3
