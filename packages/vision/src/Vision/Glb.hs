@@ -38,7 +38,7 @@ corners (Plate w side [Edge (lo,_) base,Edge (hi,_) _,Edge (_,h) lid,_] rings) =
     top (x,y) = Corner (x,y,h) (0,0,1) (tile w depth lid) (0.5+x/w,(hi-y)/depth)
     bottom (x,y) = Corner (x,y,0) (0,0,-1) (tile w depth base) (0.5+x/w,(y-lo)/depth)
     ends (a,b,c) = map top [a,b,c] ++ map bottom [c,b,a]
-    plain = tile 1 1 (Finish side [] [] Nothing Nothing [])
+    plain = tile 1 1 (Finish side [] [] Nothing Nothing Matte)
     wall (p@(x,y),q@(u,v)) =
         let len = sqrt ((v-y)^(2::Int)+(u-x)^(2::Int))
             vertex (a,b) z = Corner (a,b,z) ((v-y)/len,(x-u)/len,0) plain (0.5,0.5)
@@ -49,7 +49,7 @@ corners sec@(Section _ end _) = do
     pure (concatMap ends caps ++ concatMap wall (pairs sec.profile))
   where
     half = sec.width/2
-    solid = tile 1 1 (Finish end [] [] Nothing Nothing [])
+    solid = tile 1 1 (Finish end [] [] Nothing Nothing Matte)
     cap side (y,z) = Corner (side*half,y,z) (side,0,0) solid (0.5,0.5)
     ends (a,b,c) = map (cap 1) [a,b,c] ++ map (cap (-1)) [c,b,a]
     wall (Edge (y,z) f, Edge (y',z') _) =
@@ -90,7 +90,7 @@ roundedBox w end [Edge (lo,b) base, Edge (hi,_) back, Edge (_,t) lid, Edge _ fro
               | otherwise = Tile w depth base (map (map (\(u,v) -> (u,depth-v))) holes)
     bottom (x,y) = Corner (x,y,b) (0,0,-1) underside (0.5+x/w,(y-lo)/depth)
     center = (0,(lo+hi)/2)
-    plain = Finish end [] [] Nothing Nothing []
+    plain = Finish end [] [] Nothing Nothing Matte
     strip ((p@(x0,y),n),(q@(x1,y'),m)) =
         let f | y == hi && y' == hi = back
               | y == lo && y' == lo = front
@@ -165,7 +165,7 @@ atlas tiles = do
         -- Limit the texture size when both caps and the contents need tiles.
         density
             | any (\(Tile _ _ f _) -> f.image /= Nothing) tiles = max 1 (min 6 limit)
-            | any (\(Tile _ _ f holes) -> not (null holes && null f.reflection)) tiles = max 1 (min 16 limit)
+            | any (\(Tile _ _ f holes) -> not (null holes) || f.faceMaterial == Glass) tiles = max 1 (min 16 limit)
             | otherwise = 16
         limit = 4096 `div` max w h
     png <- rasterize density w h (document (fromIntegral w) (fromIntegral h) (foldMap panel slots))
@@ -182,8 +182,19 @@ renderGlb scene = do
         parts = concatMap unpack scene
         sections = nub (map section parts)
         ids = M.fromList (zip sections [0::Int ..])
-    meshes <- either (fail . T.unpack) pure (traverse corners sections)
-    (slots,w,h,png) <- atlas (nub [t | cs <- meshes, Corner _ _ t _ <- cs])
+    geometryBySection <- either (fail . T.unpack) pure (traverse corners sections)
+    let isGlass (Corner _ _ (Tile _ _ f _) _) = f.faceMaterial == Glass
+        -- All three corners of a triangle carry the same tile. Keep a single
+        -- instanced mesh, with a separate primitive for each surface finish.
+        split Revolution{metallic = True} cs = [(metalId, cs)]
+        split _ cs = [(fromEnum glossy, group) | glossy <- [False, True],
+            let group = filter ((== glossy) . isGlass) cs, not (null group)]
+        groups = zipWith split sections geometryBySection
+        meshes = map snd (concat groups)
+        hasGlass = any (any isGlass) geometryBySection
+        hasMetal = or [metal | Revolution{metallic = metal} <- sections]
+        metalId = 1 + fromEnum hasGlass
+    (slots,w,h,png) <- atlas (nub [t | cs <- geometryBySection, Corner _ _ t _ <- cs])
     let vertex (Corner (x,y,z) (nx,ny,nz) t@(Tile tw th _ _) (u,v)) =
             let a = (1 + u*tw) / fromIntegral w
                 b = (fromIntegral (slots M.! t) + 1 + v*th) / fromIntegral h
@@ -206,16 +217,12 @@ renderGlb scene = do
                      "componentType" .= (5126::Int), "type" .= (kind::Text)] ++ more
             in [attr 0 "VEC3" ["min" .= extreme minimum, "max" .= extreme maximum],
                 attr 12 "VEC3" [], attr 24 "VEC2" []]
-        glossy sec = any (not . null . reflection . finish) sec.profile
-        metal Revolution{metallic = True} = True
-        metal _ = False
-        hasGloss = any glossy sections
-        materialIndex sec
-            | metal sec = 1 + fromEnum hasGloss
-            | otherwise = fromEnum (glossy sec)
-        mesh i sec = object ["primitives" .= [object
+        primitive i (finishId, _) = object
             ["attributes" .= object ["POSITION" .= i, "NORMAL" .= (i+1), "TEXCOORD_0" .= (i+2)],
-             "material" .= materialIndex sec]]]
+             "material" .= finishId]
+        mesh i group = (i + 3 * length group, object
+            ["primitives" .= zipWith primitive [i,i+3..] group])
+        (_,objects) = mapAccumL mesh (0::Int) groups
         node (Part sec (x,y,z) turn) = object $
             ["mesh" .= (ids M.! sec), "translation" .= map (/1000) [x,y,z]]
             ++ ["rotation" .= [0,0,1,0::Int] | turn]
@@ -224,12 +231,12 @@ renderGlb scene = do
         material metalness roughness = object $ ["pbrMetallicRoughness" .= object
             ["baseColorTexture" .= object ["index" .= (0::Int)],
              "metallicFactor" .= (metalness::Double), "roughnessFactor" .= (roughness::Double)]] ++ if masked then mask else []
-        materials = [material 0 0.84] ++ [material 0 0.22 | hasGloss]
-            ++ [material 0.88 0.18 | any metal sections]
+        materials = [material 0 0.84] ++ [material 0 0.22 | hasGlass]
+            ++ [material 0.88 0.18 | hasMetal]
         json = object
             ["asset" .= object ["version" .= ("2.0"::Text)], "scene" .= (0::Int),
              "scenes" .= [object ["nodes" .= [0 .. length parts-1]]],
-             "nodes" .= map node parts, "meshes" .= zipWith mesh [0::Int,3..] sections,
+             "nodes" .= map node parts, "meshes" .= objects,
              "accessors" .= concat (zipWith accessors [0::Int ..] meshes),
              "buffers" .= [object ["byteLength" .= byteSize]], "bufferViews" .= views,
              "images" .= [object ["bufferView" .= length meshes, "mimeType" .= ("image/png"::Text)]],

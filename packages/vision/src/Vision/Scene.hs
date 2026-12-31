@@ -19,13 +19,15 @@ newtype ImageAsset = ImageAsset Text deriving (Eq, Ord, Show)
 data FaceImage = FaceImage ImageAsset Double Double Double Double
     deriving (Eq, Ord, Show)
 
+data FaceMaterial = Matte | Glass deriving (Eq, Ord, Show)
+
 data Finish = Finish
     { color :: Text
     , drawing :: Drawing
     , marking :: Drawing
     , pitch :: Maybe Double
     , image :: Maybe FaceImage
-    , reflection :: Drawing
+    , faceMaterial :: FaceMaterial
     } deriving (Eq, Ord, Show)
 
 -- | Finish applies from this vertex to the next (profile winds CCW).
@@ -136,7 +138,7 @@ plateWithMarkings outer holes h side base lid artwork underside = do
         hi = maximum ys
         center = map (\(x,y) -> (x-cx,y))
         loops = map center (ring True outer : map (ring False) holes)
-        edge y z c ink = Edge (y,z) (Finish c [] ink Nothing Nothing [])
+        edge y z c ink = Edge (y,z) (Finish c [] ink Nothing Nothing Matte)
         edges = [edge lo 0 base underside,edge hi 0 side [],edge hi h lid artwork,edge lo h side []]
     if h <= 0 || any ((< 3) . length) (outer:holes)
         then Left "Expected a positive height and closed contours"
@@ -158,7 +160,7 @@ revolveWithMetal metal edges@(Edge (0,z0) _ : Edge (_,z1) _ : _ : _)
             else pure (Revolution (2 * maximum (map (fst . point) edges)) rings metal)
   where
     top = snd (point (last edges))
-    rings = edges ++ [Edge (0,top) (Finish (color (finish (last edges))) [] [] Nothing Nothing [])]
+    rings = edges ++ [Edge (0,top) (Finish (color (finish (last edges))) [] [] Nothing Nothing Matte)]
     foldsBack (Edge (r,z) _, Edge (s,w) _, Edge (t,u) _) =
         z == w && w == u && (s-r)*(t-s) < 0
     checkBand (Edge (r,z) f, Edge (s,w) _)

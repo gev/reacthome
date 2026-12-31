@@ -97,8 +97,12 @@ edge p = do
     pitch <- traverse number (M.lookup "pitch" p)
     when (maybe False (<= 0) pitch) (Left "Pitch must be positive")
     picture <- faceImage p
-    reflection <- paint (M.lookup "reflection" p)
-    pure (Edge (y,z) (Finish color drawing marking pitch picture reflection))
+    material <- case M.lookup "material" p of
+        Nothing -> Right Matte
+        Just (String "matte") -> Right Matte
+        Just (String "glass") -> Right Glass
+        _ -> Left "Expected matte or glass for :material"
+    pure (Edge (y,z) (Finish color drawing marking pitch picture material))
 
 readProfile :: Props -> Check [Edge]
 readProfile p = field p "profile" >>= \case
@@ -133,8 +137,8 @@ extrudeZ p = do
 turnProfile :: Props -> Check Scene
 turnProfile p = do
     profile <- readProfile p
-    when (any (not . null . reflection . finish) profile) $
-        Left "Reflections require an X extrusion"
+    when (any ((== Glass) . faceMaterial . finish) profile) $
+        Left "Glass faces require an X extrusion"
     metal <- case M.lookup "metallic" p of
         Nothing -> Right False
         Just (Bool b) -> Right b

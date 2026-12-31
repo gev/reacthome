@@ -198,7 +198,7 @@ checkLkg parts = do
 
 checkRevolution :: IO ()
 checkRevolution = do
-    let edge p = Edge p (Finish "#123456" [] [] Nothing Nothing [])
+    let edge p = Edge p (Finish "#123456" [] [] Nothing Nothing Matte)
         rejected ps = case revolve (map edge ps) of
             Left _ -> True
             Right _ -> False
@@ -266,11 +266,11 @@ checkTouchPanel parts = do
             svg <- either (fail . T.unpack) pure (renderSvg parts)
             check "One embedded JPEG at the active display size" $
                 "data:image/jpeg;base64,/9j/" `T.isPrefixOf` uri &&
-                T.count uri svg == 1 &&
+                T.count uri svg == 1 && not ("#B8D5EF10" `T.isInfixOf` svg) &&
                 "<image x=\"15\" y=\"15\" width=\"225\" height=\"143\"" `T.isInfixOf` svg
         _ -> fail "Expected one image on the glass"
-    check "One reflection over the active display" $
-        [ink | f <- faces, (ink,_) <- f.reflection] == ["#B8D5EF10"]
+    check "Only the display face is glass" $
+        [f | f <- faces, f.faceMaterial == Glass] == [f | f <- faces, f.image /= Nothing]
     checkGlb 32 4980 parts
 
 checkGlass :: [(T.Text, Scene)] -> IO ()
@@ -294,8 +294,9 @@ checkGlass models = do
                 [parts | (key,parts) <- models, key == label] == [combined] &&
                 bounds combined == Just ((-50,-50,0),(50,50,33.5))
             svg <- either (fail . T.unpack) pure (renderSvg combined)
-            check "Glass backlight and front reflection" $
-                T.count "#F9EFA9" svg == buttons && T.count "#B8D5EF10" svg == 1 &&
+            check "Glass backlight and flat artwork" $
+                length [() | p <- unit, Edge _ f <- p.section.profile, f.faceMaterial == Glass] == 1 &&
+                T.count "#F9EFA9" svg == buttons && not ("#B8D5EF10" `T.isInfixOf` svg) &&
                 not ("#898584" `T.isInfixOf` svg) &&
                 ("#5278FF" `T.isInfixOf` svg) == (suffix == "4gd")
             checkGlb (length combined) (if suffix == "4gd" then 6076 else 5832) combined
@@ -382,20 +383,22 @@ checkGlb meshCount triangles parts = do
                     finishes <- traverse (withObject "material" $ \m ->
                         m .: "pbrMetallicRoughness" >>= withObject "pbr" (\pbr ->
                             (,) <$> pbr .: "metallicFactor" <*> pbr .: "roughnessFactor")) materials
-                    let materialId = withObject "mesh" $ \mesh -> do
-                            primitives <- mesh .: "primitives"
-                            case primitives of
-                                [primitive] -> withObject "primitive" (.: "material") primitive
-                                _ -> fail "Expected one primitive"
-                    ids <- traverse materialId (meshes :: [Value])
-                    pure (length meshes, [counts !! (i*3) :: Int | i <- indices],
-                        [finishes !! (ids !! i) :: (Double,Double) | i <- indices])
+                    let primitive = withObject "primitive" $ \p -> do
+                            i <- p .: "material"
+                            attr <- p .: "attributes"
+                            pos <- withObject "attributes" (.: "POSITION") attr
+                            pure (counts !! pos :: Int, finishes !! i :: (Double, Double))
+                        inspectMesh = withObject "mesh" $ \mesh -> do
+                            ps <- mesh .: "primitives"
+                            traverse primitive (ps :: [Value])
+                    groups <- traverse inspectMesh (meshes :: [Value])
+                    let instances = [groups !! i | i <- indices]
+                    pure (length meshes, map (sum . map fst) instances, map (map snd) instances)
             (numMeshes,counts,finishes) <- either fail pure (parseEither inspect val)
             check "instanced meshes" $ numMeshes == meshCount
             let expected p = case p.section of
-                    Revolution{metallic = True} -> (0.88,0.18)
-                    sec | any (not . null . reflection . finish) sec.profile -> (0,0.22)
-                    _ -> (0,0.84)
+                    Revolution{metallic = True} -> [(0.88,0.18)]
+                    sec -> (0,0.84) : [(0,0.22) | any ((== Glass) . faceMaterial . finish) sec.profile]
                 flattened p = p : case p.section of
                     Box{inside = children} -> concatMap flattened children
                     _ -> []
