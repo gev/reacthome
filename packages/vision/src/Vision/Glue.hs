@@ -105,6 +105,27 @@ readProfile p = field p "profile" >>= \case
     asEdge (NativeValue v) | Just e <- extractValue v = Right e
     asEdge _ = Left "Expected edge-yz"
 
+boundary :: Expr -> Check [Point]
+boundary shape = figure shape >>= \case
+    Contours [ring] -> Right ring
+    Circle (x,y) r -> Right [(x+r*cos a,y+r*sin a) | i <- [0..23 :: Int],
+        let a = fromIntegral i * pi/12]
+    _ -> Left "Expected a circle or a single contour"
+
+extrudeZ :: Props -> Check Scene
+extrudeZ p = do
+    outer <- field p "outline" >>= boundary
+    holes <- case M.lookup "holes" p of
+        Nothing -> Right []
+        Just (List rings) -> traverse boundary rings
+        _ -> Left "Expected a list of holes"
+    h <- field p "height" >>= number
+    side <- field p "color" >>= rgb
+    base <- maybe (Right side) rgb (M.lookup "bottom" p)
+    lid <- maybe (Right side) rgb (M.lookup "top" p)
+    artwork <- paint (M.lookup "marking" p)
+    pure <$> plate outer holes h side base lid artwork
+
 turnProfile :: Props -> Check Scene
 turnProfile p = do
     solid <- readProfile p >>= revolve
@@ -149,6 +170,7 @@ sectionModule :: ModuleInfo Eval
 sectionModule = nativeModule "vision.sections"
     [ ("edge-yz", named edge)
     , ("extrude-x", named extrude)
+    , ("extrude-z", named extrudeZ)
     , ("revolve-z", named turnProfile)
     , ("place-part", named position)
     , ("assemble-parts", Special assemble)

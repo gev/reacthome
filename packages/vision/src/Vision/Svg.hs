@@ -78,6 +78,13 @@ project prefix scene = T.concat (map snd (sortOn fst faces))
                     <> surface sec.width len f <> "</g>"
               local = case sec of
                 Section{} -> translated (-sec.width/2) (-ya) scaled
+                Plate{footprint = loops} ->
+                    let name = "plate-" <> prefix <> T.pack (show i)
+                        rings = [ [(u+sec.width/2,ya-v) | (u,v) <- ring] | ring <- loops ]
+                        clip = "<clipPath id=\"" <> name <> "\"><path clip-rule=\"evenodd\" d=\""
+                            <> cutout rings <> "\"/></clipPath>"
+                        body = "<g clip-path=\"url(#" <> name <> ")\">" <> scaled <> "</g>"
+                    in translated (-sec.width/2) (-ya) (clip <> body)
                 Box{radiusZ = radius} ->
                     let key = prefix <> T.pack (show i)
                         name = "rim-" <> key

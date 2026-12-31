@@ -1,6 +1,7 @@
 module Main (main) where
 
 import Control.Monad (unless)
+import Data.Either (isLeft)
 import Data.Aeson (Value, eitherDecode, withObject, (.:))
 import Data.Aeson.Types (parseEither)
 import Data.Binary.Get (getLazyByteString, getWord32le, isEmpty, runGetOrFail)
@@ -40,6 +41,7 @@ main = do
     checkModel "TouchPanel" "panels.touch10" "touch10" checkTouchPanel
     checkModel "MIX-H" "heating.mix-h" "mix-h" checkMixH
     checkRevolution
+    checkPlate
 
 checkDim12 :: Scene -> IO ()
 checkDim12 parts = do
@@ -261,16 +263,50 @@ checkMixH :: Scene -> IO ()
 checkMixH parts = do
     check "MIX-H closed enclosure" $
         bounds parts == Just ((-95,-29.5,0),(95,29.5,42.1))
-    let lid = [f | Part Box{radiusZ = 5, profile = edges} _ _ <- parts,
-                   Edge (29.5,42.1) f <- edges]
-    check "MIX-H four mounting wells" $
-        [p | f <- lid, (_, Circle p 3.3) <- f.drawing] ==
-            [(7,7),(183,7),(7,52),(183,52)]
-    check "MIX-H lettering from the cover" $
-        [map length rings | f <- lid, (_, Contours rings) <- f.marking] == [[20,4,18,12]]
+    let caps z = [(loops, f) | Part Plate{width = 190, footprint = loops, profile = edges}
+                                (0,0,h) _ <- parts, h == z, Edge (29.5,t) f <- edges, t > 0]
+        bore ((cx,cy),r) ring = length ring == 24 &&
+            all (\(x,y) -> abs ((x-cx)^(2::Int)+(y-cy)^(2::Int)-r*r) < 1e-8) ring
+        corners = [(-88,22.5),(88,22.5),(-88,-22.5),(88,-22.5)]
+        mounts = [(-87.1,-11.9),(-87.1,11.9),(0,4.85),(87.1,-11.9),(87.1,11.9)]
+        clamps = [(-81,-20.5),(81,-20.5),(-81,6.5),(81,6.5)]
+    case caps 40.1 of
+        [(_:holes, f)] -> do
+            check "MIX-H four lid bores" $ length holes == 4 &&
+                and (zipWith bore (zip corners (repeat 3.3)) holes)
+            check "MIX-H lettering from the cover" $
+                [map length rings | (_, Contours rings) <- f.marking] == [[20,4,18,12]]
+        _ -> fail "Expected a perforated lid"
+    case caps 0 of
+        [(rim:holes, _)] -> do
+            check "MIX-H rear cable entry" $
+                all (\p -> p `elem` rim) [(-81,-29.5),(81,-29.5),(-75,-23.5),(75,-23.5),
+                                       (-72,-16.5),(72,-16.5)]
+            check "MIX-H rear fasteners" $ length holes == 9 &&
+                and (zipWith bore (zip mounts (repeat 2.5) ++ zip clamps (repeat 1.8)) holes)
+        _ -> fail "Expected a perforated base"
+    let posts z h r = [(x,y) | Part Plate{footprint = [_,hole],profile = edges} (x,y,w) _ <- parts,
+            w == z, any (\edge -> snd edge.point == h) edges, bore ((0,0),r) hole]
+    check "MIX-H stepped screw wells" $
+        posts 26.1 14 3.3 == corners && posts 17.6 8.5 1.65 == corners
+    check "MIX-H board and nine connectors" $
+        length [() | Part Plate{width = 180.6} (0,0,7) _ <- parts] == 1 &&
+        length [() | Part _ (_,_,8.6) _ <- parts] == 9
     svg <- either (fail . T.unpack) pure (renderSvg parts)
     check "MIX-H lettering is visible once" $ T.count "#C2BFBD" svg == 1
-    checkGlb 1 144 parts
+    checkGlb 17 6224 parts
+
+checkPlate :: IO ()
+checkPlate = do
+    let rim = [(0,0),(6,0),(6,4),(0,4)]
+        hole = [(1,1),(1,3),(3,3),(3,1)]
+        area ((x,y),(u,v),(s,t)) = ((u-x)*(t-y)-(v-y)*(s-x))/2
+    faces <- either (fail . T.unpack) pure (triangulatePlate [rim,hole])
+    check "Plate opening removes cap triangles" $
+        all ((> 0) . area) faces && sum (map area faces) == 20
+    check "Overlapping and external holes are rejected" $
+        isLeft (triangulatePlate [rim,hole,[(2,2),(4,2),(2,3)]]) &&
+        isLeft (triangulatePlate [rim,[(7,0),(8,0),(8,1)]])
 
 checkGlb :: Int -> Int -> Scene -> IO ()
 checkGlb meshCount triangles parts = do

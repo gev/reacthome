@@ -30,6 +30,20 @@ tile w h f
 corners :: Section -> Either Text [Corner]
 corners (Revolution _ rings) = Right $ concatMap lathe (zip rings (drop 1 rings))
 corners (Box w end edges radius holes _) = roundedBox w end edges radius holes
+corners (Plate w side [Edge (lo,_) base,Edge (hi,_) _,Edge (_,h) lid,_] rings) = do
+    caps <- triangulatePlate rings
+    pure (concatMap ends caps ++ concatMap wall (concatMap pairs rings))
+  where
+    depth = hi-lo
+    top (x,y) = Corner (x,y,h) (0,0,1) (tile w depth lid) (0.5+x/w,(hi-y)/depth)
+    bottom (x,y) = Corner (x,y,0) (0,0,-1) (tile w depth base) (0.5+x/w,(y-lo)/depth)
+    ends (a,b,c) = map top [a,b,c] ++ map bottom [c,b,a]
+    plain = tile 1 1 (Finish side [] [] Nothing Nothing)
+    wall (p@(x,y),q@(u,v)) =
+        let len = sqrt ((v-y)^(2::Int)+(u-x)^(2::Int))
+            vertex (a,b) z = Corner (a,b,z) ((v-y)/len,(x-u)/len,0) plain (0.5,0.5)
+        in [vertex p 0,vertex q 0,vertex q h,vertex p 0,vertex q h,vertex p h]
+corners Plate{} = Left "Expected four bounding edges"
 corners sec@(Section _ end _) = do
     caps <- triangulate (map point sec.profile)
     pure (concatMap ends caps ++ concatMap wall (pairs sec.profile))

@@ -1,6 +1,8 @@
 -- | Millimetres. X along the rail, Y up, Z towards the viewer.
 module Vision.Scene where
 
+import Data.List (sortOn, tails)
+import Data.Set qualified as Set
 import Data.Text (Text)
 
 type Point = (Double, Double)
@@ -41,6 +43,12 @@ data Section = Section
     , radiusZ :: Double
     , openings :: [[Point]]
     , inside :: Scene
+    }
+    | Plate
+    { width :: Double
+    , endColor :: Text
+    , profile :: [Edge]
+    , footprint :: [[Point]]
     }
     | Revolution
     { width :: Double
@@ -108,6 +116,28 @@ extrusion w end edges radius holes contents = case map point edges of
                 else Right (Box w end edges radius holes contents)
     _ -> Left "Expected a rectangular profile from the lower left and a fitting :radius-z"
 
+-- Extrude an XY outline with through bores. Centre the local X span just
+-- like an X extrusion, preserving the original coordinates via placement.
+plate :: [Point] -> [[Point]] -> Double -> Text -> Text -> Text -> Drawing -> Either Text Part
+plate outer holes h side base lid artwork = do
+    let ring ccw ps =
+            let area = sum [x*v-y*u | ((x,y),(u,v)) <- pairs ps]
+            in if (area > 0) == ccw then ps else reverse ps
+        (xs,ys) = unzip outer
+        w = maximum xs - minimum xs
+        cx = minimum xs + w/2
+        lo = minimum ys
+        hi = maximum ys
+        center = map (\(x,y) -> (x-cx,y))
+        loops = map center (ring True outer : map (ring False) holes)
+        edge y z c ink = Edge (y,z) (Finish c [] ink Nothing Nothing)
+        edges = [edge lo 0 base [],edge hi 0 side [],edge hi h lid artwork,edge lo h side []]
+    if h <= 0 || any ((< 3) . length) (outer:holes)
+        then Left "Expected a positive height and closed contours"
+        else do
+            _ <- triangulatePlate loops
+            pure (Part (Plate w side edges loops) (cx,0,0) False)
+
 -- Revolve a meridian from the rear centre to the front rim. The last
 -- finish covers the front disc. Only the two discs can carry artwork.
 revolve :: [Edge] -> Either Text Section
@@ -144,10 +174,57 @@ triangulate ps
         [ (a,b,c,rest)
         | (a:b:c:rest) <- take (length ring) (iterate rotate ring)
         , cross a b c > 1e-10
-        , not (any (inside a b c) rest)
+        , not (any (\p -> p /= a && p /= b && p /= c && inside a b c p) rest)
         ] of
         [] -> Left "Expected a simple counterclockwise YZ profile"
         ((a,b,c,[]):_) -> Right [(a,b,c)]
         ((a,b,c,rest):_) -> ((a,b,c):) <$> ears (a:c:rest)
     rotate [] = []
     rotate (x:xs) = xs ++ [x]
+
+-- Join each clockwise hole to a visible vertex. A bridge is walked both
+-- ways on the cap and never becomes a side wall of the extrusion.
+triangulatePlate :: [[Point]] -> Either Text [(Point, Point, Point)]
+triangulatePlate [] = Left "Expected a plate outline"
+triangulatePlate (rim:holes)
+    | any ((< 3) . length) loops || length points /= Set.size (Set.fromList points)
+        || any intersects (tails segments) =
+        Left "Expected simple, disjoint contours"
+    | any invalidHole holes =
+        Left "Each hole must lie inside the outline and outside other holes"
+    | otherwise = join rim (map rightmost (sortOn (negate . fst . maximum) holes))
+  where
+    loops = rim:holes
+    points = concat loops
+    segments = concatMap pairs loops
+    invalidHole [] = True
+    invalidHole ps@(p:_) = not (within rim p) ||
+        any (\other -> other /= ps && within other p) holes
+    intersects [] = False
+    intersects (e:es) = any (crosses e) es
+    turn (x,y) (u,v) (a,b) = (u-x)*(b-y) - (v-y)*(a-x)
+    crosses (a,b) (c,d)
+        | a == c || a == d || b == c || b == d = False
+        | otherwise = straddles a b c d && straddles c d a b
+    straddles a b c d =
+        let p = turn a b c
+            q = turn a b d
+            between (x,y) (u,v) (s,t) = (s-x)*(s-u) <= 0 && (t-y)*(t-v) <= 0
+        in p*q < 0 || (p == 0 && between a b c) || (q == 0 && between a b d)
+    within ps (x,y) = odd (length [() | ((u,v),(s,t)) <- pairs ps,
+        (v > y) /= (t > y), x < u + (s-u)*(y-v)/(t-v)])
+    rightmost ps = let (a,b) = break (== maximum ps) ps in b ++ a
+    join ps [] = triangulate ps
+    join ps (qs@(q@(x,y):_):rest) =
+        let distance (u,v) = (x-u)^(2::Int)+(y-v)^(2::Int)
+            visible p@(u,v) =
+                let mid = ((u+x)/2,(v+y)/2)
+                -- A second bridge at the same vertex would need its own
+                -- insertion order to keep the spliced contour simple.
+                in length (filter (== p) ps) == 1 && within rim mid &&
+                   not (any (\hole -> within hole mid) holes) &&
+                   not (any (crosses (q,p)) (pairs ps ++ segments))
+        in case filter visible (sortOn distance ps) of
+            [] -> Left "Cannot bridge the plate opening"
+            (p:_) -> let (a,b) = break (== p) ps in join (a ++ [p] ++ qs ++ [q] ++ b) rest
+    join _ _ = Left "Empty opening"
