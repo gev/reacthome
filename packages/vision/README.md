@@ -34,7 +34,13 @@ Batch export accepts `--all ROOT OUTPUT_DIR`. Single-file export accepts `ROOT M
 
 For rectangular `extrude-x` profiles, `:radius-z` rounds the vertical edges. The SVG projection clips the artwork with a rounded rectangle. The GLB mesh uses eight segments per corner, with matching vertices on both caps and smooth normals across each curve.
 
-Use `extrude-z` for a solid with a shaped perimeter and through holes. Supply an XY `:outline`, a positive `:height` and a wall `:color`. Each entry in the optional `:holes` list, like the outline, can be a polygon or a circle such as `(:center (0 0) :radius 2)`. Keep each hole strictly inside the outline and separate from the others. Coordinates are in millimeters, with Y pointing up. The extrusion starts at Z = 0. The optional `:top` and `:bottom` colors default to the wall color. The top `:marking` uses coordinates from the upper left of the bounding rectangle.
+Use `extrude-z` for a solid with a shaped perimeter and through holes. Supply an XY `:outline`, a positive `:height` and a wall `:color`. Each entry in the optional `:holes` list, like the outline, can be a polygon or a circle such as `(:center (0 0) :radius 2)`. Keep each hole strictly inside the outline and separate from the others. Coordinates are in millimeters, with Y pointing up. The extrusion starts at Z = 0. The optional `:top` and `:bottom` colors default to the wall color. The top `:marking` starts at minimum X and maximum Y, with V pointing down. The underside `:bottom-marking` starts at minimum X and minimum Y, with V pointing up. U follows X on both faces.
+
+For drawing and marking layers, use `#RRGGBB` or `#RRGGBBAA` with the alpha byte last. Translucent ink blends over the face color. Solids remain opaque.
+
+For a polished metal finish, set `:metallic true` on `revolve-z`. Flutter shades the cap and rim as the camera moves. GLB uses a metallic material with low roughness. The flat projection keeps the original colors.
+
+On an `extrude-x` face, `:reflection` accepts a drawing in the same coordinates as `:marking`. It sits above the other artwork. Extend it beyond the face so it can move within the clip. Flat projections show the layer at normal incidence. Flutter shifts it with the viewing direction and boosts it at grazing angles. GLB assigns a low-roughness material to the extrusion and leaves the reflection out of the texture so the viewer can light it.
 
 For a rectangular extrusion, pair `:openings-z` with `:inside`. Each opening is a polygon in the top face's coordinates. The same pattern cuts through the opposite face. The inner assembly uses local coordinates and moves with the enclosure. SVG clips the inner assembly to the openings. GLB uses a double-sided alpha mask on the shell and reuses the meshes of repeated inner parts.
 

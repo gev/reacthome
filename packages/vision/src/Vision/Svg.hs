@@ -75,9 +75,12 @@ project prefix scene = T.concat (map snd (sortOn fst faces))
         , let len = sqrt ((ya-yb)^(2::Int) + (za-zb)^(2::Int))
               rotate = if turn then "<g transform=\"rotate(180)\">" else "<g>"
               scaled = "<g transform=\"scale(1 " <> decimal ((ya-yb)/len) <> ")\">"
-                    <> surface sec.width len f <> "</g>"
+                    <> surface sec.width len f{marking = f.marking ++ f.reflection} <> "</g>"
               local = case sec of
-                Section{} -> translated (-sec.width/2) (-ya) scaled
+                Section{} -> translated (-sec.width/2) (-ya) $
+                    if null f.reflection then scaled else
+                        "<svg width=\"" <> decimal sec.width <> "\" height=\"" <> decimal (ya-yb)
+                        <> "\" overflow=\"hidden\">" <> scaled <> "</svg>"
                 Plate{footprint = loops} ->
                     let name = "plate-" <> prefix <> T.pack (show i)
                         rings = [ [(u+sec.width/2,ya-v) | (u,v) <- ring] | ring <- loops ]

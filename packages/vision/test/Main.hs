@@ -1,6 +1,6 @@
 module Main (main) where
 
-import Control.Monad (unless)
+import Control.Monad (forM_, unless)
 import Data.Either (isLeft)
 import Data.Aeson (Value, eitherDecode, withObject, (.:))
 import Data.Aeson.Types (parseEither)
@@ -40,6 +40,7 @@ main = do
     checkModel "SoundBox" "multimedia.soundbox" "soundbox" checkSoundBox
     checkModel "TouchPanel" "panels.touch10" "touch10" checkTouchPanel
     checkModel "MIX-H" "heating.mix-h" "mix-h" checkMixH
+    checkGlass models
     checkRevolution
     checkPlate
 
@@ -175,7 +176,7 @@ checkDoppler :: Double -> Double -> Scene -> IO ()
 checkDoppler height rim parts = do
     check "Doppler bounds" $ bounds parts == Just ((-39.4,-39.4,0),(39.4,39.4,height))
     check "Doppler head" $ case reverse parts of
-        Part (Revolution _ rings) _ _ : _ ->
+        Part Revolution{profile = rings} _ _ : _ ->
             take 2 (reverse (map point rings)) == [(0,height),(rim,height)]
         _ -> False
     check "Doppler 2P, 4P and 6P plugs" $
@@ -197,7 +198,7 @@ checkLkg parts = do
 
 checkRevolution :: IO ()
 checkRevolution = do
-    let edge p = Edge p (Finish "#123456" [] [] Nothing Nothing)
+    let edge p = Edge p (Finish "#123456" [] [] Nothing Nothing [])
         rejected ps = case revolve (map edge ps) of
             Left _ -> True
             Right _ -> False
@@ -245,7 +246,18 @@ checkTouchPanel :: Scene -> IO ()
 checkTouchPanel parts = do
     check "Touch10 assembly including the magnets" $
         bounds parts == Just ((-129,-88,0),(129,88,37.5)) &&
-        map (width . section) parts == [230,120,20,20,20,20,258,255]
+        [pos | Part Revolution{width = 20, metallic = True} pos _ <- parts] ==
+            [(-45.5,55,0),(45.5,55,0),(-45.5,-55,0),(45.5,-55,0)]
+    socket <- loadScene "equipment" "components.rj45" "rj45-socket"
+    check "Two recessed RJ45 sockets at 16.6 mm pitch" $
+        all (\y -> all (\part -> place (-59,y,7.059) False part `elem` parts) socket)
+            [-49.2,-32.6] &&
+        length [() | Part Section{endColor = "#C4A46C"} _ _ <- socket] == 8
+    check "RJ45 ports fit the rear cover opening" $
+        length [() | Part Section{endColor = "#C4A46C"} _ _ <- parts] == 16 &&
+        case bounds socket of
+            Just ((x0,0,0),(x1,w,h)) -> x0 > -1 && x1 <= 17 && w < 16.6 && h <= 12.4
+            _ -> False
     let faces = [f | p <- parts, Edge _ f <- p.section.profile]
     check "Rear vent array" $
         length [() | f <- faces, ("#242324", Circle _ 1) <- f.drawing] == 100
@@ -257,7 +269,36 @@ checkTouchPanel parts = do
                 T.count uri svg == 1 &&
                 "<image x=\"15\" y=\"15\" width=\"225\" height=\"143\"" `T.isInfixOf` svg
         _ -> fail "Expected one image on the glass"
-    checkGlb 5 2112 parts
+    check "One reflection over the active display" $
+        [ink | f <- faces, (ink,_) <- f.reflection] == ["#B8D5EF10"]
+    checkGlb 32 4980 parts
+
+checkGlass :: [(T.Text, Scene)] -> IO ()
+checkGlass models = do
+    base <- loadScene "equipment" "switches.bottom" "bottom"
+    check "Glass common base" $ bounds base == Just ((-47.2,-47.2,0),(47.2,47.2,29.5))
+    check "Glass terminal and mounting apertures" $
+        [length rings - 1 | Part Plate{footprint = rings} _ _ <- base] == [28,0,0,1,73,1]
+    check "Glass rear print" $
+        [length rings | p <- base, Edge _ f <- take 1 p.section.profile,
+            ("#898584", Contours rings) <- f.marking] == [33]
+    check "Glass catalog contains assembled switches only" $
+        null [name | (name,_) <- models, any (`T.isPrefixOf` name) ["Bottom", "Top "]]
+    forM_ [("2G","2g",2),("4G","4g",4),("4GD","4gd",4),("6G","6g",6)] $
+        \(name, suffix, buttons) -> do
+            unit <- loadScene "equipment" "switches.glass" ("top-" <> suffix)
+            let label = "Smart " <> name
+                combined = base ++ map (place (0,0,18.39) False) unit
+            check "Glass standalone top" $ bounds unit == Just ((-50,-50,0),(50,50,15.11))
+            check (T.unpack label ++ " interchangeable head") $
+                [parts | (key,parts) <- models, key == label] == [combined] &&
+                bounds combined == Just ((-50,-50,0),(50,50,33.5))
+            svg <- either (fail . T.unpack) pure (renderSvg combined)
+            check "Glass backlight and front reflection" $
+                T.count "#F9EFA9" svg == buttons && T.count "#B8D5EF10" svg == 1 &&
+                not ("#898584" `T.isInfixOf` svg) &&
+                ("#5278FF" `T.isInfixOf` svg) == (suffix == "4gd")
+            checkGlb (length combined) (if suffix == "4gd" then 6076 else 5832) combined
 
 checkMixH :: Scene -> IO ()
 checkMixH parts = do
@@ -310,9 +351,6 @@ checkPlate = do
 
 checkGlb :: Int -> Int -> Scene -> IO ()
 checkGlb meshCount triangles parts = do
-    let instances p = 1 + case p.section of
-            Box{inside = children} -> sum (map instances children)
-            _ -> 0
     glb <- renderGlb parts
     let chunk tag = do
             n <- getWord32le
@@ -340,7 +378,27 @@ checkGlb meshCount triangles parts = do
                     attrs <- obj .: "accessors"
                     counts <- traverse (withObject "accessor" (.: "count")) attrs
                     indices <- traverse (withObject "node" (.: "mesh")) nodes
-                    pure (length (meshes :: [Value]), [counts !! (i*3) :: Int | i <- indices])
-            (numMeshes,counts) <- either fail pure (parseEither inspect val)
-            check "instanced meshes" $ numMeshes == meshCount && length counts == sum (map instances parts)
+                    materials <- obj .: "materials"
+                    finishes <- traverse (withObject "material" $ \m ->
+                        m .: "pbrMetallicRoughness" >>= withObject "pbr" (\pbr ->
+                            (,) <$> pbr .: "metallicFactor" <*> pbr .: "roughnessFactor")) materials
+                    let materialId = withObject "mesh" $ \mesh -> do
+                            primitives <- mesh .: "primitives"
+                            case primitives of
+                                [primitive] -> withObject "primitive" (.: "material") primitive
+                                _ -> fail "Expected one primitive"
+                    ids <- traverse materialId (meshes :: [Value])
+                    pure (length meshes, [counts !! (i*3) :: Int | i <- indices],
+                        [finishes !! (ids !! i) :: (Double,Double) | i <- indices])
+            (numMeshes,counts,finishes) <- either fail pure (parseEither inspect val)
+            check "instanced meshes" $ numMeshes == meshCount
+            let expected p = case p.section of
+                    Revolution{metallic = True} -> (0.88,0.18)
+                    sec | any (not . null . reflection . finish) sec.profile -> (0,0.22)
+                    _ -> (0,0.84)
+                flattened p = p : case p.section of
+                    Box{inside = children} -> concatMap flattened children
+                    _ -> []
+            check "Each node uses its declared material" $
+                finishes == map expected (concatMap flattened parts)
             check "triangle count" $ sum counts == triangles*3

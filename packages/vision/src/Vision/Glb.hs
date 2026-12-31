@@ -28,7 +28,7 @@ tile w h f
     | otherwise = Tile w h f []
 
 corners :: Section -> Either Text [Corner]
-corners (Revolution _ rings) = Right $ concatMap lathe (zip rings (drop 1 rings))
+corners (Revolution _ rings _) = Right $ concatMap lathe (zip rings (drop 1 rings))
 corners (Box w end edges radius holes _) = roundedBox w end edges radius holes
 corners (Plate w side [Edge (lo,_) base,Edge (hi,_) _,Edge (_,h) lid,_] rings) = do
     caps <- triangulatePlate rings
@@ -38,7 +38,7 @@ corners (Plate w side [Edge (lo,_) base,Edge (hi,_) _,Edge (_,h) lid,_] rings) =
     top (x,y) = Corner (x,y,h) (0,0,1) (tile w depth lid) (0.5+x/w,(hi-y)/depth)
     bottom (x,y) = Corner (x,y,0) (0,0,-1) (tile w depth base) (0.5+x/w,(y-lo)/depth)
     ends (a,b,c) = map top [a,b,c] ++ map bottom [c,b,a]
-    plain = tile 1 1 (Finish side [] [] Nothing Nothing)
+    plain = tile 1 1 (Finish side [] [] Nothing Nothing [])
     wall (p@(x,y),q@(u,v)) =
         let len = sqrt ((v-y)^(2::Int)+(u-x)^(2::Int))
             vertex (a,b) z = Corner (a,b,z) ((v-y)/len,(x-u)/len,0) plain (0.5,0.5)
@@ -49,7 +49,7 @@ corners sec@(Section _ end _) = do
     pure (concatMap ends caps ++ concatMap wall (pairs sec.profile))
   where
     half = sec.width/2
-    solid = tile 1 1 (Finish end [] [] Nothing Nothing)
+    solid = tile 1 1 (Finish end [] [] Nothing Nothing [])
     cap side (y,z) = Corner (side*half,y,z) (side,0,0) solid (0.5,0.5)
     ends (a,b,c) = map (cap 1) [a,b,c] ++ map (cap (-1)) [c,b,a]
     wall (Edge (y,z) f, Edge (y',z') _) =
@@ -90,7 +90,7 @@ roundedBox w end [Edge (lo,b) base, Edge (hi,_) back, Edge (_,t) lid, Edge _ fro
               | otherwise = Tile w depth base (map (map (\(u,v) -> (u,depth-v))) holes)
     bottom (x,y) = Corner (x,y,b) (0,0,-1) underside (0.5+x/w,(y-lo)/depth)
     center = (0,(lo+hi)/2)
-    plain = Finish end [] [] Nothing Nothing
+    plain = Finish end [] [] Nothing Nothing []
     strip ((p@(x0,y),n),(q@(x1,y'),m)) =
         let f | y == hi && y' == hi = back
               | y == lo && y' == lo = front
@@ -165,7 +165,7 @@ atlas tiles = do
         -- Limit the texture size when both caps and the contents need tiles.
         density
             | any (\(Tile _ _ f _) -> f.image /= Nothing) tiles = max 1 (min 6 limit)
-            | any (\(Tile _ _ _ holes) -> not (null holes)) tiles = max 1 (min 16 limit)
+            | any (\(Tile _ _ f holes) -> not (null holes && null f.reflection)) tiles = max 1 (min 16 limit)
             | otherwise = 16
         limit = 4096 `div` max w h
     png <- rasterize density w h (document (fromIntegral w) (fromIntegral h) (foldMap panel slots))
@@ -206,25 +206,34 @@ renderGlb scene = do
                      "componentType" .= (5126::Int), "type" .= (kind::Text)] ++ more
             in [attr 0 "VEC3" ["min" .= extreme minimum, "max" .= extreme maximum],
                 attr 12 "VEC3" [], attr 24 "VEC2" []]
-        mesh i = object ["primitives" .= [object
+        glossy sec = any (not . null . reflection . finish) sec.profile
+        metal Revolution{metallic = True} = True
+        metal _ = False
+        hasGloss = any glossy sections
+        materialIndex sec
+            | metal sec = 1 + fromEnum hasGloss
+            | otherwise = fromEnum (glossy sec)
+        mesh i sec = object ["primitives" .= [object
             ["attributes" .= object ["POSITION" .= i, "NORMAL" .= (i+1), "TEXCOORD_0" .= (i+2)],
-             "material" .= (0::Int)]]]
+             "material" .= materialIndex sec]]]
         node (Part sec (x,y,z) turn) = object $
             ["mesh" .= (ids M.! sec), "translation" .= map (/1000) [x,y,z]]
             ++ ["rotation" .= [0,0,1,0::Int] | turn]
         mask = ["alphaMode" .= ("MASK" :: Text), "doubleSided" .= True]
         masked = or [not (null holes) | Box{openings = holes} <- sections]
-        material = object $ ["pbrMetallicRoughness" .= object
+        material metalness roughness = object $ ["pbrMetallicRoughness" .= object
             ["baseColorTexture" .= object ["index" .= (0::Int)],
-             "metallicFactor" .= (0::Int), "roughnessFactor" .= (0.84::Double)]] ++ if masked then mask else []
+             "metallicFactor" .= (metalness::Double), "roughnessFactor" .= (roughness::Double)]] ++ if masked then mask else []
+        materials = [material 0 0.84] ++ [material 0 0.22 | hasGloss]
+            ++ [material 0.88 0.18 | any metal sections]
         json = object
             ["asset" .= object ["version" .= ("2.0"::Text)], "scene" .= (0::Int),
              "scenes" .= [object ["nodes" .= [0 .. length parts-1]]],
-             "nodes" .= map node parts, "meshes" .= map (mesh . (3*)) [0 .. length meshes-1],
+             "nodes" .= map node parts, "meshes" .= zipWith mesh [0::Int,3..] sections,
              "accessors" .= concat (zipWith accessors [0::Int ..] meshes),
              "buffers" .= [object ["byteLength" .= byteSize]], "bufferViews" .= views,
              "images" .= [object ["bufferView" .= length meshes, "mimeType" .= ("image/png"::Text)]],
-             "textures" .= [object ["source" .= (0::Int)]], "materials" .= [material]]
+             "textures" .= [object ["source" .= (0::Int)]], "materials" .= materials]
     pure (pack json (buffers <> B.byteString png))
 
 pack :: Value -> B.Builder -> BL.ByteString

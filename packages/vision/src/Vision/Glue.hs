@@ -67,7 +67,9 @@ paint :: Maybe Expr -> Check Drawing
 paint Nothing = Right []
 paint (Just (List xs)) = traverse item xs
   where
-    item (List [c, shape]) = (,) <$> rgb c <*> figure shape
+    ink (String t) | T.length t == 9, T.isPrefixOf "#" t, T.all isHexDigit (T.drop 1 t) = Right t
+    ink c = rgb c
+    item (List [c, shape]) = (,) <$> ink c <*> figure shape
     item _ = Left "Expected a color and a figure"
 paint _ = Left "Expected a drawing"
 
@@ -95,7 +97,8 @@ edge p = do
     pitch <- traverse number (M.lookup "pitch" p)
     when (maybe False (<= 0) pitch) (Left "Pitch must be positive")
     picture <- faceImage p
-    pure (Edge (y,z) (Finish color drawing marking pitch picture))
+    reflection <- paint (M.lookup "reflection" p)
+    pure (Edge (y,z) (Finish color drawing marking pitch picture reflection))
 
 readProfile :: Props -> Check [Edge]
 readProfile p = field p "profile" >>= \case
@@ -124,11 +127,19 @@ extrudeZ p = do
     base <- maybe (Right side) rgb (M.lookup "bottom" p)
     lid <- maybe (Right side) rgb (M.lookup "top" p)
     artwork <- paint (M.lookup "marking" p)
-    pure <$> plate outer holes h side base lid artwork
+    underside <- paint (M.lookup "bottom-marking" p)
+    pure <$> plateWithMarkings outer holes h side base lid artwork underside
 
 turnProfile :: Props -> Check Scene
 turnProfile p = do
-    solid <- readProfile p >>= revolve
+    profile <- readProfile p
+    when (any (not . null . reflection . finish) profile) $
+        Left "Reflections require an X extrusion"
+    metal <- case M.lookup "metallic" p of
+        Nothing -> Right False
+        Just (Bool b) -> Right b
+        _ -> Left "Expected boolean :metallic"
+    solid <- revolveWithMetal metal profile
     pure [Part solid (0,0,0) False]
 
 extrude :: Props -> Check Scene
@@ -144,7 +155,7 @@ extrude p = do
         _ -> Left "Expected polygon contours in :openings-z"
     contents <- maybe (Right []) scene (M.lookup "inside" p)
     solid <- extrusion width color profile radius holes contents
-    mapM_ (checkPitch width) [d | Edge _ (Finish _ _ _ (Just d) _) <- profile]
+    mapM_ (checkPitch width) [d | Edge _ Finish{pitch = Just d} <- profile]
     pure [Part solid (0,0,0) False]
   where
     checkPitch w d = let count = w/d in

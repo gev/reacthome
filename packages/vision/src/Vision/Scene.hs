@@ -25,6 +25,7 @@ data Finish = Finish
     , marking :: Drawing
     , pitch :: Maybe Double
     , image :: Maybe FaceImage
+    , reflection :: Drawing
     } deriving (Eq, Ord, Show)
 
 -- | Finish applies from this vertex to the next (profile winds CCW).
@@ -53,6 +54,7 @@ data Section = Section
     | Revolution
     { width :: Double
     , profile :: [Edge]
+    , metallic :: Bool
     } deriving (Eq, Ord, Show)
 
 data Part = Part
@@ -74,7 +76,7 @@ place (tx,ty,tz) turn (Part solid (x,y,z) facing) =
   where s = if turn then -1 else 1
 
 vertices :: Part -> [Vertex]
-vertices (Part (Revolution _ rings) (x,y,z) _) =
+vertices (Part (Revolution _ rings _) (x,y,z) _) =
     [(x + dx, y + dy, z + h) | Edge (r,h) _ <- rings,
         (dx,dy) <- [(r,0),(-r,0),(0,r),(0,-r)]]
 vertices (Part solid (x,y,z) turn) =
@@ -119,7 +121,11 @@ extrusion w end edges radius holes contents = case map point edges of
 -- Extrude an XY outline with through bores. Centre the local X span just
 -- like an X extrusion, preserving the original coordinates via placement.
 plate :: [Point] -> [[Point]] -> Double -> Text -> Text -> Text -> Drawing -> Either Text Part
-plate outer holes h side base lid artwork = do
+plate outer holes h side base lid artwork =
+    plateWithMarkings outer holes h side base lid artwork []
+
+plateWithMarkings :: [Point] -> [[Point]] -> Double -> Text -> Text -> Text -> Drawing -> Drawing -> Either Text Part
+plateWithMarkings outer holes h side base lid artwork underside = do
     let ring ccw ps =
             let area = sum [x*v-y*u | ((x,y),(u,v)) <- pairs ps]
             in if (area > 0) == ccw then ps else reverse ps
@@ -130,8 +136,8 @@ plate outer holes h side base lid artwork = do
         hi = maximum ys
         center = map (\(x,y) -> (x-cx,y))
         loops = map center (ring True outer : map (ring False) holes)
-        edge y z c ink = Edge (y,z) (Finish c [] ink Nothing Nothing)
-        edges = [edge lo 0 base [],edge hi 0 side [],edge hi h lid artwork,edge lo h side []]
+        edge y z c ink = Edge (y,z) (Finish c [] ink Nothing Nothing [])
+        edges = [edge lo 0 base underside,edge hi 0 side [],edge hi h lid artwork,edge lo h side []]
     if h <= 0 || any ((< 3) . length) (outer:holes)
         then Left "Expected a positive height and closed contours"
         else do
@@ -141,15 +147,18 @@ plate outer holes h side base lid artwork = do
 -- Revolve a meridian from the rear centre to the front rim. The last
 -- finish covers the front disc. Only the two discs can carry artwork.
 revolve :: [Edge] -> Either Text Section
-revolve edges@(Edge (0,z0) _ : Edge (_,z1) _ : _ : _)
+revolve = revolveWithMetal False
+
+revolveWithMetal :: Bool -> [Edge] -> Either Text Section
+revolveWithMetal metal edges@(Edge (0,z0) _ : Edge (_,z1) _ : _ : _)
     | z0 == z1 && top > z0 && all ((> 0) . fst . point) (drop 1 edges) = do
         mapM_ checkBand (zip rings (drop 1 rings))
         if any foldsBack (zip3 rings (drop 1 rings) (drop 2 rings))
             then Left "Overlapping radial edges"
-            else pure (Revolution (2 * maximum (map (fst . point) edges)) rings)
+            else pure (Revolution (2 * maximum (map (fst . point) edges)) rings metal)
   where
     top = snd (point (last edges))
-    rings = edges ++ [Edge (0,top) (Finish (color (finish (last edges))) [] [] Nothing Nothing)]
+    rings = edges ++ [Edge (0,top) (Finish (color (finish (last edges))) [] [] Nothing Nothing [])]
     foldsBack (Edge (r,z) _, Edge (s,w) _, Edge (t,u) _) =
         z == w && w == u && (s-r)*(t-s) < 0
     checkBand (Edge (r,z) f, Edge (s,w) _)
@@ -159,7 +168,7 @@ revolve edges@(Edge (0,z0) _ : Edge (_,z1) _ : _ : _)
         | r > 0 && s > 0 && not (null f.drawing && null f.marking) =
             Left "Only end discs accept artwork"
         | otherwise = Right ()
-revolve _ = Left "Expected a rear centre, a rear rim and positive radii up to the front rim"
+revolveWithMetal _ _ = Left "Expected a rear centre, a rear rim and positive radii up to the front rim"
 
 -- Ear clipping for simple concave sections. Both ends share the same triangles.
 triangulate :: [Point] -> Either Text [(Point, Point, Point)]
