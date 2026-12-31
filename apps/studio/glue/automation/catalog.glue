@@ -7,6 +7,7 @@
         relay_12
     )
     
+    (import common.vendors)
     (import automation.types)
     (import electrical.types)
 
@@ -40,8 +41,8 @@
         ))
     )
 
-    ; Each channel repeats this contact pair. The route table expects the first name on the load
-    ; side. The jumper rule takes the second name from the model. Reversing a connection record
+    ; Each channel repeats this contact pair. The route table expects the second name on the load
+    ; side. The jumper rule takes the first name from the model. Reversing a connection record
     ; preserves these names.
     (def relay_contact
         (construct ContactSpec (
@@ -57,7 +58,10 @@
     ; reference and is not compared with an inferred load current.
     (def relay_12
         (construct RelayModel (
-            :name "Korolab Relay 12"
+            :name "Relay 12"
+            :vendor korolab
+            :article "Relay 12"
+            :supplier "Korolab"
             :channels 12
             :power relay_power
             :power_supply (construct DCSupply (:kind 'dc :voltage_v 24))

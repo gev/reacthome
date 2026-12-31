@@ -4,10 +4,12 @@
         jumper_spec
         mains
         lighting_cores
+        lighting_terminals
         cable_uses
     )
 
     (import electrical.types)
+    (import common.types)
     (import protection.types)
     (import wiring.types)
     (import wiring.catalog)
@@ -45,6 +47,11 @@
     ; The three rows are the project's core plan. The index identifies a physical core, the role
     ; selects a route, and the color provides the documentation convention. The number of rows
     ; sets the required core count. Changing a color alone does not change an endpoint.
+    (type SupplyPin (:role Role :number PositiveInteger))
+    (def lighting_terminals
+        (construct (List SupplyPin)
+            (# (:role 'L :number 1) (:role 'N :number 2) (:role 'PE :number 3))))
+
     (def lighting_cores
         (#
             ; Core one carries the switched role and supplies the channel address used in the cable

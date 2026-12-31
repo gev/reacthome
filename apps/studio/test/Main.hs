@@ -7,8 +7,12 @@ import Data.Text (Text)
 import Data.Text qualified as T
 import Glue.Eval (Eval)
 import Glue.IR (IR (Integer, List, String, Symbol), objectLookup)
+import HtmlReport (renderHtml)
+import Paths_studio (getDataFileName)
+import Data.Text.IO qualified as TextIO
 import Lighting (runLighting, runConnections, runQuery)
 import Report (renderReport, renderQuery)
+import Reports.Data qualified as ReportData
 import System.Exit (exitFailure)
 
 -- | Require at least one renderer fixture, exercise every row and then evaluate the domain tests
@@ -41,6 +45,7 @@ main = do
     let examples = drop 1 (T.splitOn "\n\n" (snd (T.breakOn "Вопросы и ответы" output)))
     unless (length examples == length questions) (fail "Expected one answer per question")
     mapM_ checkAnswer (zip examples questions)
+    checkInstallation
     -- The regression module imports the project explicitly. Its exported list contains only
     -- failed comparisons.
     result <- runLighting "tests/lighting/tests.glue"
@@ -123,10 +128,10 @@ checkReport sample = do
             , "Маркировка и соединения"
             , "Кабель " <> cable <> " — на обоих концах «" <> fst marks <> "»"
             , supply <> "PE ↔ " <> text ["earth", "id"] <> ", шина"
-            , supply <> "L ↔ " <> relay <> ", вход"
+            , supply <> "L ↔ " <> relay <> ", выход"
             , supply <> "N ↔ " <> text ["neutral", "id"] <> ", шина"
             , "Провод " <> wire <> " — на обоих концах «" <> snd marks <> "»"
-            , "  " <> breaker <> ", выход автомата, клемма " <> terminal <> " ↔ " <> relay <> ", выход"
+            , "  " <> breaker <> ", выход автомата, клемма " <> terminal <> " ↔ " <> relay <> ", вход"
             ]
         -- Removing the jumper changes the status and removes the entire labels section. The
         -- missing model data stays visible.
@@ -148,3 +153,106 @@ checkOutput report valid linesExpected = do
         expected = Just (valid, T.unlines linesExpected)
     unless (actual == expected) $
         fail ("Expected " ++ show expected ++ ", got " ++ show actual)
+
+-- Report fields must follow the evaluated project, including released labels.
+checkInstallation :: IO ()
+checkInstallation = do
+    List [] <- runLighting "tests/lighting/installation.glue"
+    result <- runLighting "reports.glue"
+    Just (List [line]) <- pure (objectLookup "lines" result)
+    template <- getDataFileName "templates/reports.html" >>= TextIO.readFile
+    html <- either (fail . T.unpack) pure (renderHtml template result)
+    let contains value = unless (value `T.isInfixOf` html) $
+            fail ("Missing HTML text: " ++ T.unpack value)
+        expectField keys = case foldl (>>=) (Just line) (map objectLookup keys) of
+            Just (String value) -> contains value
+            _ -> fail ("Missing report field: " ++ show keys)
+    mapM_ expectField
+        [ ["journal","origin","room","name"], ["journal","destination","id"]
+        , ["journal","destination","room","name"], ["labels","cable","start"]
+        , ["labels","jumper","end"] ]
+    contains "window.print()"
+    checkDocument html
+    mapM_ contains ["<th colspan=\"3\">Кабель", "colspan=\"10\"", "colspan=\"9\"",
+                    "data-view=\"connection\"", "data-face=\"outline\"", "Питание и связь"]
+    mapM_ contains ["<th>Вендор</th><th>Поставщик</th>", "<td>Korolab</td>", "<td>CHINT</td>",
+                    "RSS　·　RS-485 Slave", "PS1+", "PS1−", "Cat 5e", "RBUS1.A", "RBUS1.B",
+                    "A1.1/2", "ВВГнг(А)-LS 3×1,5, 15 м", "В20 (гибкая), 11 м", "1,7*",
+                    "A1, канал 1, выход · кл. 2", "A1, канал 1, вход · кл. 1",
+                    "кл. 27 · A</td><td>RBUS1.B", "кл. 28 · B</td><td>RBUS1.A",
+                    "из разных витых пар", "Зелёный</td><td>6", "Синий</td><td>4"]
+    List [] <- runLighting "tests/lighting/auxiliary.glue"
+    checkGroups template
+    checkVariants template
+    case renderHtml "{{unknown}}" result of
+        Left _ -> pure ()
+        Right _ -> fail "Unresolved template field was accepted"
+
+checked :: Either Text a -> IO a
+checked = either (fail . T.unpack) pure
+
+checkDocument :: Text -> IO ()
+checkDocument html = do
+    let pages = T.count "<article" html
+    unless (pages > 0 && pages == T.count "<option " html && pages == T.count "</article>" html)
+        (fail "Missing sheets or navigation entries")
+    unless (all (\x -> not (x `T.isInfixOf` html)) ["{{", "src=\"http", "href=\"http", "A1.2-QF1.2"])
+        (fail "Unresolved template field, external asset or invented label")
+    mapM_ (\n -> unless (T.count ("id=\"sheet-" <> T.pack (show n) <> "\"") html == 1)
+                  (fail "Duplicate or missing page ID")) [1..pages]
+
+checkGroups :: Text -> IO ()
+checkGroups template = do
+    result <- runLighting "tests/lighting/multiple.glue"
+    [first,second] <- checked (ReportData.rows result "panels")
+    [shared,_] <- checked (ReportData.rows first "protection")
+    [unit] <- checked (ReportData.rows first "modules")
+    let ids obj = checked (ReportData.rows obj "loads" >>= traverse ReportData.textValue)
+    ["L1","L3","L5"] <- ids shared
+    ["L2"] <- ids second
+    ["L1","L3","L4","L5"] <- ids unit
+    channels <- checked (ReportData.rows unit "channels")
+    assigned <- mapM ids channels
+    unless (assigned == [["L1"],["L3"],["L4"],["L5"]] ++ replicate 8 [])
+        (fail "Incorrect allocations or missing spare channels")
+    [parts,hardware,_] <- checked (ReportData.rows result "specification")
+    let quantities obj = checked (ReportData.rows obj "items" >>= traverse (\r -> ReportData.field r "quantity"))
+    ["2","2"] <- quantities parts
+    ["2","3","1","1","1","1"] <- quantities hardware
+    html <- checked (renderHtml template result)
+    checkDocument html
+    let count needle = T.count needle html
+    unless (count "class=\"relay-sheet\"" == 2 && count "class=\"single-line\"" == 2 &&
+            count "class=\"overview-sheet\"" == 5 && count "<table aria-label=\"Подключения жил" == 5 &&
+            count "<td>L3 · L · кл. 1</td><td>A1, канал 2, выход · кл. 4</td>" == 1)
+        (fail "Duplicate diagram, cable or reversed core")
+    large <- runLighting "tests/lighting/stress.glue"
+    pages <- checked (renderHtml template large)
+    checkDocument pages
+    unless (T.count "class=\"single-line\"" pages == 4 && T.count "class=\"relay-sheet\"" pages == 3 &&
+            T.count "← QF1 · лист" pages == 2 && T.count "К листу " pages == 2 &&
+            T.count "colspan=\"10\"" pages >= 3 && T.count "<table aria-label=\"Подключения жил" pages == 22 &&
+            "A1.12-QF1" `T.isInfixOf` pages)
+        (fail "Missing continuation, table heading or channel")
+
+checkVariants :: Text -> IO ()
+checkVariants template = do
+    cases <- runLighting "tests/lighting/rendering.glue"
+    let get key = checked (ReportData.at cases key)
+        reject key why = do
+            result <- get key
+            [] <- checked (ReportData.rows result "validation.labels")
+            case renderHtml template result of
+                Left msg | why `T.isInfixOf` msg -> pure ()
+                _ -> fail ("Expected rejection for " ++ T.unpack key)
+    reject "conflict" "одно устройство отнесено к разным щитам"
+    reject "missing" "отсутствует соединение"
+    reduced <- get "reduced" >>= checked . renderHtml template
+    unless (all (\s -> s `T.isInfixOf` reduced) ["Свет &lt;А&gt; &amp; Б", ">87<", ">88<"] &&
+            all (\s -> not (s `T.isInfixOf` reduced))
+                ["Свет <А>", "L1-A1.1", "В20", "Порты и контакты", "<h3>Маркировка", "<h3>Нагрузки"])
+        (fail "Ignored report options, custom text or sequential marking")
+    generic <- get "generic" >>= checked . renderHtml template
+    unless (all (\s -> s `T.isInfixOf` generic) ["Test relay", "Порты и контакты", "<td>A1.2</td>"] &&
+            not ("class=\"relay-sheet\"" `T.isInfixOf` generic))
+        (fail "Expected a generic relay with its own ports")

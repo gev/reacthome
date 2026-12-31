@@ -4,7 +4,8 @@
     )
 
     (import lighting.project)
-    (import lighting.rules)
+    (import reports)
+    (def bundle main)
     (import query)
 
     ; Evaluate the lookup with the same tag that appears in the printed question.
@@ -34,7 +35,7 @@
     ; The original connection table and the answers remain available for diagnosis.
     (def main
         (
-            :validation (report branches connections marking)
+            :validation bundle.validation
             :questions questions
         )
     )

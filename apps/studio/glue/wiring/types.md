@@ -89,7 +89,10 @@ The core count and cross-section must both be positive. Cable, wire and referenc
 `:name` identifies a panel-wire product and `:material` records its metal. The project compares this record with the requested wire specification. The cut wire's size is stored separately.
 
 ```lisp
-(type WireSpec (:name String :material Material))
+(type BasicWireSpec (:name String :material Material))
+(type SingleCore (eq 1))
+(type SingleCoreWire (:name String :material Material :cores SingleCore))
+(type WireSpec (union BasicWireSpec SingleCoreWire))
 ```
 
 | Field | Type | Meaning |

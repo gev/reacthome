@@ -1,0 +1,32 @@
+cabal-version: 3.8
+name: reacthome-vision
+version: 0.1.0.0
+synopsis: Equipment views from Glue models
+license: BSD-3-Clause
+build-type: Simple
+extra-source-files: README.md
+
+common options
+  default-language: GHC2024
+  default-extensions: OverloadedStrings OverloadedRecordDot
+  ghc-options: -Wall
+  build-depends: base >=4.19 && <5, bytestring, text
+
+library
+  import: options
+  hs-source-dirs: src
+  exposed-modules: Vision.Scene, Vision.Glue, Vision.Svg, Vision.Glb
+  build-depends: aeson, base64-bytestring, containers, directory, filepath, glue, process
+
+executable vision-export
+  import: options
+  hs-source-dirs: app
+  main-is: Main.hs
+  build-depends: reacthome-vision, filepath, directory
+
+test-suite vision-test
+  import: options
+  type: exitcode-stdio-1.0
+  hs-source-dirs: test
+  main-is: Main.hs
+  build-depends: reacthome-vision, aeson, binary

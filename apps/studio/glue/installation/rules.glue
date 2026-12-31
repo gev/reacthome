@@ -1,0 +1,30 @@
+(module installation.rules
+    (export check_installations for_branch)
+    (import common.records)
+    (import common.predicates)
+    (import validation.rules)
+
+    ; The join key is a set of three installed IDs, never the order of the rows.
+    (def (matches? branch site)
+        (and (eq branch.load.id site.load.id)
+             (and (eq branch.cable.id site.cable.id)
+                  (eq branch.jumper.id site.jumper.id))))
+    (def (owns? site branch) (matches? branch site))
+    (def (for_branch sites branch)
+        (head (select (matches? branch) sites)))
+
+    (def (panel_id site) site.panel.id)
+    (def (same_panel? x y)
+        (and (eq (panel_id x) (panel_id y)) (ne x.panel y.panel)))
+    (def (check_installations branches sites)
+        (def (check_branch branch)
+            (require (exactly? 1 sites matches? branch)
+                     branch.load.id 'installation_count 'installation))
+        (def (check_site site)
+            (flatten (#
+                (require (exactly? 1 branches owns? site)
+                         site.load.id 'unknown_installation 'installation)
+                (require (exactly? 0 sites same_panel? site)
+                         site.panel.id 'conflicting_panel 'room))))
+        (flatten (# (each check_branch branches) (each check_site sites))))
+)

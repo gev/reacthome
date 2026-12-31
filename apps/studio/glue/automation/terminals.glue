@@ -1,0 +1,40 @@
+(module automation.terminals
+    (export RelayPair RelayPinout relay_12_pins pinout_for channels_for)
+    (import automation.catalog)
+    (import automation.types)
+    (import common.types)
+    (import common.records)
+    (import common.predicates)
+
+    ; Physical numbers belong to a particular catalog entry, never to the label policy.
+    (type RelayPair (:channel PositiveInteger :input PositiveInteger :output PositiveInteger))
+    (type AuxBlock (:name String :role String :positive PositiveInteger :return_pin PositiveInteger
+                    :a PositiveInteger :b PositiveInteger))
+    (type Layout (:model RelayModel
+                  :pairs (List RelayPair) :aux AuxBlock))
+    (def (unique? numbers)
+        (def (once n) (exactly? 1 numbers eq n))
+        (eq (length (filter (eq false) (each once numbers))) 0))
+    (def (consistent? layout)
+        (def aux layout.aux)
+        (def (numbers pair) (# pair.input pair.output))
+        (def all_pins (concat (flatten (each numbers layout.pairs))
+                              (# aux.positive aux.return_pin aux.a aux.b)))
+        (def channels (each (lambda (pair) pair.channel) layout.pairs))
+        (and (eq channels (map (lambda (i) (+ i 1)) (range layout.model.channels)))
+             (unique? all_pins)))
+    (type RelayPinout (intersection Layout consistent?))
+    (def (pair i)
+        (def offset (* 2 i))
+        (construct RelayPair (:channel (+ i 1) :input (+ offset 1) :output (+ offset 2))))
+    (def relay_12_pins
+        (construct RelayPinout (
+            :model relay_12
+            :pairs (map pair (range relay_12.channels))
+            :aux (:name "RSS" :role "RS-485 Slave" :positive 25 :return_pin 26 :a 27 :b 28))))
+    (def (pinout_for model)
+        (select (lambda (layout) (eq layout.model model)) (# relay_12_pins)))
+    (def (channels_for model index)
+        (def pairs (flatten (each (lambda (layout) layout.pairs) (pinout_for model))))
+        (select (lambda (item) (eq item.channel index)) pairs))
+)

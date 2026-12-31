@@ -17,7 +17,7 @@ Exports: `vvg_ls`, `vvg_frls`, `pvs`, `shvvp`, `sip_4`, `nym`, `vvg_3x15`, `nym_
 Copper family used as the basis of the first three-core example. The family record carries a designation and metal only; geometry is supplied by the specification below.
 
 ```lisp
-(def vvg_ls (construct CableFamily (:name "VVGng(A)-LS" :material 'copper)))
+(def vvg_ls (construct CableFamily (:name "ВВГнг(А)-LS" :material 'copper)))
 ```
 
 ## `vvg_frls`
@@ -25,7 +25,7 @@ Copper family used as the basis of the first three-core example. The family reco
 A second copper family with a distinct designation. A similar name or an identical cross-section cannot substitute for an exact match of the selected cable specification.
 
 ```lisp
-(def vvg_frls (construct CableFamily (:name "VVGng(A)-FRLS" :material 'copper)))
+(def vvg_frls (construct CableFamily (:name "ВВГнг(А)-FRLS" :material 'copper)))
 ```
 
 ## `pvs`
@@ -33,7 +33,7 @@ A second copper family with a distinct designation. A similar name or an identic
 A copper flexible cable entry from the family list. No installation combination in the sample policy refers to this family.
 
 ```lisp
-(def pvs (construct CableFamily (:name "PVS" :material 'copper)))
+(def pvs (construct CableFamily (:name "ПВС" :material 'copper)))
 ```
 
 ## `shvvp`
@@ -41,7 +41,7 @@ A copper flexible cable entry from the family list. No installation combination 
 A separate copper cord family. It can be referenced by a new specification without changing the constructors or the existing installation policy.
 
 ```lisp
-(def shvvp (construct CableFamily (:name "ShVVP" :material 'copper)))
+(def shvvp (construct CableFamily (:name "ШВВП" :material 'copper)))
 ```
 
 ## `sip_4`
@@ -49,7 +49,7 @@ A separate copper cord family. It can be referenced by a new specification witho
 The aluminium example ensures the catalog can represent another material. The family name alone does not determine the number of cores in a CableSpec.
 
 ```lisp
-(def sip_4 (construct CableFamily (:name "SIP-4" :material 'aluminium)))
+(def sip_4 (construct CableFamily (:name "СИП-4" :material 'aluminium)))
 ```
 
 ## `nym`
@@ -81,7 +81,7 @@ An alternative with the same core count and area but a different family. The two
 The panel wire specification chosen for the jumper. Each cut length stores its own ID and area. The current rule compares the wire specification, leaving area as project input.
 
 ```lisp
-(def pugv (construct WireSpec (:name "PuGV" :material 'copper)))
+(def pugv (construct WireSpec (:name "ПуГВ" :cores 1 :material 'copper)))
 ```
 
 ## `cable_reference`

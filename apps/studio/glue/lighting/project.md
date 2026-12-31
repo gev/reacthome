@@ -22,7 +22,7 @@ Exports: `living_room`, `relay`, `channel`, `breaker`, `cable`, `jumper`, `neutr
 The aggregate lighting load represents an entire group, regardless of the fixture count. Its ID is the external device tag. Its supply comes from project policy and the floating-point power is the total in watts. The lighting rules require the declared power to be positive.
 
 ```lisp
-(def living_room (construct InputLightingGroup (:id "L1" :supply mains :rated_power_w 500.0)))
+(def living_room (construct InputLightingGroup (:id "L1" :supply mains :rated_power_w 500.0 :drawing_current_a 1.7)))
 ```
 
 ## `relay`
@@ -43,10 +43,10 @@ Allocate the first channel of the installed module. The channel number also appe
 
 ## `breaker`
 
-The project requests the current shown on this branch. The generic model meets the nominal requirement but has no model-specific breaking capacity record. That is why the default report can contain a missing parameter and zero violations.
+The project requests the current shown on this branch. The selected breaker meets the nominal requirement but has no model-specific breaking capacity record. That is why the default report can contain a missing parameter and zero violations.
 
 ```lisp
-(def breaker (construct InputCircuitBreaker (:id "QF1" :model generic_c10 :required_current_a 10)))
+(def breaker (construct InputCircuitBreaker (:id "QF1" :model chint_c10 :required_current_a 10)))
 ```
 
 ## `cable`
@@ -70,7 +70,7 @@ The short panel wire has its own conductor key, material specification and area 
 The neutral bus is an installed object with its own tag. The N role tells the validator what this object is meant to do. The connection table independently identifies which tap receives the neutral core.
 
 ```lisp
-(def neutral (construct NeutralBus (:id "N1" :role 'N)))
+(def neutral (construct NeutralBus (:id "N1" :role 'N :vendor 'unknown)))
 ```
 
 ## `earth`
@@ -78,7 +78,7 @@ The neutral bus is an installed object with its own tag. The N role tells the va
 The protective bus has a separate role and terminal address. A link to its tap must match the PE core expected by the project. Its ID may be shared by multiple branches of the same project.
 
 ```lisp
-(def earth (construct EarthBus (:id "PE1" :role 'PE)))
+(def earth (construct EarthBus (:id "PE1" :role 'PE :vendor 'unknown)))
 ```
 
 ## `branch`
@@ -107,10 +107,10 @@ The two project tables provide four physical links. The first three rows belong 
 
 ```lisp
 (def connections (#
-    (connect (construct InputCore (:cable cable :index 1)) (pin "L1" 'supply 220 'L)  (pin "A1" 'contact 1 'input))
+    (connect (construct InputCore (:cable cable :index 1)) (pin "L1" 'supply 220 'L)  (pin "A1" 'contact 1 'output))
     (connect (construct InputCore (:cable cable :index 2)) (pin "L1" 'supply 220 'N)  (pin "N1" 'distribution 1 'tap))
     (connect (construct InputCore (:cable cable :index 3)) (pin "L1" 'supply 220 'PE) (pin "PE1" 'distribution 1 'tap))
-    (wire_link jumper (pin "A1" 'contact 1 'output) (pin "QF1" 'outgoing 1 'terminal_2))))
+    (wire_link jumper (pin "A1" 'contact 1 'input) (pin "QF1" 'outgoing 1 'terminal_2))))
 ```
 
 ## `marking`
@@ -121,8 +121,48 @@ Choose the sleeve scheme for the report. Endpoint mode derives both texts from t
 (def marking (construct Marking (:mode 'endpoints :first 1)))
 ```
 
+## Placement and routes
+
+The project exports `installations` separately from the branch assignments
+and the recorded terminal connections. A [BranchInstallation](../installation/types.glue)
+associates the load placement and destination panel with two independent runs.
+`length_m` records a positive length in metres on each run. Each optional conduit
+has its own designation, kind and length. Use an empty list for a route without
+conduit. Changing the cable product does not change any of these lengths.
+
+The [installation checks](../installation/rules.glue) require one matching
+record per branch and a single location for each panel ID. Shared relays, breakers and buses must each belong to one panel.
+
+## HTML reports
+
+The [report entry](../reports.glue) reads the project tables and the
+[report settings](../reporting/types.glue). `panel_parts` lists cabinet parts
+that have no electrical terminals. Each entry includes a panel reference,
+name, article, vendor, supplier and quantity. A part with a known article can be
+counted across several panels. The `report_options` switches are independent.
+
+```lisp
+(def report_options (construct ReportOptions (:marking true :ports true :loads true)))
+```
+
+[Multiple branches](../tests/lighting/multiple.glue) illustrates how to supply
+several panels and share devices. Glue emits ordered circuit and module groups.
+The renderer chooses column widths, page breaks and page numbers.
+
+## Physical contacts and RSS
+
+The [pinout](../automation/terminals.glue) maps channel 1 to terminals 1
+(input from QF1) and 2 (output to L1). Numbered contacts are independent
+of the marking mode. The RSS block is an RS-485 Slave interface. The
+`rss_connections` list names the installed module, the DC source and the
+communication cable. PS1 supplies 24 V DC. The drawing assigns core 6 of C2
+to A → RBUS1.B and core 4 to B → RBUS1.A. The report flags this split pair.
+An empty list omits the external connections and retains the catalog pins.
+Use `assemble_project` to include these records in the report.
+
 ## Imported by
 
+- [`reports`](../reports.glue)
 - [`main`](../main.md)
 - [`tests.lighting.tests`](../tests/lighting/tests.md)
 

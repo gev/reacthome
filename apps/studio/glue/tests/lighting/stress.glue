@@ -1,0 +1,5 @@
+(module tests.lighting.stress
+    (export main)
+    (import tests.lighting.multiple)
+    ; A group spans multiple sheets, the first module uses all twelve channels.
+    (def main (sample 22)))

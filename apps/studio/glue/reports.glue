@@ -1,0 +1,6 @@
+(module reports
+    (export main)
+    (import lighting.project)
+    (import reporting.assemble)
+    (def main (assemble_project branches connections marking installations panel_parts report_options rss_connections))
+)

@@ -20,14 +20,14 @@ A four-place Prolog relation. The first atom identifies a conductor role. The re
 
 ```lisp
 (rule route
-    ((phase L contact input))
+    ((phase L contact output))
     ((neutral_core N distribution tap))
     ((earth_core PE distribution tap)))
 ```
 
 ## `phase_route`
 
-Resolve the switched core once at module evaluation. The result names the load's L terminal and the relay contact input. Device and channel selection are deferred until the rule sees a particular branch.
+Resolve the switched core once at module evaluation. The result names the load's L terminal and the relay contact output. Device and channel selection are deferred until the rule sees a particular branch.
 
 ```lisp
 (def phase_route (solve (?name ?kind ?terminal) (route phase ?name ?kind ?terminal)))
@@ -75,7 +75,7 @@ For one intended branch, validate the roles of the two buses, expand the catalog
         (each (lambda (core)
             (check_link links (load_link core) core.role)) lighting_cores)
         (check_link links (wire_link path.jumper
-            (pin channel.module.id model.contact.kind channel.index model.contact.second)
+            (pin channel.module.id model.contact.kind channel.index model.contact.first)
             (pin breaker.id breaker.model.outgoing.kind 1 breaker.model.outgoing.terminal)) 'jumper))))
 ```
 

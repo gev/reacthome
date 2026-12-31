@@ -44,7 +44,7 @@ when the roles are swapped.
 (type Neutral 'N)
 (type Earth 'PE)
 (type Role (union Phase (union Neutral Earth)))
-(type (BusOf role) (:id String :role role))
+(type (BusOf role) (:id String :role role :vendor Vendor))
 (type Bus (BusOf Role))
 (type NeutralBus (BusOf Neutral))
 (type EarthBus (BusOf Earth))

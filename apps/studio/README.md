@@ -17,6 +17,47 @@ to see validation findings, the full connection table, released marks and six
 questions with answers computed from the current project. Edit the list of
 queries in [main](glue/main.md) to choose which examples appear.
 
+## Export the lighting project to HTML
+
+From the repository root, run the following command and open the resulting file
+in a browser.
+
+```sh
+cabal run studio:exe:studio -- html studio.html
+```
+
+[Project](glue/lighting/project.glue) defines the rooms, panel, placement of the
+load, cable and conduit lengths, cable entry, and the length and color of the
+panel jumper. [Installation types](glue/installation/types.glue) use positive
+numbers in metres. A run can have an empty list of conduits. Their lengths
+are independent of cable length. The sample records the supplied designation
+В20 and a flexible conduit. Corrugation and material are unspecified.
+
+[Reports](glue/reports.glue) uses [reporting.assemble](glue/reporting/assemble.glue)
+to join placements by load, cable and jumper ID. Glue validates the independent
+connection table, resolves released labels and groups loads by panel, breaker
+and module. A shared module is counted once. Invalid connections and conflicting
+locations block export. Missing catalog parameters remain visible.
+
+[HtmlReport](src/HtmlReport.hs) formats this bundle into a single offline file
+using [tables and SVG](src/Reports) and a [packaged template](glue/templates/reports.html).
+The menu jumps to a sheet. The print button prints the current views without
+the controls, using landscape A3. Each Relay 12 has an interactive front view
+and a drawing of its connected channels. An unknown relay model gets a
+schematic overview and contact tables.
+
+Use [report options](glue/reporting/types.glue) in the project to enable or
+disable the marking list, port tables and load list. Edit `panel_parts` to
+include an enclosure, plinth or other equipment with no terminals.
+
+A second form of the command accepts a report entry module. Relative entry
+paths start at the packaged Glue root. These two examples use synthetic data.
+
+```sh
+cabal run studio:exe:studio -- html tests/lighting/multiple.glue multiple.html
+cabal run studio:exe:studio -- html tests/lighting/stress.glue stress.html
+```
+
 ## Inspect the project
 
 Run `cabal run studio -- connections` to print every submitted row, including
@@ -74,6 +115,8 @@ imported independently of the lighting example.
 | [protection](glue/protection) | Circuit breakers, catalog ratings and checks against a supplied requirement |
 | [wiring](glue/wiring) | Cables, wires, cores, installation data and endpoint checks |
 | [marking](glue/marking) | Identifier format, sleeve labels and uniqueness checks |
+| [installation](glue/installation/types.glue) | Rooms, panels, runs, lengths and branch placement |
+| [reporting](glue/reporting/assemble.glue) | Grouping, terminal assignments, specification and optional views |
 | [validation](glue/validation) | Violations, missing data and the shared requirement helper |
 | [common](glue/common/README.md) | Record traversal, reusable predicates and parameterized types |
 
@@ -144,11 +187,21 @@ output on violations. A shared breaker produces one missing-data entry.
 
 ## Scope of the example
 
-The drawing and connection tables define the terminal labels. Port 220
-has L, N and PE. The relay has 12 contact pairs plus 24 V DC and RS-485
-port descriptions. The project only models the load circuit. The cable
-color assignments refer to the three example cores. The panel wire size
-is an example input. The table of current ranges is reference data only.
+The [terminal map](glue/automation/terminals.glue) assigns physical contacts
+1–24 to channels 1–12. For the sample, W1 goes from QF1 terminal 2 to A1
+input 1. C1 connects L1 to A1 output 2. A1.1/2 on the diagram identifies
+the contact pair. A1.1 in a sleeve label still identifies channel 1.
+
+The [RSS connection](glue/installation/auxiliary.glue) uses PS1 at 24 V DC
+on 25 and 26. The sample follows the source graphic for pins 27 and 28.
+[Cat 5e](glue/wiring/twisted_pair.glue) core 6 connects A to RBUS1.B and
+core 4 connects B to RBUS1.A. Those colours are from different physical
+pairs. The HTML flags this for review. The load current of 1.7 A is a value
+from the drawing that also needs review. Neither is a design recommendation.
+
+Each equipment entry has an independent [vendor](glue/common/vendors.glue).
+Set it to a nonempty string or `'unknown`. Purchasing records retain their
+supplier and article separately. The model name excludes the vendor.
 
 The project specifies one pole, 10 A and curve C. The separate 6 A card
 is a mismatch fixture. QF1 lacks a specific breaking capacity. The series

@@ -35,7 +35,7 @@
         ; between samples without editing the shared catalog.
         (def model
             (construct BreakerModel (
-                :name "Fixture"
+                :name "Fixture" :vendor 'unknown :article "" :supplier ""
                 :poles 1
                 :curve 'c
                 :rated_current_a 10
@@ -53,10 +53,10 @@
         ; policy. Removing its row should attribute the error to this ID.
         (def wire (construct Wire (:id "Wire-Y" :spec pugv :area_mm2 1.5)))
         ; An independent bus tag exercises the displayed destination of the N core.
-        (def neutral (construct Bus (:id "N94" :role 'N)))
+        (def neutral (construct Bus (:id "N94" :role 'N :vendor 'unknown)))
         ; The protective bus has a different ID from the neutral bus. Exchanging the
         ; destinations would change the expected lines.
-        (def earth (construct Bus (:id "PE68" :role 'PE)))
+        (def earth (construct Bus (:id "PE68" :role 'PE :vendor 'unknown)))
         ; Keep the input record for the Haskell side of the test. Its expected output can be
         ; built without reading the generated marks.
         (def path
@@ -83,10 +83,10 @@
                 (wire_link
                     wire
                     (pin protection.id 'outgoing 1 terminal_name)
-                    (pin unit.id 'contact index 'output)
+                    (pin unit.id 'contact index 'input)
                 )
                 (connect (core 3) (load_pin 'PE) (pin earth.id 'distribution 1 'tap))
-                (connect (core 1) (load_pin 'L) (pin unit.id 'contact index 'input))
+                (connect (core 1) (load_pin 'L) (pin unit.id 'contact index 'output))
                 (connect (core 2) (load_pin 'N) (pin neutral.id 'distribution 1 'tap))
             )
         )

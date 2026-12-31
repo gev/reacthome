@@ -22,7 +22,7 @@
     ; a designation and metal only; geometry is supplied by the specification below.
     (def vvg_ls
         (construct CableFamily (
-            :name "VVGng(A)-LS"
+            :name "ВВГнг(А)-LS"
             :material 'copper
         ))
     )
@@ -31,7 +31,7 @@
     ; cross-section cannot substitute for an exact match of the selected cable specification.
     (def vvg_frls
         (construct CableFamily (
-            :name "VVGng(A)-FRLS"
+            :name "ВВГнг(А)-FRLS"
             :material 'copper
         ))
     )
@@ -40,7 +40,7 @@
     ; sample policy refers to this family.
     (def pvs
         (construct CableFamily (
-            :name "PVS"
+            :name "ПВС"
             :material 'copper
         ))
     )
@@ -49,7 +49,7 @@
     ; changing the constructors or the existing installation policy.
     (def shvvp
         (construct CableFamily (
-            :name "ShVVP"
+            :name "ШВВП"
             :material 'copper
         ))
     )
@@ -58,7 +58,7 @@
     ; alone does not determine the number of cores in a CableSpec.
     (def sip_4
         (construct CableFamily (
-            :name "SIP-4"
+            :name "СИП-4"
             :material 'aluminium
         ))
     )
@@ -97,7 +97,8 @@
     ; area. The current rule compares the wire specification, leaving area as project input.
     (def pugv
         (construct WireSpec (
-            :name "PuGV"
+            :name "ПуГВ"
+            :cores 1
             :material 'copper
         ))
     )

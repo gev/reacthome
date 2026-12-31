@@ -10,6 +10,7 @@
         InputCircuitBreaker CircuitBreaker
     )
 
+    (import common.vendors)
     (import common.types)
     (import electrical.types)
 
@@ -45,6 +46,9 @@
     ; definitions. Changing a terminal changes the endpoint expected by the wiring rule.
     (type BreakerModel (
             :name String
+            :vendor Vendor
+            :article String
+            :supplier String
             :poles PositiveInteger
             :rated_current_a PositiveInteger
             :curve TripCurve

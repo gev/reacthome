@@ -51,7 +51,7 @@ The outgoing side carries the second numbered terminal in the catalog example. E
 The separate product card describes a single-pole device with a lower rated current than the example project requests. Tests deliberately select this entry to exercise a current mismatch while retaining the same ports.
 
 ```lisp
-(def nb1_c6 (construct BreakerModel (:name "CHINT NB1-63" :poles 1 :incoming breaker_in :outgoing breaker_out
+(def nb1_c6 (construct BreakerModel (:name "NB1-63" :vendor chint :article "NB1-63" :supplier "" :poles 1 :incoming breaker_in :outgoing breaker_out
     :rated_current_a 6 :curve 'c)))
 ```
 
@@ -68,9 +68,14 @@ An explicit rating associated with the product-card model. The number here is in
 A generic model captures the requested current, pole count and trip curve. The description provides a port map for testing. A specific product's breaking capacity is still unknown.
 
 ```lisp
-(def generic_c10 (construct BreakerModel (:name "Generic C10" :poles 1 :incoming breaker_in :outgoing breaker_out
+(def generic_c10 (construct BreakerModel (:name "Generic C10" :vendor 'unknown :article "" :supplier "" :poles 1 :incoming breaker_in :outgoing breaker_out
     :rated_current_a 10 :curve 'c)))
 ```
+
+## `chint_c10`
+
+The project selects a single-pole CHINT C10 with unspecified series, article
+and breaking capacity. Its supplier and vendor are separate attributes.
 
 ## `breaking_capacities`
 

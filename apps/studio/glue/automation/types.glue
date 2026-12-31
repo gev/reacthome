@@ -5,6 +5,7 @@
         InputRelayChannel RelayChannel
     )
 
+    (import common.vendors)
     (import common.types)
     (import electrical.types)
 
@@ -20,6 +21,9 @@
     ; voltage and current kind only.
     (type RelayModelFields (
             :name String
+            :vendor Vendor
+            :article String
+            :supplier String
             :channels PositiveInteger
             :power PowerSpec
             :control ControlSpec

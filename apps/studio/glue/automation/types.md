@@ -21,6 +21,9 @@ The channel count, both voltages and the contact current must be positive. Equal
 ```lisp
 (type RelayModelFields (
         :name String
+        :vendor Vendor
+        :article String
+        :supplier String
         :channels PositiveInteger
         :power PowerSpec
         :control ControlSpec

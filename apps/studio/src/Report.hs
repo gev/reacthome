@@ -103,6 +103,14 @@ violation item = field "subject" item <> " — " <> message
     -- Keep the mapping keyed by rule symbols. The validator and the renderer can evolve
     -- independently.
     message = case field "rule" item of
+        "unknown_aux_module" -> "не найден модуль с соответствующей колодкой питания и управления"
+        "duplicate_aux_module" -> "повторное подключение колодки питания и управления"
+        "aux_power_mismatch" -> "питание не соответствует модулю или параметры источника противоречат друг другу"
+        "unknown_panel" -> "щит не найден в размещениях проекта"
+        "device_in_multiple_panels" -> "одно устройство отнесено к разным щитам"
+        "installation_count" -> "для линии нужна одна запись прокладки"
+        "unknown_installation" -> "проверьте соответствие нагрузки, кабеля и перемычки"
+        "conflicting_panel" -> "один щит указан в разных помещениях"
         "wrong_endpoints" -> "проверьте оба конца соединения " <> detail
         "missing_connection" -> "отсутствует соединение " <> detail
         "duplicate_connection" -> "соединение указано несколько раз: " <> detail

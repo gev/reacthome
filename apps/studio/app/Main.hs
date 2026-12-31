@@ -6,6 +6,7 @@ import Data.Text qualified as T
 import Data.Text.IO qualified as T
 import Glue.IR (IR (List))
 import Report (renderReport, renderQuery)
+import HtmlReport (exportHtml)
 import Lighting (runLighting, runQuery, runConnections)
 import System.Environment (getArgs)
 import System.Exit (exitFailure)
@@ -17,10 +18,12 @@ import System.Exit (exitFailure)
 main :: IO ()
 main = do
     args <- getArgs
-    let usage = "Usage: studio [main.glue|connections] | studio (relay|breaker|load|wire|trace) ID"
+    let usage = "Usage: studio [main.glue|connections] | studio html [reports.glue] OUTPUT.html | studio (relay|breaker|load|wire|trace) ID"
     case args of
         [] -> validate "main.glue"
         ["--help"] -> putStrLn usage
+        ["html", output] -> exportHtml "reports.glue" output
+        ["html", input, output] -> exportHtml input output
         ["connections"] -> runConnections >>= display "wire"
         [path] -> validate path
         [command, tag] | command `elem` ["relay", "breaker", "load", "wire", "trace"] -> do

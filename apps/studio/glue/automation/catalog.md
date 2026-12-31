@@ -38,7 +38,7 @@ The ordered pair names the A and B terminals of the RS-485 interface. This descr
 
 ## `relay_contact`
 
-Each channel repeats this contact pair. The route table expects the first name on the load side. The jumper rule takes the second name from the model. Reversing a connection record preserves these names.
+Each channel repeats this contact pair. The route table expects the second name on the load side. The jumper rule takes the first name from the model. Reversing a connection record preserves these names.
 
 ```lisp
 (def relay_contact (construct ContactSpec (:kind 'contact :first 'input :second 'output)))
@@ -49,7 +49,8 @@ Each channel repeats this contact pair. The route table expects the first name o
 Relay catalog row used by the example. Channel count bounds the channel selector. The module supply describes its own electronics; the lower and upper voltages apply to the switched load. The AC and DC flags are tested separately. The current rating is stored for reference and is not compared with an inferred load current.
 
 ```lisp
-(def relay_12 (construct RelayModel (:name "Korolab Relay 12" :channels 12
+(def relay_12 (construct RelayModel (:name "Relay 12" :vendor korolab
+    :article "Relay 12" :supplier "Korolab" :channels 12
     :power relay_power :power_supply (construct DCSupply (:kind 'dc :voltage_v 24))
     :control relay_control :contact relay_contact :switches_ac true :switches_dc true
     :min_voltage_v 24 :max_voltage_v 230 :max_current_a 15)))

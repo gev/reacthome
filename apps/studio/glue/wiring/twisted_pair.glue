@@ -1,0 +1,42 @@
+(module wiring.twisted_pair
+    (export DataCable DataLink cat5e cable_core split_pair?)
+    (import common.types)
+    (import common.records)
+    (import electrical.types)
+
+    ; Core order follows the supplied colour table. A pair is a physical
+    ; property of the cable, independent of the two assigned signal names.
+    (type Colour 'white_orange 'orange 'white_green 'blue 'white_blue 'green
+                 'white_brown 'brown)
+    (type CoreNo (Between Integer 1 8))
+    (type PairNo (Between Integer 1 4))
+    (type PairCore (:index CoreNo :pair PairNo :color Colour))
+    (type CableData (:category String :cores (List PairCore)))
+    (def (complete? cable)
+        (def (twice i)
+            (eq 2 (length (select (lambda (core) (eq core.pair (+ 1 i))) cable.cores))))
+        (and (eq (each (lambda (core) core.index) cable.cores) (map (lambda (i) (+ i 1)) (range 8)))
+             (eq (map twice (range 4)) (# true true true true))))
+    (type FourPairCable (intersection CableData complete?))
+    (type DataCable (:id (difference String (eq "")) :spec FourPairCable))
+    (def cat5e
+        (construct FourPairCable (:category "Cat 5e" :cores (#
+            (:index 1 :pair 2 :color 'white_orange)
+            (:index 2 :pair 2 :color 'orange)
+            (:index 3 :pair 3 :color 'white_green)
+            (:index 4 :pair 1 :color 'blue)
+            (:index 5 :pair 1 :color 'white_blue)
+            (:index 6 :pair 3 :color 'green)
+            (:index 7 :pair 4 :color 'white_brown)
+            (:index 8 :pair 4 :color 'brown)))))
+    (type DataTerminal 'A 'B)
+    (type Signal (:core CoreNo :remote DataTerminal))
+    (type Link (:id (difference String (eq "")) :kind RS485 :cable DataCable :a Signal :b Signal))
+    (def (distinct? link) (and (ne link.a.core link.b.core) (ne link.a.remote link.b.remote)))
+    (type DataLink (intersection Link distinct?))
+    (def (cable_core cable index) (head (drop (- index 1) cable.spec.cores)))
+    (def (split_pair? link)
+        (def a (cable_core link.cable link.a.core))
+        (def b (cable_core link.cable link.b.core))
+        (ne a.pair b.pair))
+)

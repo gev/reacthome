@@ -4,9 +4,11 @@
         breaking_options_ka
         nb1_c6
         generic_c10
+        chint_c10
         breaking_capacities
     )
 
+    (import common.vendors)
     (import common.types)
     (import protection.types)
 
@@ -49,7 +51,8 @@
     ; mismatch while retaining the same ports.
     (def nb1_c6
         (construct BreakerModel (
-            :name "CHINT NB1-63"
+            :name "NB1-63"
+            :vendor chint :article "NB1-63" :supplier ""
             :poles 1
             :incoming breaker_in
             :outgoing breaker_out
@@ -73,6 +76,7 @@
     (def generic_c10
         (construct BreakerModel (
             :name "Generic C10"
+            :vendor 'unknown :article "" :supplier ""
             :poles 1
             :incoming breaker_in
             :outgoing breaker_out
@@ -80,6 +84,14 @@
             :curve 'c
         ))
     )
+
+    ; Project selection from the supplied specification. No product series or
+    ; breaking capacity is inferred from the manufacturer and curve.
+    (def chint_c10
+        (construct BreakerModel (
+            :name "C10" :vendor chint :article "" :supplier "CHINT"
+            :poles 1 :incoming breaker_in :outgoing breaker_out
+            :rated_current_a 10 :curve 'c)))
 
     ; Lookup rows keyed by complete breaker models. Only the model supported by the separate
     ; catalog fact has a row. A missing row is reported once per installed breaker ID.

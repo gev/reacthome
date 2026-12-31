@@ -1,0 +1,44 @@
+(module tests.lighting.installation
+    (export main)
+    (import installation.types)
+    (import installation.rules)
+    (import lighting.project)
+    (import reports)
+
+    (def output main)
+    (def first_site (head installations))
+    (def first_line (head output.lines))
+    (def (expect label result)
+        (if result (range 0) (# label)))
+    (def orphan
+        (construct BranchInstallation (
+            :load first_site.load
+            :panel first_site.panel
+            :jumper first_site.jumper
+            :cable (:id "C99" :entry 'top :length_m 1.0 :conduits (range 0))
+        )))
+    (def main
+        (flatten (#
+            (expect "empty room" (eq false (valid? Room (:name ""))))
+            (expect "empty panel ID" (eq false (valid? Panel (:id "" :room corridor))))
+            (expect "positive integer length" (valid? LengthM 2))
+            (expect "positive fractional length" (valid? LengthM 0.5))
+            (expect "zero length" (eq false (valid? LengthM 0)))
+            (expect "negative length" (eq false (valid? LengthM -1.0)))
+            (expect "length with units" (eq false (valid? LengthM "15m")))
+            (expect "unknown entry" (eq false (valid? PanelEntry 'unknown)))
+            (expect "wire without color"
+                (eq false (valid? PanelWire (:id "W2" :length_m 2.0))))
+            (expect "optional conduit"
+                (valid? CableRun (:id "C2" :entry 'bottom :length_m 2 :conduits (range 0))))
+            (expect "no project layout errors" (eq (range 0) (check_installations branches installations)))
+            (expect "missing route" (eq 1 (length (check_installations branches (range 0)))))
+            (expect "duplicate route" (eq 1 (length (check_installations branches (# first_site first_site)))))
+            (expect "unmatched conductor" (eq 2 (length (check_installations branches (# orphan)))))
+            (expect "placement" (eq first_line.journal.origin.room first_site.load.room))
+            (expect "panel" (eq first_line.journal.destination first_site.panel))
+            (expect "cable length" (eq first_line.journal.route.length_m first_site.cable.length_m))
+            (expect "wire length" (eq first_line.panel_wire.route.length_m first_site.jumper.length_m))
+            (expect "same labels" (eq output.validation.labels (# first_line.labels.cable first_line.labels.jumper)))
+        )))
+)

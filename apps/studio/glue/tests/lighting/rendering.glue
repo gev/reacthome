@@ -1,0 +1,46 @@
+(module tests.lighting.rendering
+    (export main)
+    (import automation.types)
+    (import automation.catalog)
+    (import lighting.types)
+    (import lighting.project)
+    (import installation.types)
+    (import marking.types)
+    (import reporting.types)
+    (import reporting.assemble)
+    (import tests.lighting.multiple)
+
+    (def first (example 0))
+    (def third (example 2))
+    (def elsewhere
+        (construct BranchInstallation
+            (:load third.site.load :panel (:id "Щ-Х" :room (:name "Холл"))
+             :cable third.site.cable :jumper third.site.jumper)))
+    (def moved
+        (assemble (# first.path third.path) (concat first.links third.links) marking
+                  (# first.site elsewhere) panel_parts report_options))
+
+    (def compact (construct ReportOptions (:marking false :ports false :loads false)))
+    (def numeric (construct Marking (:mode 'sequential :first 87)))
+    (def named
+        (construct BranchInstallation
+            (:load (:id first.site.load.id :name "Свет <А> & Б" :vendor 'unknown :room first.site.load.room)
+             :panel first.site.panel :cable first.site.cable :jumper first.site.jumper)))
+    (def (minimal path links)
+        (assemble (# path) links numeric (# named) (range 0) compact))
+    (def small
+        (construct RelayModel
+            (:name "Test relay" :vendor 'unknown :article "" :supplier "" :channels 2 :power relay_power :control relay_control
+             :contact relay_contact :power_supply relay_12.power_supply
+             :switches_ac true :switches_dc true :min_voltage_v 24 :max_voltage_v 230
+             :max_current_a 10)))
+    (def other
+        (construct InputBranch
+            (:load first.path.load :breaker first.path.breaker
+             :channel (:module (:id first.path.channel.module.id :model small) :index 1)
+             :neutral first.path.neutral :earth first.path.earth
+             :cable first.path.cable :jumper first.path.jumper)))
+    (def main
+        (:conflict moved :missing (minimal first.path (drop 1 first.links))
+         :reduced (minimal first.path first.links) :generic (minimal other first.links)))
+)

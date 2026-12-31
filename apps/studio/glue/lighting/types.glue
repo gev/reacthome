@@ -1,6 +1,6 @@
 (module lighting.types
     (export
-        InputLightingGroup LightingGroup
+        InputLightingGroup LightingGroup DrawingLoad
         InputBranch Branch
     )
 
@@ -17,7 +17,12 @@
     ; kind and voltage. :rated_power_w is the total rated power in watts for the entire group.
     ; One chandelier and several spots can use exactly this representation. The report never
     ; multiplies this value by a fixture count.
-    (type (GroupOf supply power) (:id String :supply supply :rated_power_w power))
+    ; A value transcribed from the drawing is separate from calculated data.
+    (type (DrawingLoad supply power)
+        (:id String :supply supply :rated_power_w power :drawing_current_a PositiveNumber))
+    (type (PlainLoad supply power) (:id String :supply supply :rated_power_w power))
+    (type (GroupOf supply power)
+        (union (PlainLoad supply power) (DrawingLoad supply power)))
     (type InputLightingGroup (GroupOf InputSupply Float))
     (type LightingGroup (GroupOf Supply PositiveFloat))
 

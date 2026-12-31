@@ -11,6 +11,7 @@
         PortSpec PowerSpec ControlSpec ContactSpec
     )
 
+    (import common.vendors)
     (import common.types)
 
     ; The input schema keeps a bad voltage available for the branch report.
@@ -31,7 +32,7 @@
     (type Neutral 'N)
     (type Earth 'PE)
     (type Role (union Phase (union Neutral Earth)))
-    (type (BusOf role) (:id String :role role))
+    (type (BusOf role) (:id String :role role :vendor Vendor))
     (type Bus (BusOf Role))
     (type NeutralBus (BusOf Neutral))
     (type EarthBus (BusOf Earth))

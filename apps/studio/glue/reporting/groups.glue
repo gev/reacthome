@@ -1,0 +1,17 @@
+(module reporting.groups
+    (export unique_by grouped)
+    (import common.records)
+    (import common.predicates)
+
+    ; Stable first occurrence order, including for nonadjacent assignments.
+    (def (unique_by key rows)
+        (def (keep i)
+            (def item (head (drop i rows)))
+            (if (exactly? 0 (take i rows) (same_key? key) item)
+                (# item) (range 0)))
+        (flatten (map keep (range (length rows)))))
+    (def (grouped key rows)
+        (def (group item)
+            (:key (key item) :items (select (same_key? key item) rows)))
+        (each group (unique_by key rows)))
+)

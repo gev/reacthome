@@ -1,0 +1,41 @@
+# reacthome-vision
+
+This Haskell package exports Glue scenes as SVG and GLB. The `equipment` link points to `../../../korolab-equipment/glue`. Cabal discovers the package through `packages/*/*.cabal`.
+
+## Export the catalog
+
+Run the following command from the root of `reacthome`.
+
+```sh
+./export.sh
+```
+
+The script runs `vision-export` once for the entire `models` list in `equipment/catalog.glue`. The Flutter gallery reads the same list. Each entry supplies a name and a solid. For example, DIM12 produces `tmp/dim12.svg` and `tmp/dim12.glb`. The exporter lowercases names and rejects duplicate filenames and path separators before writing any files.
+
+The link in `packages/vision` runs the same script. GLB export and the integration tests require `rsvg-convert` from librsvg on your PATH. Haskell generates the SVG directly.
+
+## Cabal commands
+
+Run these commands from the repository root to export the catalog, export one model or run the tests.
+
+```sh
+cabal run vision-export -- --all packages/vision/equipment tmp
+cabal run vision-export -- packages/vision/equipment dins.dim12 dim12 tmp/dim12.svg
+cabal test vision-test
+```
+
+Batch export accepts `--all ROOT OUTPUT_DIR`. Single-file export accepts `ROOT MODULE SYMBOL OUTPUT`. The output extension selects SVG or GLB.
+
+## Implementation
+
+`Vision.Glue` registers `vision.sections` and evaluates the requested Glue module in memory. `Vision.Scene` defines extrusions, solids of revolution and placements. `Vision.Svg` projects faces onto the XY plane from +Z and sorts them by average depth. This assumes the faces can be ordered by that measure.
+
+`Vision.Glb` triangulates concave end caps, reuses identical meshes and writes glTF 2.0 in meters. For `revolve-z`, it connects the rings with 96 sectors and interpolates normals around each ring. SVG uses exact circles for the same profile. The GLB exporter builds a texture from the same surface artwork used by SVG and embeds it as a single PNG. Export the model again after changing its labels.
+
+For rectangular `extrude-x` profiles, `:radius-z` rounds the vertical edges. The SVG projection clips the artwork with a rounded rectangle. The GLB mesh uses eight segments per corner, with matching vertices on both caps and smooth normals across each curve.
+
+For a rectangular extrusion, pair `:openings-z` with `:inside`. Each opening is a polygon in the top face's coordinates. The same pattern cuts through the opposite face. The inner assembly uses local coordinates and moves with the enclosure. SVG clips the inner assembly to the openings. GLB uses a double-sided alpha mask on the shell and reuses the meshes of repeated inner parts.
+
+`vision.images` resolves JPEG and PNG assets by their paths relative to the Glue root. Use `:image (texture-asset "screens/home.jpg")` on an extrusion edge. The optional `:inset (left top right bottom)` values are in millimeters. SVG embeds the image bytes in a data URI. GLB includes the image in its texture atlas. Both exports center the image inside the specified rectangle and preserve its aspect ratio.
+
+The tests compare each catalog entry with its direct import. They check bounds, terminal placement, orientation, contact counts, markings and the structure of the exported GLB.

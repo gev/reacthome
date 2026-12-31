@@ -12,8 +12,22 @@
         branches
         connections
         marking
+        lounge
+        corridor
+        panel
+        installations
+        panel_parts
+        report_options
+        ps1
+        rbus1
+        rss_connections
     )
 
+    (import common.vendors)
+    (import installation.types)
+    (import installation.auxiliary)
+    (import wiring.twisted_pair)
+    (import reporting.types)
     (import automation.types)
     (import automation.catalog)
     (import electrical.types)
@@ -40,6 +54,7 @@
             :id "L1"
             :supply mains
             :rated_power_w 500.0
+            :drawing_current_a 1.7
         ))
     )
 
@@ -63,13 +78,13 @@
         ))
     )
 
-    ; The project requests the current shown on this branch. The generic model meets the nominal
+    ; The project requests the current shown on this branch. The selected breaker meets the nominal
     ; requirement but has no model-specific breaking capacity record. That is why the default
     ; report can contain a missing parameter and zero violations.
     (def breaker
         (construct InputCircuitBreaker (
             :id "QF1"
-            :model generic_c10
+            :model chint_c10
             :required_current_a 10
         ))
     )
@@ -102,7 +117,7 @@
     (def neutral
         (construct NeutralBus (
             :id "N1"
-            :role 'N
+            :role 'N :vendor 'unknown
         ))
     )
 
@@ -112,7 +127,7 @@
     (def earth
         (construct EarthBus (
             :id "PE1"
-            :role 'PE
+            :role 'PE :vendor 'unknown
         ))
     )
 
@@ -137,18 +152,63 @@
         (# branch)
     )
 
+    ; The room and panel records can be shared by multiple installed runs. Keep the
+    ; conductor IDs as references so changing a catalog selection never copies a length.
+    (def lounge (construct Room (:name "Гостиная")))
+    (def corridor (construct Room (:name "Коридор")))
+    (def panel (construct Panel (:id "ЩА-1" :room corridor)))
+    ; The enclosure and its plinth have no electrical terminals.
+    (def panel_parts
+        (construct (List PanelPart) (#
+            (:panel panel :name "Корпус щита" :article "30U-10D-230" :vendor korolab :supplier "Korolab" :quantity 1)
+            (:panel panel :name "Цоколь 150 мм" :article "B-150" :vendor korolab :supplier "Korolab" :quantity 1))))
+    (def report_options (construct ReportOptions (:marking true :ports true :loads true)))
+    (def chandelier
+        (construct LoadPlacement (:id living_room.id :name "Люстра" :vendor 'unknown :room lounge)))
+    (def lighting_run
+        (construct CableRun (
+            :id cable.id
+            :length_m 15.0
+            :entry 'top
+            :conduits (# (construct ConduitRun (:designation "В20" :kind 'flexible :length_m 11.0)))
+        )))
+    (def panel_run
+        (construct PanelWire (:id jumper.id :length_m 1.5 :color 'black)))
+    (def installations
+        (#
+            (construct BranchInstallation (
+                :load chandelier
+                :panel panel
+                :cable lighting_run
+                :jumper panel_run
+            ))
+        )
+    )
+
+    ; Separate supply and data circuits for the slave interface on A1.
+    ; Core indices use the colour diagram in the supplied report, page 3.
+    (def ps1
+        (construct DCSource (:id "PS1" :vendor 'unknown :supply (:kind 'dc :voltage_v 24))))
+    (def rbus1
+        (construct DataLink (
+            :id "RBUS1" :kind 'rs485 :cable (:id "C2" :spec cat5e)
+            :a (:core 6 :remote 'B) :b (:core 4 :remote 'A))))
+    (def rss_connections
+        (# (construct SlaveConnection (
+            :unit relay :source ps1 :positive 'red :negative 'blue :bus rbus1))))
+
     ; The two project tables provide four physical links. The first three rows belong to one
     ; cable, with indices matching the role table. The fourth is a single jumper. Explicit
     ; device names keep this input independent of the calculated routes. Each row can be
     ; reversed without changing validation.
     (def connections
         (#
-            ; The first core addresses the L terminal and the input contact of the selected relay
+            ; The first core addresses the L terminal and the output contact of the selected relay
             ; channel.
             (connect
                 (construct InputCore (:cable cable :index 1))
                 (pin "L1" 'supply 220 'L)
-                (pin "A1" 'contact 1 'input)
+                (pin "A1" 'contact 1 'output)
             )
             ; The neutral row uses the same cable ID but a different index and the neutral bus tap.
             (connect
@@ -165,7 +225,7 @@
             )
             ; The fourth row belongs to the jumper. Both the channel contact name and the
             ; model-specific breaker terminal are significant.
-            (wire_link jumper (pin "A1" 'contact 1 'output) (pin "QF1" 'outgoing 1 'terminal_2))
+            (wire_link jumper (pin "A1" 'contact 1 'input) (pin "QF1" 'outgoing 1 'terminal_2))
         )
     )
 

@@ -22,7 +22,7 @@
     ; as a single record.
     (rule route
         ; The phase reaches a switched contact. Its target device is the channel owner.
-        ((phase L contact input))
+        ((phase L contact output))
         ; The return conductor is resolved against the neutral bus of the branch.
         ((neutral_core N distribution tap))
         ; The protective role selects a distinct bus even though its tap name matches the
@@ -31,7 +31,7 @@
     )
 
     ; Resolve the switched core once at module evaluation. The result names the load's L
-    ; terminal and the relay contact input. Device and channel selection are deferred until the
+    ; terminal and the relay contact output. Device and channel selection are deferred until the
     ; rule sees a particular branch.
     (def phase_route
         (solve (?name ?kind ?terminal)
@@ -69,7 +69,7 @@
         ; number.
         (def channel path.channel)
         ; Read the catalog contact layout of this module so the jumper check follows its actual
-        ; second terminal.
+        ; input terminal.
         (def model channel.module.model)
         ; The selected breaker supplies the outgoing port kind and terminal. A bare device tag
         ; cannot identify that contact.
@@ -103,7 +103,7 @@
                     )
                     lighting_cores
                 )
-                ; The jumper is checked after the cable. The relay uses the second contact of the
+                ; The jumper is checked after the cable. The relay uses the first contact of the
                 ; chosen channel. The breaker model supplies the output terminal name, while its
                 ; port index stays one.
                 (check_link
@@ -112,7 +112,7 @@
                         path.jumper
                         (pin
                             channel.module.id model.contact.kind channel.index
-                            model.contact.second
+                            model.contact.first
                         )
                         ; The fixed port position is separate from the model’s numbered output contact.
                         (pin

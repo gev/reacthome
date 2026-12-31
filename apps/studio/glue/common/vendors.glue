@@ -1,0 +1,10 @@
+(module common.vendors
+    (export Vendor korolab chint)
+    ; A maker and a purchasing supplier are independent attributes.
+    ; Unknown equipment is explicit, never a guess based on a seller.
+    (type Manufacturer (difference String (eq "")))
+    (type Unknown 'unknown)
+    (type Vendor (union Manufacturer Unknown))
+    (def korolab (construct Vendor "Korolab"))
+    (def chint (construct Vendor "CHINT"))
+)

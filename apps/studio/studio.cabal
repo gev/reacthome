@@ -5,7 +5,7 @@ synopsis: Validate lighting circuits with Glue and Prolog
 license: BSD-3-Clause
 build-type: Simple
 data-dir: glue
-data-files: **/*.glue
+data-files: **/*.glue, templates/*.html
 extra-source-files: README.md
 
 common studio-options
@@ -14,7 +14,7 @@ common studio-options
   ghc-options: -Wall
   build-depends: base, containers, filepath, glue, logic, text
   hs-source-dirs: src
-  other-modules: Lighting, ModuleLoader, Paths_studio, Report
+  other-modules: HtmlReport, Reports.Data, Reports.Page, Reports.Tables, Reports.Diagrams, Lighting, ModuleLoader, Paths_studio, Report
   autogen-modules: Paths_studio
 
 executable studio

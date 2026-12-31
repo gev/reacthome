@@ -1,0 +1,53 @@
+(module reporting.equipment
+    (export specification)
+    (import common.records)
+    (import reporting.groups)
+
+    ; First remove repeated references to installed equipment. Only then count
+    ; matching products. Unknown products retain their installed identity.
+    (def (installed line)
+        (def b line.single_line)
+        (def site line.installation)
+        (def (appliance kind unit)
+            (def m unit.model)
+            (:kind kind :id unit.id :product m :name m.name
+             :vendor m.vendor :article m.article :supplier m.supplier))
+        (def (individual kind unit title)
+            (:kind kind :id unit.id :product unit.id :name title
+             :vendor unit.vendor :article "" :supplier ""))
+        (#
+            (appliance 'automation b.channel.module)
+            (appliance 'protection b.protection)
+            (individual 'neutral line.neutral "")
+            (individual 'earth line.earth "")
+            (individual 'lighting site.load site.load.name)))
+    (def (kind_id row) (:kind row.kind :id row.id))
+    (def (product row) (:kind row.kind :product row.product))
+    (def (summarize group)
+        (def first (head group.items))
+        (:kind first.kind :name first.name :quantity (length group.items)
+         :ids (each (lambda (item) item.id) group.items)
+         :vendor first.vendor :article first.article :supplier first.supplier))
+    (def (part_key row)
+        (:vendor row.vendor :article row.article :name row.name :supplier row.supplier
+         :location (if (eq row.article "") row.panel.id "")))
+    (def (parts group)
+        (def first (head group.items))
+        (def (add total item) (+ total item.quantity))
+        (:kind 'part :name first.name :vendor first.vendor
+         :quantity (foldl add 0 group.items)
+         :ids (each (lambda (item) item.panel.id) group.items)
+         :article first.article :supplier first.supplier))
+    (def (specification lines components aux)
+        (def (source item)
+            (:kind 'dc_source :id item.source.id :product item.source.id
+             :name (decimal item.source.supply.voltage_v) :vendor item.source.vendor :article "" :supplier ""))
+        (def unique (unique_by kind_id (concat (flatten (each installed lines)) (each source aux))))
+        (def equipment (each summarize (grouped product unique)))
+        (def (is_load item) (eq item.kind 'lighting))
+        (def (is_panel item) (ne item.kind 'lighting))
+        (#
+            (:section 'panels :items (each parts (grouped part_key components)))
+            (:section 'equipment :items (select is_panel equipment))
+            (:section 'field :items (select is_load equipment))))
+)

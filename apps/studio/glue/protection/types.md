@@ -54,7 +54,8 @@ The lowercase symbols denote the B, C and D trip curves. The project selects its
 `:name` identifies the catalog entry. `:poles` counts poles, `:rated_current_a` is rated current in amperes and `:curve` is the trip curve. `:incoming` and `:outgoing` carry the two port definitions. Changing a terminal changes the endpoint expected by the wiring rule.
 
 ```lisp
-(type BreakerModel (:name String :poles PositiveInteger :rated_current_a PositiveInteger
+(type BreakerModel (:name String :vendor Vendor :article String :supplier String
+                    :poles PositiveInteger :rated_current_a PositiveInteger
                     :curve TripCurve :incoming IncomingSpec :outgoing OutgoingSpec))
 ```
 

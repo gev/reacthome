@@ -1,0 +1,225 @@
+module Vision.Glue (sectionModule, imageModule, loadScene, loadCatalog) where
+
+import Control.Monad ((>=>), unless, when)
+import Data.ByteString qualified as BS
+import Data.ByteString.Base64 qualified as Base64
+import Data.Char (isHexDigit, toLower)
+import Data.List (sort)
+import Data.Map.Strict qualified as M
+import Data.Text (Text)
+import Data.Text qualified as T
+import Data.Text.Encoding qualified as TE
+import Glue.Eval (Eval, eval, liftIO, runEval, throwError)
+import Glue.Eval.Exception (wrongArgumentType)
+import Glue.IR (IR(..), extractValue, hostValue)
+import Glue.Lib.Bool (bool)
+import Glue.Lib.List (list)
+import Glue.Lib.Builtin (builtin)
+import Glue.Lib.Math.Arithmetic (arithmetic)
+import Glue.Lib.Module (moduleModule)
+import Glue.Module (ModuleInfo, envFromModules, nativeModule)
+import Glue.Module.Cache (emptyCache)
+import Glue.Module.Loader (loadModuleFile)
+import Glue.Module.Registration (buildRegistry)
+import Glue.Runtime (Runtime(..))
+import System.Directory (doesDirectoryExist, listDirectory, pathIsSymbolicLink)
+import System.FilePath ((</>), makeRelative, takeExtension)
+import Vision.Scene
+
+type Expr = IR Eval
+type Props = M.Map Text Expr
+type Check = Either Text
+
+checked :: Check a -> Eval a
+checked = either (throwError . wrongArgumentType . pure) pure
+
+field :: Props -> Text -> Check Expr
+field p key = maybe (Left ("Missing :" <> key)) Right (M.lookup key p)
+
+number :: Expr -> Check Double
+number (Integer n) = Right (fromIntegral n)
+number (Float n) | not (isInfinite n || isNaN n) = Right n
+number _ = Left "Expected a finite number"
+
+rgb :: Expr -> Check Text
+rgb (String t) | T.length t == 7, T.isPrefixOf "#" t, T.all isHexDigit (T.drop 1 t) = Right t
+rgb _ = Left "Expected #RRGGBB"
+
+coordinates :: Expr -> Check Point
+coordinates (List [x,y]) = (,) <$> number x <*> number y
+coordinates _ = Left "Expected a pair of coordinates"
+
+contour :: Expr -> Check [Point]
+contour (List points@(_:_:_:_)) = traverse coordinates points
+contour _ = Left "Expected a contour with at least three points"
+
+figure :: Expr -> Check Figure
+figure (Object p) = do
+    center <- field p "center" >>= coordinates
+    radius <- field p "radius" >>= number
+    when (radius <= 0) (Left "Circle radius must be positive")
+    pure (Circle center radius)
+figure (List rings@(List (List _ : _) : _)) = Contours <$> traverse contour rings
+figure ring@(List _) = Contours . pure <$> contour ring
+figure _ = Left "Expected a contour, compound contours or a circle"
+
+paint :: Maybe Expr -> Check Drawing
+paint Nothing = Right []
+paint (Just (List xs)) = traverse item xs
+  where
+    item (List [c, shape]) = (,) <$> rgb c <*> figure shape
+    item _ = Left "Expected a color and a figure"
+paint _ = Left "Expected a drawing"
+
+faceImage :: Props -> Check (Maybe FaceImage)
+faceImage p = case M.lookup "image" p of
+    Nothing | M.member "inset" p -> Left "Expected :image with :inset"
+            | otherwise -> Right Nothing
+    Just (NativeValue v) | Just asset <- extractValue v -> do
+        sides <- case M.lookup "inset" p of
+            Nothing -> Right [0,0,0,0]
+            Just (List xs) -> traverse number xs
+            _ -> Left "Expected four insets"
+        case sides of
+            [l,t,r,b] | all (>= 0) sides -> pure (Just (FaceImage asset l t r b))
+            _ -> Left "Expected non-negative left, top, right and bottom insets"
+    _ -> Left "Expected a texture-asset"
+
+edge :: Props -> Check Edge
+edge p = do
+    y <- field p "y" >>= number
+    z <- field p "z" >>= number
+    color <- field p "color" >>= rgb
+    drawing <- paint (M.lookup "drawing" p)
+    marking <- paint (M.lookup "marking" p)
+    pitch <- traverse number (M.lookup "pitch" p)
+    when (maybe False (<= 0) pitch) (Left "Pitch must be positive")
+    picture <- faceImage p
+    pure (Edge (y,z) (Finish color drawing marking pitch picture))
+
+readProfile :: Props -> Check [Edge]
+readProfile p = field p "profile" >>= \case
+    List xs -> traverse asEdge xs
+    _ -> Left "Expected a list of edges"
+  where
+    asEdge (NativeValue v) | Just e <- extractValue v = Right e
+    asEdge _ = Left "Expected edge-yz"
+
+turnProfile :: Props -> Check Scene
+turnProfile p = do
+    solid <- readProfile p >>= revolve
+    pure [Part solid (0,0,0) False]
+
+extrude :: Props -> Check Scene
+extrude p = do
+    width <- field p "width" >>= number
+    when (width <= 0) (Left "Width must be positive")
+    color <- field p "color" >>= rgb
+    profile <- readProfile p
+    radius <- maybe (Right 0) number (M.lookup "radius-z" p)
+    holes <- case M.lookup "openings-z" p of
+        Nothing -> Right []
+        Just (List rings@(_:_)) -> traverse contour rings
+        _ -> Left "Expected polygon contours in :openings-z"
+    contents <- maybe (Right []) scene (M.lookup "inside" p)
+    solid <- extrusion width color profile radius holes contents
+    mapM_ (checkPitch width) [d | Edge _ (Finish _ _ _ (Just d) _) <- profile]
+    pure [Part solid (0,0,0) False]
+  where
+    checkPitch w d = let count = w/d in
+        unless (count >= 1 && count <= 10000 && abs (count - fromIntegral (round count :: Int)) < 1e-7)
+            (Left "Pitch must divide the width into 1 to 10000 tiles")
+
+scene :: Expr -> Check Scene
+scene (NativeValue v) | Just s <- extractValue v = Right s
+scene _ = Left "Expected a solid"
+
+position :: Props -> Check Scene
+position p = do
+    child <- field p "solid" >>= scene
+    let offset k = maybe (Right 0) number (M.lookup k p)
+    delta <- (,,) <$> offset "x" <*> offset "y" <*> offset "z"
+    turn <- case M.lookup "reverse" p of
+        Nothing -> Right False
+        Just (Bool b) -> Right b
+        _ -> Left "Expected boolean :reverse"
+    pure (map (place delta turn) child)
+
+sectionModule :: ModuleInfo Eval
+sectionModule = nativeModule "vision.sections"
+    [ ("edge-yz", named edge)
+    , ("extrude-x", named extrude)
+    , ("revolve-z", named turnProfile)
+    , ("place-part", named position)
+    , ("assemble-parts", Special assemble)
+    ]
+  where
+    wrap a = NativeValue (hostValue a)
+    named f = NativeFunc $ \case
+        Object p -> wrap <$> checked (f p)
+        _ -> checked (Left "Expected named arguments")
+    assemble [] = checked (Left "Empty assembly")
+    assemble args = do
+        parts <- traverse (eval >=> checked . scene) args
+        pure (wrap (concat parts))
+
+-- The root may itself be a link. Do not follow nested links while scanning.
+sources :: FilePath -> IO [FilePath]
+sources root = do
+    names <- sort <$> listDirectory root
+    fmap concat $ traverse visit [root </> f | f <- names]
+  where
+    visit f = do
+        link <- pathIsSymbolicLink f
+        dir <- doesDirectoryExist f
+        if link then pure [] else if dir then sources f
+            else pure [f]
+
+-- Only assets found under the module root are addressable from Glue.
+imageModule :: FilePath -> IO (ModuleInfo Eval)
+imageModule root = assets root <$> sources root
+
+assets :: FilePath -> [FilePath] -> ModuleInfo Eval
+assets root files = nativeModule "vision.images" [("texture-asset", NativeFunc load)]
+  where
+    table = M.fromList [(T.pack (makeRelative root f),f) | f <- files,
+        map toLower (takeExtension f) `elem` [".jpg",".jpeg",".png"]]
+    load (String key) | Just file <- M.lookup key table = do
+        bytes <- liftIO (BS.readFile file)
+        mime <- checked $
+            if BS.pack [255,216,255] `BS.isPrefixOf` bytes then Right "image/jpeg"
+            else if BS.pack [137,80,78,71,13,10,26,10] `BS.isPrefixOf` bytes then Right "image/png"
+            else Left ("Invalid image: " <> key)
+        let uri = "data:" <> mime <> ";base64," <> TE.decodeUtf8 (Base64.encode bytes)
+        pure (NativeValue (hostValue (ImageAsset uri)))
+    load _ = checked (Left "Expected a local JPEG or PNG asset path")
+
+loadScene :: FilePath -> Text -> Text -> IO Scene
+loadScene root moduleName entry = loadEntry root moduleName entry scene
+
+-- Evaluate the same catalog as the gallery, sharing its module cache and solids.
+loadCatalog :: FilePath -> IO [(Text, Scene)]
+loadCatalog root = loadEntry root "catalog" "models" $ \case
+    List [] -> Left "Empty catalog.models"
+    List entries -> traverse model entries
+    _ -> Left "Expected a list in catalog.models"
+  where
+    model (Object p) = do
+        name <- field p "name" >>= \case
+            String t | not (T.null (T.strip t)) -> Right t
+            _ -> Left "Expected a non-empty :name in catalog.models"
+        solid <- field p "solid" >>= scene
+        pure (name, solid)
+    model _ = Left "Expected an object with :name and :solid in catalog.models"
+
+loadEntry :: FilePath -> Text -> Text -> (Expr -> Check a) -> IO a
+loadEntry root moduleName entry decode = do
+    files <- sources root
+    forms <- traverse (loadModuleFile >=> either fail pure) [f | f <- files, takeExtension f == ".glue"]
+    registry <- either (fail . show) pure (buildRegistry forms)
+    let env = envFromModules [builtin, moduleModule, bool, arithmetic, list, sectionModule, assets root files]
+        runtime = Runtime env [] registry emptyCache env
+        program = do
+            _ <- eval (List [Symbol "import", Symbol moduleName])
+            eval (Symbol entry) >>= checked . decode
+    runEval program runtime >>= either (fail . show) (pure . fst)

@@ -135,10 +135,10 @@ Append the second branch's four observed links to the original table. Both relay
 (def (second_links path)
     (def index path.channel.index)
     (concat connections (#
-        (connect (construct Core (:cable path.cable :index 1)) (pin "L2" 'supply 220 'L) (pin "A1" 'contact index 'input))
+        (connect (construct Core (:cable path.cable :index 1)) (pin "L2" 'supply 220 'L) (pin "A1" 'contact index 'output))
         (connect (construct Core (:cable path.cable :index 2)) (pin "L2" 'supply 220 'N) (pin "N1" 'distribution 1 'tap))
         (connect (construct Core (:cable path.cable :index 3)) (pin "L2" 'supply 220 'PE) (pin "PE1" 'distribution 1 'tap))
-        (wire_link path.jumper (pin "A1" 'contact index 'output) (pin "QF1" 'outgoing 1 'terminal_2)))))
+        (wire_link path.jumper (pin "A1" 'contact index 'input) (pin "QF1" 'outgoing 1 'terminal_2)))))
 ```
 
 ## `two_groups`
@@ -174,7 +174,7 @@ Replace the jumper's selected breaker contact with the opposite terminal name. T
 ```lisp
 (def (wrong_terminal item)
     (if (eq item.conductor "W1")
-        (wire_link jumper (pin "A1" 'contact 1 'output) (pin "QF1" 'outgoing 1 'terminal_1))
+        (wire_link jumper (pin "A1" 'contact 1 'input) (pin "QF1" 'outgoing 1 'terminal_1))
         item))
 ```
 

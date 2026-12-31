@@ -1,0 +1,32 @@
+(module installation.types
+    (export
+        Room Panel LoadPlacement LengthM PanelEntry ConduitKind ConduitRun CableRun WireColor PanelWire
+        BranchInstallation
+    )
+    (import common.vendors)
+    (import common.types)
+
+    ; Placement and lengths belong to this installation, not the product catalog.
+    (type Name (difference String (eq "")))
+    (type Room (:name Name))
+    (type Panel (:id Name :room Room))
+    (type LoadPlacement (:id Name :name Name :room Room :vendor Vendor))
+    (type LengthM PositiveNumber)
+    (type PanelEntry 'top 'bottom 'left 'right)
+    (type ConduitKind 'flexible 'rigid 'corrugated)
+    (type ConduitRun (:designation Name :kind ConduitKind :length_m LengthM))
+    (type CableRun (
+        :id Name
+        :length_m LengthM
+        :entry PanelEntry
+        :conduits (List ConduitRun)
+    ))
+    (type WireColor 'black 'brown 'blue 'yellow_green 'white 'grey 'red)
+    (type PanelWire (:id Name :length_m LengthM :color WireColor))
+    (type BranchInstallation (
+        :load LoadPlacement
+        :panel Panel
+        :cable CableRun
+        :jumper PanelWire
+    ))
+)

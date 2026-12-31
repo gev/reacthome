@@ -1,0 +1,18 @@
+(module reporting.types
+    (export PanelPart ReportOptions)
+    (import common.vendors)
+    (import common.types)
+    (import installation.types)
+
+    ; Optional components without a terminal, such as a plinth or enclosure.
+    (type NonBlank (difference String (eq "")))
+    (type PanelPart (
+        :panel Panel
+        :name NonBlank
+        :article String
+        :vendor Vendor
+        :supplier String
+        :quantity PositiveInteger
+    ))
+    (type ReportOptions (:marking Bool :ports Bool :loads Bool))
+)

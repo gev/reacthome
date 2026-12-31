@@ -25,7 +25,8 @@ for any additional example that should follow project renames.
     )
 
     (import lighting.project)
-    (import lighting.rules)
+    (import reports)
+    (def bundle main)
     (import query)
 
     (def (ask command lookup tag)
@@ -49,7 +50,7 @@ for any additional example that should follow project renames.
 
     (def main
         (
-            :validation (report branches connections marking)
+            :validation bundle.validation
             :questions questions
         )
     )

@@ -19,7 +19,10 @@ Exports: `InputLightingGroup`, `LightingGroup`, `InputBranch`, `Branch`.
 `InputLightingGroup` keeps the supplied voltage and power for separate findings. A checked group needs a `Supply` and a positive floating-point power.
 
 ```lisp
-(type (GroupOf supply power) (:id String :supply supply :rated_power_w power))
+(type (PlainLoad supply power) (:id String :supply supply :rated_power_w power))
+(type (DrawingLoad supply power)
+    (:id String :supply supply :rated_power_w power :drawing_current_a PositiveNumber))
+(type (GroupOf supply power) (union (PlainLoad supply power) (DrawingLoad supply power)))
 (type InputLightingGroup (GroupOf InputSupply Float))
 (type LightingGroup (GroupOf Supply PositiveFloat))
 ```
